@@ -15,3 +15,50 @@ button:focus-visible{outline:3px solid #b96385;outline-offset:3px}.answer:focus-
 /* Visible application version */
 .app-version{font-weight:800;color:var(--rose);letter-spacing:.12em;white-space:nowrap}
 @media(max-width:600px){.footer{gap:8px;flex-wrap:wrap;font-size:8px}.app-version{font-size:8px}}
+
+
+/* CAT PINK 1.1 — illustrated comic-stage layout */
+.screen-index{display:flex;justify-content:space-between;gap:16px;margin:12px 0 20px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:10px;font-weight:800;letter-spacing:.18em;color:#b38a9a}
+.comic-dialogue{display:grid;gap:clamp(10px,1.2vw,18px);width:100%;max-width:1120px;margin:18px auto 10px}
+.comic-line{display:grid;grid-template-columns:clamp(52px,6vw,82px) minmax(0,1fr);align-items:end;gap:12px;opacity:0;animation:comicReveal .48s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--line-i)*.42s)}
+.comic-line.jasmine{grid-template-columns:minmax(0,1fr) clamp(52px,6vw,82px)}
+.comic-line.jasmine .cat-avatar{grid-column:2;grid-row:1}
+.comic-line.jasmine .bubble{grid-column:1;grid-row:1;border-left:0;border-right:5px solid #c9a1b4;border-radius:22px 22px 5px 22px}
+.cat-avatar{width:clamp(48px,5.5vw,76px);height:clamp(48px,5.5vw,76px);display:grid;place-items:center;border-radius:24px 24px 24px 8px;background:linear-gradient(145deg,#fff,#f8e3ec);border:1px solid #efd5e0;box-shadow:0 10px 24px #75465a13;font-size:clamp(30px,3.8vw,52px);filter:drop-shadow(0 4px 3px #8c657022)}
+.comic-line.jasmine .cat-avatar{border-radius:24px 24px 8px 24px;background:linear-gradient(145deg,#fff,#eee5ed)}
+.comic-line .bubble{max-width:none;padding:clamp(14px,1.5vw,22px) clamp(16px,2vw,28px);border:1px solid #efd8e2;border-left:5px solid #d88daa;border-radius:22px 22px 22px 5px;background:linear-gradient(145deg,#fff,#fff9fb);box-shadow:0 10px 24px #75465a0c;font-size:clamp(14px,1.1vw,19px);line-height:1.55}
+.comic-line .speaker{font-size:10px;letter-spacing:.18em}
+.comic-heading{max-width:1000px}
+.answer.selected-good{border-color:#7eaa8b;background:#f1faf3}
+.answer.selected-wrong{border-color:#d58eaa;background:#fff2f6}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none;filter:none}
+.clue-card{width:100%;max-width:1080px;margin:10px auto 0;padding:clamp(18px,2vw,30px);border:1px solid #efd5e0;border-radius:26px;background:linear-gradient(135deg,#fff,#fff5f9);box-shadow:0 18px 40px #75465a0b}
+.clue-card .clue{margin:14px 0;background:#fff;border-left:5px solid #d88daa}
+.clue-progress{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.clue-progress span{padding:9px 14px;border:1px solid var(--line);border-radius:999px;color:#a58c97;font-size:10px;font-weight:800;letter-spacing:.12em}
+.clue-progress span.done{color:#527d60;border-color:#b9d5c0;background:#f2faf4}
+.feedback{max-width:900px;margin:20px auto}
+@keyframes comicReveal{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@media(min-width:1000px) and (orientation:landscape){
+ .app-shell{width:min(96vw,1720px);min-height:calc(100vh - 132px);height:calc(100vh - 132px);max-height:1000px}
+ .screen{padding:clamp(28px,3vw,54px) clamp(38px,5vw,84px);overflow-y:auto}
+ .screen:has(>.comic-dialogue){justify-content:center}
+ .screen:has(>.photo-wrap):has(>.comic-dialogue){display:grid;grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr);grid-template-rows:auto auto 1fr auto;column-gap:clamp(24px,3vw,54px);align-content:center;align-items:center}
+ .screen:has(>.photo-wrap):has(>.comic-dialogue)>.eyebrow,.screen:has(>.photo-wrap):has(>.comic-dialogue)>.screen-index,.screen:has(>.photo-wrap):has(>.comic-dialogue)>.scene-title{grid-column:1/-1}
+ .screen:has(>.photo-wrap):has(>.comic-dialogue)>.photo-wrap{grid-column:1;grid-row:4;align-self:center;margin:0;width:100%}
+ .screen:has(>.photo-wrap):has(>.comic-dialogue)>.photo-wrap img{max-height:58vh;object-fit:contain}
+ .screen:has(>.photo-wrap):has(>.comic-dialogue)>.comic-dialogue{grid-column:2;grid-row:4;align-self:center;margin:0;max-height:62vh;overflow-y:auto;padding:6px 12px 12px 0}
+ .screen:has(>.comic-dialogue):not(:has(>.photo-wrap)){max-width:none}
+ .screen:has(>.comic-dialogue):not(:has(>.photo-wrap))>.comic-dialogue{max-width:1260px}
+ .screen:has(>.photo-wrap):has(>.comic-dialogue)>.actions{grid-column:1/-1}
+ .screen:has(>.photo-wrap):has(>.comic-dialogue)>.subtitle{grid-column:1/-1}
+}
+@media(max-width:700px){
+ .comic-line{grid-template-columns:42px minmax(0,1fr);gap:8px}
+ .comic-line.jasmine{grid-template-columns:minmax(0,1fr) 42px}
+ .cat-avatar{width:40px;height:40px;border-radius:14px;font-size:27px}
+ .comic-line .bubble{padding:12px 13px;border-radius:16px 16px 16px 4px;font-size:13px}
+ .comic-line.jasmine .bubble{border-radius:16px 16px 4px 16px}
+ .screen-index{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.comic-line{animation:none;opacity:1}.ambient span{animation:none}}
