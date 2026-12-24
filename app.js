@@ -67,6 +67,7 @@ const screens=[
  {chapter:'Глава 8 · Последний шаг',type:'dialogue',title:'Только вместе',lines:[D('Жасмина','Теперь, когда оба секрета найдены, осталось самое важное.'),D('Каспер','В прошлый раз всё было известно — бабочка, бирка и кольцо. А сейчас даже мы не знаем, что скрывается внутри!'),D('Жасмина','Не будем гадать и ничего не будем открывать по отдельности.'),D('Каспер','Обе коробочки — только вместе. Это финальная часть операции!')],button:'МЫ ОТКРЫЛИ ОБЕ КОРОБОЧКИ ВМЕСТЕ'},
  {chapter:'Финал',type:'final',title:'МИЛЕДИ, ПОВЕРНИТЕСЬ К АНДРЕЮ.',subtitle:'АНДРЕЙ, ТВОЙ ВЫХОД.'}
 ];
+step=Math.min(step,screens.length-1);
 function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)return `<div class="photo-placeholder ${extraClass}"><div><div style="font-size:34px">♡ 🐾 ♡</div><strong>${esc(p.title||id)}</strong><span>Фотографию можно добавить в админ-панели</span></div></div>`;const src=p.data||PHOTO_BASE+p.file;return `<div class="photo-wrap ${extraClass}"><img src="${src}" alt="${esc(p.title||'Фото')}"><div class="photo-caption">${esc(p.caption||p.title||'')}</div></div>`}
 function linesHTML(lines=[]){return `<div class="dialogue">${lines.map(x=>`<div class="bubble ${x.speaker==='Каспер'?'casper':'jasmine'}"><span class="speaker">${esc(x.speaker)}</span>${esc(x.text)}</div>`).join('')}</div>`}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
