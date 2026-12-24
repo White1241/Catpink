@@ -24,7 +24,7 @@ button:focus-visible{outline:3px solid #b96385;outline-offset:3px}.answer:focus-
 .comic-line.jasmine{grid-template-columns:minmax(0,1fr) clamp(52px,6vw,82px)}
 .comic-line.jasmine .cat-avatar{grid-column:2;grid-row:1}
 .comic-line.jasmine .bubble{grid-column:1;grid-row:1;border-left:0;border-right:5px solid #c9a1b4;border-radius:22px 22px 5px 22px}
-.cat-avatar{width:clamp(48px,5.5vw,76px);height:clamp(48px,5.5vw,76px);display:grid;place-items:center;border-radius:24px 24px 24px 8px;background:linear-gradient(145deg,#fff,#f8e3ec);border:1px solid #efd5e0;box-shadow:0 10px 24px #75465a13;font-size:clamp(30px,3.8vw,52px);filter:drop-shadow(0 4px 3px #8c657022)}
+.cat-avatar{width:clamp(48px,5.5vw,76px);height:clamp(48px,5.5vw,76px);display:block;overflow:hidden;border-radius:24px 24px 24px 8px;background:linear-gradient(145deg,#fff,#f8e3ec);border:2px solid #fff;box-shadow:0 10px 24px #75465a22;filter:drop-shadow(0 4px 3px #8c657022)}.cat-avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 38%}.comic-line.jasmine .cat-avatar img{object-position:center 24%}
 .comic-line.jasmine .cat-avatar{border-radius:24px 24px 8px 24px;background:linear-gradient(145deg,#fff,#eee5ed)}
 .comic-line .bubble{max-width:none;padding:clamp(14px,1.5vw,22px) clamp(16px,2vw,28px);border:1px solid #efd8e2;border-left:5px solid #d88daa;border-radius:22px 22px 22px 5px;background:linear-gradient(145deg,#fff,#fff9fb);box-shadow:0 10px 24px #75465a0c;font-size:clamp(14px,1.1vw,19px);line-height:1.55}
 .comic-line .speaker{font-size:10px;letter-spacing:.18em}
@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid #b96385;outline-offset:3px}.answer:focus-
 @media(max-width:700px){
  .comic-line{grid-template-columns:42px minmax(0,1fr);gap:8px}
  .comic-line.jasmine{grid-template-columns:minmax(0,1fr) 42px}
- .cat-avatar{width:40px;height:40px;border-radius:14px;font-size:27px}
+ .cat-avatar{width:40px;height:40px;border-radius:14px}
  .comic-line .bubble{padding:12px 13px;border-radius:16px 16px 16px 4px;font-size:13px}
  .comic-line.jasmine .bubble{border-radius:16px 16px 4px 16px}
  .screen-index{font-size:8px}
