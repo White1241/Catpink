@@ -37,10 +37,11 @@ const STATE_KEY='catpink_progress_v2';
 function readProgress(){try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch{return {}}}
 const savedProgress=readProgress();
 let step=Number.isInteger(savedProgress.step)?Math.max(0,savedProgress.step):0;
-let answers=savedProgress.answers&&typeof savedProgress.answers==='object'?savedProgress.answers:{};
+let answers={}; // Quiz choices are session-local: never pre-reveal a correct answer from an old test run.
 let foundBoxes=Array.isArray(savedProgress.foundBoxes)?savedProgress.foundBoxes.slice(0,2):[false,false];
-function saveProgress(){try{localStorage.setItem(STATE_KEY,JSON.stringify({step,answers,foundBoxes}))}catch(e){console.warn('Progress could not be saved',e)}}
-function resetProgress(){step=0;answers={};foundBoxes=[false,false];saveProgress();render()}
+let pageIndex=Number.isInteger(savedProgress.pageIndex)?Math.max(0,savedProgress.pageIndex):0;
+function saveProgress(){try{localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes}))}catch(e){console.warn('Progress could not be saved',e)}}
+function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];saveProgress();render()}
 const D=(speaker,text)=>({speaker,text});
 const P=(id)=>({photo:id});
 const Q=(question,options,after)=>({question,options,after});
@@ -85,22 +86,58 @@ function boxIndexAtStep(n){const t=screens[n];if(!t||t.type!=='clue')return -1;r
 function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)return `<div class="photo-placeholder ${extraClass}"><div><div style="font-size:34px">♡ 🐾 ♡</div><strong>${esc(p.title||id)}</strong><span>Фотографию можно добавить в админ-панели</span></div></div>`;const src=p.data||PHOTO_BASE+p.file;return `<div class="photo-wrap ${extraClass}"><img src="${src}" alt="${esc(p.title||'Фото')}"><div class="photo-caption">${esc(p.caption||p.title||'')}</div></div>`}
 function linesHTML(lines=[]){return `<div class="comic-dialogue">${lines.map((x,i)=>{const isCasper=x.speaker==='Каспер';const portrait=isCasper?'IMG_20261224_003757_338.jpg':'IMG_20240216_171105.jpg';return `<div class="comic-line ${isCasper?'casper':'jasmine'}" style="--line-i:${i}"><div class="cat-avatar" aria-hidden="true"><img src="${PHOTO_BASE+portrait}" alt=""></div><div class="bubble"><span class="speaker">${esc(x.speaker)}</span>${esc(x.text)}</div></div>`}).join('')}</div>`}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function chunks(lines=[],size=2){const out=[];for(let i=0;i<lines.length;i+=size)out.push(lines.slice(i,i+size));return out.length?out:[[]]}
+function scenePages(s){
+ if(s.type==='photoDialogue'){
+  const pages=[];
+  chunks(s.lines||[],2).forEach((lines)=>pages.push({photo:s.photo,lines}));
+  if(s.extraPhoto||s.extraLines)chunks(s.extraLines||[],2).forEach((lines)=>pages.push({photo:s.extraPhoto||s.photo,lines}));
+  return pages.length?pages:[{photo:s.photo,lines:[]}];
+ }
+ if(s.type==='dialogue')return chunks(s.lines||[],3).map(lines=>({lines}));
+ return [{}];
+}
+function currentPageCount(s){return s.type==='photoDialogue'||s.type==='dialogue'?scenePages(s).length:1}
 function next(){
  const current=screens[step];
+ if(current?.type==='quiz'&&answers[step]===undefined)return;
+ if(pageIndex+1<currentPageCount(current)){pageIndex++;saveProgress();render();return;}
  if(current?.type==='clue'){const index=boxIndexAtStep(step);if(index>=0&&index<2)foundBoxes[index]=true;}
- if(step<screens.length-1){step++;saveProgress();render()}
+ if(step<screens.length-1){step++;pageIndex=0;saveProgress();render()}
 }
-function back(){if(step>0){step--;saveProgress();render()}}
-function answer(i){
- const s=screens[step];if(!s||s.type!=='quiz')return;
- answers[step]=i;saveProgress();render();
+function back(){
+ if(pageIndex>0){pageIndex--;saveProgress();render();return;}
+ if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);saveProgress();render()}
 }
-function render(){const s=screens[step];label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;const pct=Math.round(step/(screens.length-1)*100);let html=`<div class="screen ${s.type==='hero'||s.type==='final'?'center':''} ${s.type==='final'?'final-screen':''}">${step>0?'<button class="back-btn" onclick="back()" aria-label="Назад">← НАЗАД</button>':''}<div class="eyebrow">${esc(s.chapter||'CAT PINK')}</div><div class="screen-index"><span>ДЕЛО № 0807</span><span>${String(step+1).padStart(2,'0')} / ${String(screens.length).padStart(2,'0')}</span></div>`;
- if(s.type==='hero')html+=`<div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · СЕКРЕТНАЯ МИССИЯ</div><button class="btn" onclick="next()">${s.button}</button>`;
- else if(s.type==='final')html+=`<div class="hero-paws">🐾 ♡</div><div class="final-text">${esc(s.title)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ОПЕРАЦИЯ ЗАВЕРШЕНА</div>`;
- else if(s.type==='quiz'){const chosen=answers[step];const good=chosen===s.correct;html+=`<div class="comic-heading"><span class="eyebrow">ПРОВЕРКА ДОПУСКА</span><h1 class="scene-title">Архив лапок</h1><div class="question">${esc(s.question)}</div></div><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?(good?'selected-good':'selected-wrong'):''}" onclick="answer(${i})" ${chosen!==undefined?'disabled':''}>${esc(o)}</button>`).join('')}</div>${chosen!==undefined?`<div id="feedback" class="feedback">${esc(good?s.success:s.wrong)}<div class="actions"><button class="btn" onclick="next()">ПРОДОЛЖИТЬ</button></div></div>`:''}`;}
- else {if(s.title)html+=`<h1 class="scene-title">${esc(s.title)}</h1>`;if(s.subtitle)html+=`<p class="subtitle">${esc(s.subtitle)}</p>`;if(s.photo&&s.lines)html+=`<div class="scene-pair">${photoHTML(s.photo)}${linesHTML(s.lines)}</div>`;else{if(s.photo)html+=photoHTML(s.photo);if(s.lines)html+=linesHTML(s.lines)}if(s.extraPhoto&&s.extraLines)html+=`<div class="scene-pair secondary-pair">${photoHTML(s.extraPhoto)}${linesHTML(s.extraLines)}</div>`;else{if(s.extraPhoto)html+=photoHTML(s.extraPhoto);if(s.extraLines)html+=linesHTML(s.extraLines)}if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}if(s.type==='gallery'){html+=`<div class="gallery">${galleryOrder.map(id=>photoHTML(id)).join('')}</div>`}if(s.button){const locked=foundBoxes.filter(Boolean).length<2&&s.button.includes('ОБЕ КОРОБОЧКИ');html+=`<div class="actions"><button class="btn" onclick="next()" ${locked?'disabled':''}>${esc(s.button)}</button></div>`;}}
- html+=`</div>`;app.innerHTML=html;saveProgress();}
+function goHome(){step=0;pageIndex=0;saveProgress();render()}
+function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||answers[step]!==undefined)return;answers[step]=i;saveProgress();render()}
+function navHTML(s){
+ const canBack=step>0||pageIndex>0;
+ const canNext=!(s.type==='quiz'&&answers[step]===undefined)&&!(s.type==='final');
+ return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${s.type==='quiz'?'ПРОДОЛЖИТЬ':'ДАЛЬШЕ'}</span> →</button></nav>`;
+}
+function render(){
+ const s=screens[step];pageIndex=Math.min(pageIndex,currentPageCount(s)-1);
+ label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;
+ const pct=Math.round(step/(screens.length-1)*100);
+ let html=`<div class="screen tv-screen ${s.type==='hero'||s.type==='final'?'center':''} ${s.type==='final'?'final-screen':''}"><div class="tv-heading"><div class="eyebrow">${esc(s.chapter||'CAT PINK')}</div><div class="screen-index"><span>ДЕЛО № 0807</span><span>${String(step+1).padStart(2,'0')} / ${String(screens.length).padStart(2,'0')}${currentPageCount(s)>1?' · '+(pageIndex+1)+'/'+currentPageCount(s):''}</span></div>${s.title&&s.type!=='hero'&&s.type!=='final'?'<h1 class="scene-title">'+esc(s.title)+'</h1>':''}</div>`;
+ if(s.type==='hero')html+=`<div class="hero-content"><div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · СЕКРЕТНАЯ МИССИЯ</div></div>`;
+ else if(s.type==='final')html+=`<div class="hero-content"><div class="hero-paws">🐾 ♡</div><div class="final-text">${esc(s.title)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ОПЕРАЦИЯ ЗАВЕРШЕНА</div></div>`;
+ else if(s.type==='quiz'){
+  const chosen=answers[step],good=chosen===s.correct;
+  html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ПРОВЕРКА ДОПУСКА</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?(good?'selected-good':'selected-wrong'):''}" onclick="answer(${i})" ${chosen!==undefined?'disabled':''}>${esc(o)}</button>`).join('')}</div></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Выберите ответ — котики ждут!</div>':`<div class="feedback"><div class="result-label">${good?'ВЕРНО!':'ПОПРОБУЙ ЕЩЁ РАЗ!'}</div>${esc(good?s.success:s.wrong)}</div>`}</div></div>`;
+ }else{
+  const pg=scenePages(s)[pageIndex]||{};
+  if(pg.photo){html+=`<div class="scene-pair tv-scene-pair">${photoHTML(pg.photo)}<div class="tv-copy">${linesHTML(pg.lines||[])}</div></div>`;}
+  else if(pg.lines){html+=`<div class="tv-dialogue-only">${linesHTML(pg.lines)}</div>`;}
+  if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}
+  if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}
+  if(s.type==='gallery'){html+=`<div class="gallery tv-gallery">${galleryOrder.map(id=>photoHTML(id)).join('')}</div>`;}
+ }
+ if(s.type!=='final')html+=navHTML(s);
+ html+=`</div>`;app.innerHTML=html;saveProgress();
+}
 document.getElementById('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 // Hidden editor: open with ?admin=1, #admin, or tap the brand five times.
 let logoTaps=0;document.querySelector('.brand').addEventListener('click',()=>{logoTaps++;if(logoTaps>=5){openAdmin();logoTaps=0}setTimeout(()=>logoTaps=0,1800)});
@@ -114,5 +151,5 @@ function uploadPhoto(e,id){const f=e.target.files?.[0];if(!f)return;const reader
 function exportBackup(){const blob=new Blob([JSON.stringify({app:'CAT PINK',version:1,photos,galleryOrder},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cat-pink-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function importBackup(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!data.photos)throw Error();photos={...initialPhotos,...data.photos};if(Array.isArray(data.galleryOrder))galleryOrder=data.galleryOrder;saveGalleryOrder();savePhotos();renderAdmin();alert('Резервная копия загружена.')}catch{alert('Не удалось прочитать файл резервной копии.')}};r.readAsText(f)}
 function resetPhotos(){if(confirm('Вернуть исходное распределение фотографий?')){photos={...initialPhotos};galleryOrder=[...defaultGallery];saveGalleryOrder();savePhotos();renderAdmin()}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('adminRoot').classList.contains('hidden')){closeAdmin();return}if(step>0){back();return}}if(['Backspace','BrowserBack'].includes(e.key)&&document.getElementById('adminRoot').classList.contains('hidden')){e.preventDefault();back();return}if(['ArrowRight','ArrowDown'].includes(e.key)){const els=[...document.querySelectorAll('#app button:not(:disabled)')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i+1+els.length)%els.length].focus()}}if(['ArrowLeft','ArrowUp'].includes(e.key)){const els=[...document.querySelectorAll('#app button:not(:disabled)')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i-1+els.length)%els.length].focus()}}});
+document.addEventListener('keydown',e=>{if(!document.getElementById('adminRoot').classList.contains('hidden')){if(e.key==='Escape')closeAdmin();return;}if(e.key==='Escape'||e.key==='Backspace'||e.key==='BrowserBack'){e.preventDefault();back();return;}if(e.key==='ArrowLeft'){e.preventDefault();back();return;}if(e.key==='ArrowRight'){e.preventDefault();next();return;}if(e.key==='Home'){e.preventDefault();goHome();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){const els=[...document.querySelectorAll('#app .answer:not(:disabled),#app .nav-key:not(:disabled),#app .nav-home')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i+(e.key==='ArrowDown'?1:-1)+els.length)%els.length].focus();}}});
 if(new URLSearchParams(location.search).has('admin')||location.hash==='#admin')openAdmin();render();
