@@ -176,3 +176,7 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  .tv-nav{gap:5px}
  .tv-heading .screen-index{gap:8px}
 }
+
+.quiz-reaction-cats{display:flex;gap:clamp(10px,1vw,28px);margin-bottom:clamp(12px,1vw,28px)}
+.quiz-reaction-cats img{width:clamp(64px,6vw,160px);height:clamp(64px,6vw,160px);object-fit:cover;border-radius:28%;border:3px solid white;box-shadow:0 10px 24px #75465a22}
+@media(max-width:900px){.quiz-reaction-cats{gap:8px;margin-bottom:8px}.quiz-reaction-cats img{width:44px;height:44px;border-radius:12px}}
