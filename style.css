@@ -180,3 +180,9 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .quiz-reaction-cats{display:flex;gap:clamp(10px,1vw,28px);margin-bottom:clamp(12px,1vw,28px)}
 .quiz-reaction-cats img{width:clamp(64px,6vw,160px);height:clamp(64px,6vw,160px);object-fit:cover;border-radius:28%;border:3px solid white;box-shadow:0 10px 24px #75465a22}
 @media(max-width:900px){.quiz-reaction-cats{gap:8px;margin-bottom:8px}.quiz-reaction-cats img{width:44px;height:44px;border-radius:12px}}
+
+.tv-heading:has(.scene-title){display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);align-items:center;column-gap:clamp(14px,1.5vw,42px)}
+.tv-heading:has(.scene-title)>.eyebrow{grid-column:1;min-width:0}
+.tv-heading:has(.scene-title)>.scene-title{grid-column:2;min-width:0;text-align:center}
+.tv-heading:has(.scene-title)>.screen-index{grid-column:3;margin-left:0}
+@media(max-width:900px){.tv-heading:has(.scene-title){display:flex;flex-wrap:wrap}.tv-heading:has(.scene-title)>.scene-title{order:3;width:100%;text-align:left}.tv-heading:has(.scene-title)>.screen-index{margin-left:auto}}
