@@ -300,3 +300,32 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  .tv-photo-stack .photo-wrap img{max-height:42vh}
  .tv-copy .comic-line .bubble,.tv-dialogue-only .comic-line .bubble{font-size:clamp(11px,1.8vw,14px);line-height:1.2;padding:5px 6px}
 }
+
+
+/* v1.2.3 — reclaim vertical space and allow scrolling inside long conversations only. */
+@media(min-width:901px){
+ .topbar{padding-top:3px;padding-bottom:3px}
+ .footer{padding-top:2px;padding-bottom:2px}
+ .app-shell{height:calc(100dvh - 58px);min-height:0;max-height:none;margin-top:0;margin-bottom:2px}
+ .tv-screen{box-sizing:border-box;padding-top:clamp(5px,.55vh,12px);padding-bottom:clamp(5px,.55vh,12px);gap:clamp(4px,.45vw,10px)}
+}
+@media(min-width:1200px) and (orientation:landscape){
+ .app-shell{height:calc(100dvh - 58px)}
+ .tv-screen{padding-top:clamp(5px,.55vh,12px);padding-bottom:clamp(5px,.55vh,12px)}
+}
+.tv-copy{align-items:stretch;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d99ab3 #f9edf2}
+.tv-copy .comic-dialogue{max-height:none;height:max-content;min-height:100%;overflow:visible;justify-content:flex-start;flex:0 0 auto;padding:2px 8px 8px 0}
+.tv-dialogue-only{align-items:stretch;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d99ab3 #f9edf2}
+.tv-dialogue-only .comic-dialogue{height:max-content;min-height:100%;overflow:visible;justify-content:flex-start;flex:0 0 auto;padding:2px 8px 8px 0}
+.tv-copy .comic-line .bubble,.tv-dialogue-only .comic-line .bubble{font-size:clamp(14px,.92vw,28px);line-height:1.24}
+.tv-copy .comic-dialogue,.tv-dialogue-only .comic-dialogue{gap:clamp(5px,.45vw,12px)}
+.tv-photo-stack{align-content:center}
+.tv-photo-stack .photo-wrap img{max-height:48vh}
+@media(max-width:900px){
+ .tv-copy,.tv-dialogue-only{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .tv-copy .comic-dialogue,.tv-dialogue-only .comic-dialogue{height:max-content;min-height:100%;overflow:visible;justify-content:flex-start}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .tv-copy .comic-dialogue,.tv-dialogue-only .comic-dialogue{gap:3px}
+ .tv-copy .comic-line .bubble,.tv-dialogue-only .comic-line .bubble{font-size:clamp(10px,2.4vw,12px);line-height:1.18}
+}
