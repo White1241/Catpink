@@ -31,7 +31,14 @@ function saveGalleryOrder(){localStorage.setItem('catpink_gallery',JSON.stringif
 function loadPhotos(){try{return {...initialPhotos,...JSON.parse(localStorage.getItem('catpink_photos')||'{}')}}catch{return {...initialPhotos}}}
 function savePhotos(){localStorage.setItem('catpink_photos',JSON.stringify(photos))}
 const app=document.getElementById('app'), label=document.getElementById('chapterLabel'), progressText=document.getElementById('progressText');
-let step=0, answers={}, quizFeedback=null;
+const STATE_KEY='catpink_progress_v2';
+function readProgress(){try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch{return {}}}
+const savedProgress=readProgress();
+let step=Number.isInteger(savedProgress.step)?Math.max(0,savedProgress.step):0;
+let answers=savedProgress.answers&&typeof savedProgress.answers==='object'?savedProgress.answers:{};
+let foundBoxes=Array.isArray(savedProgress.foundBoxes)?savedProgress.foundBoxes.slice(0,2):[false,false];
+function saveProgress(){try{localStorage.setItem(STATE_KEY,JSON.stringify({step,answers,foundBoxes}))}catch(e){console.warn('Progress could not be saved',e)}}
+function resetProgress(){step=0;answers={};foundBoxes=[false,false];saveProgress();render()}
 const D=(speaker,text)=>({speaker,text});
 const P=(id)=>({photo:id});
 const Q=(question,options,after)=>({question,options,after});
@@ -68,17 +75,27 @@ const screens=[
  {chapter:'Финал',type:'final',title:'МИЛЕДИ, ПОВЕРНИТЕСЬ К АНДРЕЮ.',subtitle:'АНДРЕЙ, ТВОЙ ВЫХОД.'}
 ];
 step=Math.min(step,screens.length-1);
+function boxIndexAtStep(n){const t=screens[n];if(!t||t.type!=='clue')return -1;return screens.slice(0,n).filter(x=>x.type==='clue').length}
+
 function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)return `<div class="photo-placeholder ${extraClass}"><div><div style="font-size:34px">♡ 🐾 ♡</div><strong>${esc(p.title||id)}</strong><span>Фотографию можно добавить в админ-панели</span></div></div>`;const src=p.data||PHOTO_BASE+p.file;return `<div class="photo-wrap ${extraClass}"><img src="${src}" alt="${esc(p.title||'Фото')}"><div class="photo-caption">${esc(p.caption||p.title||'')}</div></div>`}
-function linesHTML(lines=[]){return `<div class="dialogue">${lines.map(x=>`<div class="bubble ${x.speaker==='Каспер'?'casper':'jasmine'}"><span class="speaker">${esc(x.speaker)}</span>${esc(x.text)}</div>`).join('')}</div>`}
+function linesHTML(lines=[]){return `<div class="comic-dialogue">${lines.map((x,i)=>`<div class="comic-line ${x.speaker==='Каспер'?'casper':'jasmine'}" style="--line-i:${i}"><div class="cat-avatar" aria-hidden="true">${x.speaker==='Каспер'?'🐈‍⬛':'🐈'}</div><div class="bubble"><span class="speaker">${esc(x.speaker)}</span>${esc(x.text)}</div></div>`).join('')}</div>`}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function next(){if(step<screens.length-1){step++;render()} }
-function render(){const s=screens[step];label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;const pct=Math.round(step/(screens.length-1)*100);let html=`<div class="screen ${s.type==='hero'||s.type==='final'?'center':''} ${s.type==='final'?'final-screen':''}"><div class="eyebrow">${esc(s.chapter||'CAT PINK')}</div>`;
+function next(){
+ const current=screens[step];
+ if(current?.type==='clue'){const index=boxIndexAtStep(step);if(index>=0&&index<2)foundBoxes[index]=true;}
+ if(step<screens.length-1){step++;saveProgress();render()}
+}
+function back(){if(step>0){step--;saveProgress();render()}}
+function answer(i){
+ const s=screens[step];if(!s||s.type!=='quiz')return;
+ answers[step]=i;saveProgress();render();
+}
+function render(){const s=screens[step];label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;const pct=Math.round(step/(screens.length-1)*100);let html=`<div class="screen ${s.type==='hero'||s.type==='final'?'center':''} ${s.type==='final'?'final-screen':''}">${step>0?'<button class="back-btn" onclick="back()" aria-label="Назад">← НАЗАД</button>':''}<div class="eyebrow">${esc(s.chapter||'CAT PINK')}</div><div class="screen-index"><span>ДЕЛО № 0807</span><span>${String(step+1).padStart(2,'0')} / ${String(screens.length).padStart(2,'0')}</span></div>`;
  if(s.type==='hero')html+=`<div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · СЕКРЕТНАЯ МИССИЯ</div><button class="btn" onclick="next()">${s.button}</button>`;
  else if(s.type==='final')html+=`<div class="hero-paws">🐾 ♡</div><div class="final-text">${esc(s.title)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ОПЕРАЦИЯ ЗАВЕРШЕНА</div>`;
- else if(s.type==='quiz'){html+=`<h1 class="scene-title">Архив лапок</h1><div class="question">${esc(s.question)}</div><div class="answers">${s.options.map((o,i)=>`<button class="answer" onclick="answer(${i})">${esc(o)}</button>`).join('')}</div><div id="feedback"></div>`;}
- else {if(s.title)html+=`<h1 class="scene-title">${esc(s.title)}</h1>`;if(s.subtitle)html+=`<p class="subtitle">${esc(s.subtitle)}</p>`;if(s.photo)html+=photoHTML(s.photo);if(s.lines)html+=linesHTML(s.lines);if(s.extraPhoto)html+=photoHTML(s.extraPhoto);if(s.extraLines)html+=linesHTML(s.extraLines);if(s.type==='clue')html+=`<div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p>`;if(s.type==='found')html+=`<div class="count">${esc(s.count)}</div>`;if(s.type==='gallery'){html+=`<div class="gallery">${galleryOrder.map(id=>photoHTML(id)).join('')}</div>`}if(s.button)html+=`<div class="actions"><button class="btn" onclick="next()">${esc(s.button)}</button></div>`;}
- html+=`</div>`;app.innerHTML=html;}
-function answer(i){const s=screens[step];const good=i===s.correct;document.querySelectorAll('.answer').forEach(b=>b.disabled=true);document.getElementById('feedback').innerHTML=`<div class="feedback">${esc(good?s.success:s.wrong)}<div class="actions"><button class="btn" onclick="next()">ПРОДОЛЖИТЬ</button></div></div>`}
+ else if(s.type==='quiz'){const chosen=answers[step];const good=chosen===s.correct;html+=`<div class="comic-heading"><span class="eyebrow">ПРОВЕРКА ДОПУСКА</span><h1 class="scene-title">Архив лапок</h1><div class="question">${esc(s.question)}</div></div><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?(good?'selected-good':'selected-wrong'):''}" onclick="answer(${i})" ${chosen!==undefined?'disabled':''}>${esc(o)}</button>`).join('')}</div>${chosen!==undefined?`<div id="feedback" class="feedback">${esc(good?s.success:s.wrong)}<div class="actions"><button class="btn" onclick="next()">ПРОДОЛЖИТЬ</button></div></div>`:''}`;}
+ else {if(s.title)html+=`<h1 class="scene-title">${esc(s.title)}</h1>`;if(s.subtitle)html+=`<p class="subtitle">${esc(s.subtitle)}</p>`;if(s.photo)html+=photoHTML(s.photo);if(s.lines)html+=linesHTML(s.lines);if(s.extraPhoto)html+=photoHTML(s.extraPhoto);if(s.extraLines)html+=linesHTML(s.extraLines);if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}if(s.type==='gallery'){html+=`<div class="gallery">${galleryOrder.map(id=>photoHTML(id)).join('')}</div>`}if(s.button){const locked=s.type==='found'&&foundBoxes.filter(Boolean).length<2&&s.button.includes('ОБЕ');html+=`<div class="actions"><button class="btn" onclick="next()" ${locked?'disabled':''}>${esc(s.button)}</button></div>`;}}
+ html+=`</div>`;app.innerHTML=html;saveProgress();}
 document.getElementById('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 // Hidden editor: open with ?admin=1, #admin, or tap the brand five times.
 let logoTaps=0;document.querySelector('.brand').addEventListener('click',()=>{logoTaps++;if(logoTaps>=5){openAdmin();logoTaps=0}setTimeout(()=>logoTaps=0,1800)});
@@ -92,5 +109,5 @@ function uploadPhoto(e,id){const f=e.target.files?.[0];if(!f)return;const reader
 function exportBackup(){const blob=new Blob([JSON.stringify({app:'CAT PINK',version:1,photos,galleryOrder},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cat-pink-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function importBackup(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!data.photos)throw Error();photos={...initialPhotos,...data.photos};if(Array.isArray(data.galleryOrder))galleryOrder=data.galleryOrder;saveGalleryOrder();savePhotos();renderAdmin();alert('Резервная копия загружена.')}catch{alert('Не удалось прочитать файл резервной копии.')}};r.readAsText(f)}
 function resetPhotos(){if(confirm('Вернуть исходное распределение фотографий?')){photos={...initialPhotos};galleryOrder=[...defaultGallery];saveGalleryOrder();savePhotos();renderAdmin()}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('adminRoot').classList.contains('hidden'))closeAdmin();if(['ArrowRight','ArrowDown'].includes(e.key)){const els=[...document.querySelectorAll('#app button:not(:disabled)')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i+1+els.length)%els.length].focus()}}if(['ArrowLeft','ArrowUp'].includes(e.key)){const els=[...document.querySelectorAll('#app button:not(:disabled)')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i-1+els.length)%els.length].focus()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('adminRoot').classList.contains('hidden')){closeAdmin();return}if(['Backspace','BrowserBack'].includes(e.key)&&document.getElementById('adminRoot').classList.contains('hidden')){e.preventDefault();back();return}if(['ArrowRight','ArrowDown'].includes(e.key)){const els=[...document.querySelectorAll('#app button:not(:disabled)')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i+1+els.length)%els.length].focus()}}if(['ArrowLeft','ArrowUp'].includes(e.key)){const els=[...document.querySelectorAll('#app button:not(:disabled)')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i-1+els.length)%els.length].focus()}}});
 if(new URLSearchParams(location.search).has('admin')||location.hash==='#admin')openAdmin();render();
