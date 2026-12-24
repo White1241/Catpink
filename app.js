@@ -95,7 +95,7 @@ function scenePages(s){
   if(s.extraPhoto||s.extraLines)chunks(s.extraLines||[],2).forEach((lines)=>pages.push({photo:s.extraPhoto||s.photo,lines}));
   return pages.length?pages:[{photo:s.photo,lines:[]}];
  }
- if(s.type==='dialogue')return chunks(s.lines||[],3).map(lines=>({lines}));
+ if(['dialogue','clue','found'].includes(s.type))return chunks(s.lines||[],3).map(lines=>({lines}));
  return [{}];
 }
 function currentPageCount(s){return s.type==='photoDialogue'||s.type==='dialogue'?scenePages(s).length:1}
