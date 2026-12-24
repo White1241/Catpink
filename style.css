@@ -11,3 +11,7 @@ body{min-height:100vh;overflow-x:hidden}.ambient{position:fixed;inset:0;pointer-
 button:focus-visible{outline:3px solid #b96385;outline-offset:3px}.answer:focus-visible,.btn:focus-visible{outline:3px solid #b96385;outline-offset:4px}
 
 .screen{position:relative}.back-btn{position:absolute;top:18px;left:clamp(18px,4vw,48px);z-index:3;border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:#fff;color:var(--deep);font:800 11px Manrope;letter-spacing:.1em;cursor:pointer;box-shadow:0 4px 14px #75465a0c}.back-btn:hover{background:#fff5f8;border-color:#d58eaa}@media(min-width:900px) and (orientation:landscape){.topbar,.footer{padding-left:3vw;padding-right:3vw}.app-shell{width:min(94vw,1600px);max-width:1600px;min-height:calc(100vh - 142px);margin:8px auto 12px;border-radius:26px}.screen{padding:clamp(38px,4vw,76px) clamp(42px,6vw,100px)}.photo-wrap{max-width:min(70vw,1000px)}.photo-wrap img{max-height:58vh}.dialogue{max-width:1100px;width:100%;margin-left:auto;margin-right:auto}.bubble{font-size:clamp(16px,1.35vw,21px);padding:18px 24px}.btn,.answer{font-size:clamp(14px,1.1vw,18px);padding:18px 28px}.hero-title{font-size:clamp(64px,7vw,108px)}}@media(max-width:600px){.back-btn{top:10px;left:12px;padding:8px 11px;font-size:10px}.screen{padding-top:58px}}
+
+/* Visible application version */
+.app-version{font-weight:800;color:var(--rose);letter-spacing:.12em;white-space:nowrap}
+@media(max-width:600px){.footer{gap:8px;flex-wrap:wrap;font-size:8px}.app-version{font-size:8px}}
