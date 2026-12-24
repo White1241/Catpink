@@ -78,7 +78,7 @@ step=Math.min(step,screens.length-1);
 function boxIndexAtStep(n){const t=screens[n];if(!t||t.type!=='clue')return -1;return screens.slice(0,n).filter(x=>x.type==='clue').length}
 
 function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)return `<div class="photo-placeholder ${extraClass}"><div><div style="font-size:34px">♡ 🐾 ♡</div><strong>${esc(p.title||id)}</strong><span>Фотографию можно добавить в админ-панели</span></div></div>`;const src=p.data||PHOTO_BASE+p.file;return `<div class="photo-wrap ${extraClass}"><img src="${src}" alt="${esc(p.title||'Фото')}"><div class="photo-caption">${esc(p.caption||p.title||'')}</div></div>`}
-function linesHTML(lines=[]){return `<div class="comic-dialogue">${lines.map((x,i)=>`<div class="comic-line ${x.speaker==='Каспер'?'casper':'jasmine'}" style="--line-i:${i}"><div class="cat-avatar" aria-hidden="true">${x.speaker==='Каспер'?'🐈‍⬛':'🐈'}</div><div class="bubble"><span class="speaker">${esc(x.speaker)}</span>${esc(x.text)}</div></div>`).join('')}</div>`}
+function linesHTML(lines=[]){return `<div class="comic-dialogue">${lines.map((x,i)=>{const isCasper=x.speaker==='Каспер';const portrait=isCasper?'IMG_20261224_003757_338.jpg':'IMG_20240216_171105.jpg';return `<div class="comic-line ${isCasper?'casper':'jasmine'}" style="--line-i:${i}"><div class="cat-avatar" aria-hidden="true"><img src="${PHOTO_BASE+portrait}" alt=""></div><div class="bubble"><span class="speaker">${esc(x.speaker)}</span>${esc(x.text)}</div></div>`}).join('')}</div>`}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function next(){
  const current=screens[step];
