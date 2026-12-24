@@ -6,7 +6,7 @@ const initialPhotos={
   jasminaHat:{title:'Жасмина в шапочке',file:'IMG_20261224_003753_960.jpg',caption:'Высокая кошачья мода'},
   kasperBow:{title:'Каспер с бабочкой',file:'IMG_20261224_003757_338.jpg',caption:'Главный специалист операции'},
   catsRitual:{title:'Ритуал в когтеточке',file:'',caption:'Добавь фото или видео ритуала'},
-  glove:{title:'Каспер и перчатка',file:'',caption:'Добавь фото битвы с перчаткой'},
+  glove:{title:'Каспер и перчатка',file:'IMG_20230309_220908.jpg',caption:'Знаменитая битва Каспера с перчаткой'},
   coupleStart:{title:'Начало отношений',file:'Nachalo_otnosh_20261224.jpg',caption:'Начало вашей общей истории'},
   coupleWalk:{title:'Совместная прогулка',file:'IMG_20240907_193009.jpg',caption:'Вечерняя прогулка'},
   parkLoga:{title:'Парк «Лога»',file:'IMG_20260725_164026.jpg',caption:'Лето 2026'},
@@ -15,7 +15,7 @@ const initialPhotos={
   aquarium:{title:'Океанариум',file:'IMG_9483.jpg',caption:'Вместе у большого аквариума'},
   newYear:{title:'Новогодний вечер',file:'IMG_20251231_172101.jpg',caption:'Новогодняя ёлка и праздничный вечер'},
   skatingRink:{title:'Прогулка на катке',file:'IMG_20251231_173233_TIMEBURST2.jpg',caption:'Зимняя прогулка на катке среди праздничных огней'},
-  repairNewWallpaper:{title:'Новые обои после ремонта',file:'',caption:'Фото обновлённых стен после поклейки'},
+  repairNewWallpaper:{title:'Новые обои после ремонта',file:'IMG_20261224_160013.jpg',caption:'Обновлённые стены после поклейки обоев'},
   beach:{title:'Отдых на пляже',file:'Plyshj.jpg',caption:'Летняя прогулка у воды в панамках'},
   balloons:{title:'День рождения Андрея',file:'Moy_dr.jpg',caption:'Праздничное воспоминание о дне рождения Андрея'},
   firstRing:{title:'Первое кольцо — финальный архив',file:'IMG_20261224_001137_019.jpg',caption:'Показывать только в финальной главе'},
@@ -30,7 +30,7 @@ const defaultGallery=['coupleStart','coupleWalk','beach','balloons','newYear','p
 let galleryOrder=loadGalleryOrder();
 function loadGalleryOrder(){try{return JSON.parse(localStorage.getItem('catpink_gallery')||'null')||[...defaultGallery]}catch{return [...defaultGallery]}}
 function saveGalleryOrder(){localStorage.setItem('catpink_gallery',JSON.stringify(galleryOrder))}
-function loadPhotos(){try{return {...initialPhotos,...JSON.parse(localStorage.getItem('catpink_photos')||'{}')}}catch{return {...initialPhotos}}}
+function loadPhotos(){try{const saved=JSON.parse(localStorage.getItem('catpink_photos')||'{}');const merged={...initialPhotos,...saved};for(const [id,base] of Object.entries(initialPhotos)){if(merged[id]&&!merged[id].data&&!merged[id].file&&base.file)merged[id].file=base.file;}return merged}catch{return {...initialPhotos}}}
 function savePhotos(){localStorage.setItem('catpink_photos',JSON.stringify(photos))}
 const app=document.getElementById('app'), label=document.getElementById('chapterLabel'), progressText=document.getElementById('progressText');
 const STATE_KEY='catpink_progress_v2';
