@@ -64,7 +64,7 @@ const screens=[
 
  {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Парк «Лога»',photo:'parkLoga',extraPhoto:'parkLoga2',lines:[D('Жасмина','Например, поездка в парк «Лога» летом 2026 года.'),D('Каспер','Огромный парк, красивые места, замок… И целая куча всего, что вы ещё хотели посмотреть!'),D('Жасмина','Но за несколько часов до отъезда начался сильнейший ливень.'),D('Каспер','Небо решило, что прогулка окончена. Хотя мы с Жасминкой считаем, что это повод вернуться!')],button:'ДАЛЬШЕ'},
  {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Другие приключения',photo:'horses',extraPhoto:'aquarium',lines:[D('Каспер','А вот это уже серьёзно! Настоящие всадники!'),D('Жасмина','И ещё океанариум…'),D('Каспер','Там хотя бы никто не пытался догнать меня по коридору.'),D('Жасмина','Ты там даже не был.'),D('Каспер','Я мысленно сопровождал операцию.')],button:'ДАЛЬШЕ'},
- {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Домашние вечера',photo:'newYear',lines:[D('Жасмина','А ведь не обязательно куда-то ехать, чтобы хорошо провести время.'),D('Каспер','Можно просто устроиться рядом, смотреть фильмы и сериалы, отдыхать и быть вместе.'),D('Жасмина','И новогодние вечера у ёлки тоже становятся тёплыми воспоминаниями.')],button:'ДАЛЬШЕ'},
+ {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Домашние вечера',photo:'skatingRink',lines:[D('Жасмина','А ведь не обязательно куда-то ехать, чтобы хорошо провести время.'),D('Каспер','Можно просто устроиться рядом, смотреть фильмы и сериалы, отдыхать и быть вместе.'),D('Жасмина','А ёлка на заднем плане напоминает, как уютно бывает в новогодние вечера.')],button:'ДАЛЬШЕ'},
  {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Зимняя прогулка на катке',photo:'skatingRink',lines:[D('Каспер','А вот это уже совсем другой формат отдыха — коньки, лёд и зимние огни!'),D('Жасмина','Такие прогулки заслуживают отдельной страницы, а не затерянного кадра среди домашних вечеров.'),D('Каспер','Главное — держаться уверенно. Хотя на льду это не всегда получается!')],button:'ДАЛЬШЕ'},
  {chapter:'Глава 5 · Большая стройка',type:'photoDialogue',title:'Большая стройка: операция «Обои»',photo:'repair',lines:[D('Жасмина','А помнишь ремонт? Когда в доме меняли обои?'),D('Каспер','Конечно! Я лично контролировал каждый этап!'),D('Жасмина','Ты до этого отрывал старые обои, за что тебя ругали.'),D('Каспер','Я проводил экспертизу интерьера! Предварительные испытания!'),D('Жасмина','А потом Андрей и Анна сами начали отрывать те же самые обои.'),D('Каспер','Вот! Я предвидел будущее! Старые обои не подходили по фен-шую.'),D('Жасмина','А новые сделали антивандальными. Видимо, специально для одного специалиста.'),D('Каспер','Я называю это модернизацией рабочего пространства.')],button:'ДАЛЬШЕ'},
  {chapter:'Глава 5 · Большая стройка',type:'photoDialogue',title:'Новые обои — результат ремонта',photo:'repairNewWallpaper',lines:[D('Жасмина','Вот так стали выглядеть стены после обновления.'),D('Каспер','Признаю: получилось достойно. Но я всё равно считаю, что мой вклад в дизайн недооценён.'),D('Жасмина','Твой вклад — это причина, по которой пришлось начинать ремонт.')],button:'ДАЛЬШЕ'},
@@ -87,15 +87,12 @@ function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)
 function linesHTML(lines=[]){return `<div class="comic-dialogue">${lines.map((x,i)=>{const isCasper=x.speaker==='Каспер';const portrait=isCasper?'IMG_20261224_003757_338.jpg':'IMG_20240216_171105.jpg';return `<div class="comic-line ${isCasper?'casper':'jasmine'}" style="--line-i:${i}"><div class="cat-avatar" aria-hidden="true"><img src="${PHOTO_BASE+portrait}" alt=""></div><div class="bubble"><span class="speaker">${esc(x.speaker)}</span>${esc(x.text)}</div></div>`}).join('')}</div>`}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-function chunks(lines=[],size=2){const out=[];for(let i=0;i<lines.length;i+=size)out.push(lines.slice(i,i+size));return out.length?out:[[]]}
 function scenePages(s){
  if(s.type==='photoDialogue'){
-  const pages=[];
-  chunks(s.lines||[],2).forEach((lines)=>pages.push({photo:s.photo,lines}));
-  if(s.extraPhoto||s.extraLines)chunks(s.extraLines||[],2).forEach((lines)=>pages.push({photo:s.extraPhoto||s.photo,lines}));
-  return pages.length?pages:[{photo:s.photo,lines:[]}];
+  const lines=[...(s.lines||[]),...(s.extraLines||[])];
+  return [{photo:s.extraPhoto||s.photo,lines,primaryPhoto:s.photo,secondaryPhoto:s.extraPhoto||null}];
  }
- if(['dialogue','clue','found'].includes(s.type))return chunks(s.lines||[],3).map(lines=>({lines}));
+ if(['dialogue','clue','found'].includes(s.type))return [{lines:s.lines||[]}];
  return [{}];
 }
 function currentPageCount(s){return s.type==='photoDialogue'||s.type==='dialogue'?scenePages(s).length:1}
@@ -129,7 +126,7 @@ function render(){
   html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ПРОВЕРКА ДОПУСКА</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?(good?'selected-good':'selected-wrong'):''}" onclick="answer(${i})" ${chosen!==undefined?'disabled':''}>${esc(o)}</button>`).join('')}</div></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Выберите ответ — котики ждут!</div>':`<div class="feedback"><div class="quiz-reaction-cats"><img src="${PHOTO_BASE}IMG_20261224_003757_338.jpg" alt="Каспер"><img src="${PHOTO_BASE}IMG_20240216_171105.jpg" alt="Жасмина"></div><div class="result-label">${good?'ВЕРНО!':'ПОПРОБУЙ ЕЩЁ РАЗ!'}</div>${esc(good?s.success:s.wrong)}</div>`}</div></div>`;
  }else{
   const pg=scenePages(s)[pageIndex]||{};
-  if(pg.photo){html+=`<div class="scene-pair tv-scene-pair">${photoHTML(pg.photo)}<div class="tv-copy">${linesHTML(pg.lines||[])}</div></div>`;}
+  if(pg.photo){html+=`<div class="scene-pair tv-scene-pair">${photoHTML(pg.primaryPhoto||pg.photo)}<div class="tv-copy">${linesHTML(pg.lines||[])}</div></div>`;if(pg.secondaryPhoto)html+=`<div class="scene-secondary-photo" aria-hidden="true">${photoHTML(pg.secondaryPhoto)}</div>`;}
   else if(pg.lines){html+=`<div class="tv-dialogue-only">${linesHTML(pg.lines)}</div>`;}
   if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}
   if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}
