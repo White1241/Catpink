@@ -135,7 +135,7 @@ function render(){
   if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}
   if(s.type==='gallery'){html+=`<div class="gallery tv-gallery">${galleryOrder.map(id=>photoHTML(id)).join('')}</div>`;}
  }
- if(s.type!=='final')html+=navHTML(s);
+ html+=navHTML(s);
  html+=`</div>`;app.innerHTML=html;saveProgress();
 }
 document.getElementById('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
