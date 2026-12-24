@@ -373,3 +373,18 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  .tv-copy .comic-line,.tv-dialogue-only .comic-line{animation:none;opacity:1}
  .cat-avatar.secret-trigger,.egg-tap{transition:none}
 }
+
+
+/* v1.2.6 — photos appear immediately; no photo entrance animation or delay. */
+.tv-photo-stack .photo-wrap,
+.tv-photo-stack .photo-wrap:nth-child(2),
+.tv-photo-stack .photo-wrap img,
+.tv-scene-pair > .photo-wrap,
+.tv-scene-pair > .photo-wrap img{
+ animation:none !important;
+ animation-delay:0s !important;
+ transition:none !important;
+ opacity:1 !important;
+ transform:none !important;
+ filter:none !important;
+}
