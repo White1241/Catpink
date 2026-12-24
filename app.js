@@ -1,13 +1,13 @@
 const PHOTO_BASE='assets/photos/';
 const initialPhotos={
-  kasperBaby:{title:'Каспер — первые дни дома',file:'IMG_20230309_220908.jpg',caption:'Каспер совсем маленький'},
+  kasperBaby:{title:'Каспер — первые дни дома',file:'Smoll_kasper_20261224.jpg',caption:'Каспер совсем маленький'},
   catsTogether:{title:'Каспер и Жасмина вместе',file:'IMG_20231205_205639.jpg',caption:'Наша пушистая команда'},
   jasmineKitten:{title:'Жасмина — маленькая',file:'IMG_20240216_171105.jpg',caption:'Жасмина'},
   jasminaHat:{title:'Жасмина в шапочке',file:'IMG_20261224_003753_960.jpg',caption:'Высокая кошачья мода'},
   kasperBow:{title:'Каспер с бабочкой',file:'IMG_20261224_003757_338.jpg',caption:'Главный специалист операции'},
   catsRitual:{title:'Ритуал в когтеточке',file:'',caption:'Добавь фото или видео ритуала'},
   glove:{title:'Каспер и перчатка',file:'',caption:'Добавь фото битвы с перчаткой'},
-  coupleStart:{title:'Ранние совместные фото',file:'IMG_20261224_001122_529.jpg',caption:'Начало общей истории'},
+  coupleStart:{title:'Начало отношений',file:'Nachalo_otnosh_20261224.jpg',caption:'Начало вашей общей истории'},
   coupleWalk:{title:'Совместная прогулка',file:'IMG_20240907_193009.jpg',caption:'Вечерняя прогулка'},
   parkLoga:{title:'Парк «Лога»',file:'IMG_20260725_164026.jpg',caption:'Лето 2026'},
   parkLoga2:{title:'Парк «Лога» — прогулка',file:'IMG_20260725_164719.jpg',caption:'Ещё одно воспоминание из поездки'},
@@ -17,13 +17,13 @@ const initialPhotos={
   skatingRink:{title:'Прогулка на катке',file:'',caption:'Фото катка — отдельная зимняя история'},
   repairNewWallpaper:{title:'Новые обои после ремонта',file:'',caption:'Фото обновлённых стен после поклейки'},
   beach:{title:'Отдых на пляже',file:'IMG_20261224_003745_648.jpg',caption:'Жёлтая и розовая панамки'},
-  balloons:{title:'Праздничные шары',file:'IMG_20261224_003745_641.jpg',caption:'День рождения Андрея'},
+  balloons:{title:'День рождения Андрея',file:'Moy_dr.jpg',caption:'Праздничное воспоминание о дне рождения Андрея'},
   firstRing:{title:'Первое кольцо — финальный архив',file:'IMG_20261224_001137_019.jpg',caption:'Показывать только в финальной главе'},
   coupleFinal:{title:'Финальная совместная фотография',file:'IMG_20240624_151229.jpg',caption:'Последний кадр перед финалом'},
   repair:{title:'Ремонт: старые обои и проделки Каспера',file:'',caption:'Каспер проводит свою экспертизу интерьера'},
   cityWalk:{title:'Прогулка в ЦПКиО после ремонта',file:'IMG_20240907_192809.jpg',caption:'Прогулка после поклейки новых обоев'},
-  birthdayJasmine:{title:'День рождения Жасмины',file:'',caption:'Фото Жасмины с одной свечкой'},
-  birthdayKasper:{title:'День рождения Каспера',file:'',caption:'Фото Каспера с двумя свечами'}
+  birthdayJasmine:{title:'День рождения Жасмины',file:'Jasmine_1god.jpg',caption:'Первый день рождения Жасмины — одна свечка на тортике'},
+  birthdayKasper:{title:'День рождения Каспера',file:'Kasper_2goda.jpg',caption:'День рождения Каспера — две свечки на тортике'}
 };
 let photos=loadPhotos();
 const defaultGallery=['coupleStart','coupleWalk','beach','balloons','newYear','parkLoga','horses','catsTogether','coupleFinal'];
