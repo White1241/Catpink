@@ -110,7 +110,7 @@ function back(){
  if(pageIndex>0){pageIndex--;saveProgress();render();return;}
  if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);saveProgress();render()}
 }
-function goHome(){step=0;pageIndex=0;saveProgress();render()}
+function goHome(){step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||answers[step]!==undefined)return;answers[step]=i;saveProgress();render()}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
