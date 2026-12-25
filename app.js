@@ -267,7 +267,7 @@ function sniffIdentity(){if(sniffPassed)return;sniffPassed=true;saveProgress();r
 function next(){
  const current=screens[step];
  if(current?.type==='sniff'&&!sniffPassed)return;
- if(current?.type==='quiz'&&answers[step]===undefined)return;
+ if(current?.type==='quiz'&&answers[step]!==current.correct)return;
  if(pageIndex+1<currentPageCount(current)){pageIndex++;saveProgress();render();return;}
  if(current?.type==='clue'){const index=boxIndexAtStep(step);if(index>=0&&index<2)foundBoxes[index]=true;}
  if(step<screens.length-1){step++;pageIndex=0;saveProgress();render()}
@@ -277,10 +277,10 @@ function back(){
  if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);saveProgress();render()}
 }
 function goHome(){step=0;pageIndex=0;answers={};saveProgress();render()}
-function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||answers[step]!==undefined)return;answers[step]=i;saveProgress();render()}
+function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||answers[step]===s.correct)return;answers[step]=i;saveProgress();render()}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
- const canNext=!(s.type==='quiz'&&answers[step]===undefined)&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='final');
+ const canNext=!(s.type==='quiz'&&answers[step]!==s.correct)&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='final');
  const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'НАЧАТЬ МИССИЮ':s.type==='quiz'?'ПРОДОЛЖИТЬ':(s.button||'ДАЛЬШЕ');
  return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
@@ -295,7 +295,7 @@ function render(){
  else if(s.type==='final')html+=`<div class="hero-content final-hero"><div class="final-agents"><div class="final-agent"><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><span>КАСПЕР</span></div><div class="final-seal">🐾<small>ОПЕРАЦИЯ</small><b>МИЛЕДИ</b><small>ДОКЛАД ПРИНЯТ</small></div><div class="final-agent"><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><span>ЖАСМИНА</span></div></div><div class="final-text">${esc(s.title)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДЕЛО ЗАКРЫТО · СЕКРЕТОВ НАЙДЕНО ${eggFinds.length} ИЗ ${Object.keys(EASTER_EGGS).length}</div><p class="final-thanks">Спасибо, что прошли эту историю вместе с нами.</p></div>`;
  else if(s.type==='quiz'){
   const chosen=answers[step],good=chosen===s.correct;
-  html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ПРОВЕРКА ДОПУСКА</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?(good?'selected-good':'selected-wrong'):''}" onclick="answer(${i})" ${chosen!==undefined?'disabled':''}>${esc(o)}</button>`).join('')}</div></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Выберите ответ — котики ждут!</div>':`<div class="feedback"><div class="quiz-reaction-cats"><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><img src="${PHOTO_BASE}IMG_20240216_171105.jpg" alt="Жасмина"></div><div class="result-label">${good?'ВЕРНО!':'ПОПРОБУЙ ЕЩЁ РАЗ!'}</div>${esc(good?s.success:s.wrong)}</div>`}</div></div>`;
+  html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ПРОВЕРКА ДОПУСКА</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?(good?'selected-good':'selected-wrong'):''}" onclick="answer(${i})" ${chosen===s.correct?'disabled':''}>${esc(o)}</button>`).join('')}</div></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Выберите ответ — котики ждут!</div>':`<div class="feedback"><div class="quiz-reaction-cats"><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><img src="${PHOTO_BASE}IMG_20240216_171105.jpg" alt="Жасмина"></div><div class="result-label">${good?'ВЕРНО!':'ПОПРОБУЙ ЕЩЁ РАЗ!'}</div>${esc(good?s.success:s.wrong)}</div>`}</div></div>`;
  }else{
   const pg=scenePages(s)[pageIndex]||{};
   if(pg.photo){html+=`<div class="scene-pair tv-scene-pair"><div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}</div><div class="tv-copy">${linesHTML(pg.lines||[])}</div></div>`;}
