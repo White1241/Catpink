@@ -388,3 +388,30 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  transform:none !important;
  filter:none !important;
 }
+
+/* v1.2.7: expressions belong to the line; photos appear immediately. */
+.tv-photo-stack .photo-wrap,
+.tv-photo-stack .photo-wrap:nth-child(2),
+.tv-photo-stack .photo-wrap img{
+  animation:none!important;
+  opacity:1!important;
+  transform:none!important;
+}
+.tv-copy .cat-avatar,
+.tv-dialogue-only .cat-avatar{
+  display:block!important;
+}
+.tv-copy .cat-avatar img,
+.tv-dialogue-only .cat-avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+@media(max-width:899px){
+  .tv-copy .comic-line{grid-template-columns:36px minmax(0,1fr)!important;gap:7px!important}
+  .tv-copy .comic-line.jasmine{grid-template-columns:minmax(0,1fr) 36px!important}
+  .tv-copy .cat-avatar{width:34px!important;height:34px!important}
+  .tv-dialogue-only .comic-line{grid-template-columns:36px minmax(0,1fr)!important;gap:7px!important}
+  .tv-dialogue-only .comic-line.jasmine{grid-template-columns:minmax(0,1fr) 36px!important}
+  .tv-dialogue-only .cat-avatar{width:34px!important;height:34px!important}
+}
