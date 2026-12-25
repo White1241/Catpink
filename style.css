@@ -480,3 +480,7 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  .portrait-dialog>img{max-width:84vw;max-height:72vh}
 }
 @media(prefers-reduced-motion:reduce){.access-radar{animation:none}}
+
+/* Laughter captions gently wobble with the matching expression. */
+.avatar-caption.is-laughing{animation:avatarLaugh .52s ease-in-out infinite alternate;transform-origin:left center}
+@keyframes avatarLaugh{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(2deg) translateY(-2px)}}
