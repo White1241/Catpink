@@ -198,7 +198,7 @@ screens.splice(0,screens.length,
  takeScreen('Кто в доме главный?'),
  sniffScene,briefing,...oldQuizzes,accessScene,
  ...story,archive,...secrets,memory25,together,togetherStep,
- takeScreen('Финал')
+ takeScreen('МИЛЕДИ, ПОВЕРНИТЕСЬ К АНДРЕЮ.')
 );
 
 step=Math.min(step,screens.length-1);
