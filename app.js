@@ -38,11 +38,12 @@ const app=document.getElementById('app'), label=document.getElementById('chapter
 const STATE_KEY='catpink_progress_v3';
 function readProgress(){try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch{return {}}}
 const savedProgress=readProgress();
+const legacyProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_progress_v2')||'{}')}catch{return {}}})();
 let step=Number.isInteger(savedProgress.step)?Math.max(0,savedProgress.step):0;
 let answers={}; // Quiz choices are session-local: never pre-reveal a correct answer from an old test run.
-let foundBoxes=Array.isArray(savedProgress.foundBoxes)?savedProgress.foundBoxes.slice(0,2):[false,false];
+let foundBoxes=Array.isArray(savedProgress.foundBoxes)?savedProgress.foundBoxes.slice(0,2):(Array.isArray(legacyProgress.foundBoxes)?legacyProgress.foundBoxes.slice(0,2):[false,false]);
 let sniffPassed=!!savedProgress.sniffPassed;
-let eggFinds=Array.isArray(savedProgress.eggFinds)?savedProgress.eggFinds:[];
+let eggFinds=Array.isArray(savedProgress.eggFinds)?savedProgress.eggFinds:(Array.isArray(legacyProgress.eggFinds)?legacyProgress.eggFinds:[]);
 let pageIndex=Number.isInteger(savedProgress.pageIndex)?Math.max(0,savedProgress.pageIndex):0;
 function saveProgress(){try{localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
