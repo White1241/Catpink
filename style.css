@@ -615,3 +615,7 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 #fullscreenBtn:focus-visible{outline:3px solid #b9688d;outline-offset:3px}
 @media(max-width:900px){.topbar{gap:8px}.top-right{gap:7px}.fullscreen-hint{max-width:165px;padding:5px 7px;font-size:10px}}
 @media(max-width:700px) and (orientation:portrait){.top-right{gap:5px}.fullscreen-hint{max-width:116px;padding:3px 5px;font-size:8px;line-height:1.05;border-radius:8px}#fullscreenBtn{width:30px;height:30px;font-size:16px}}
+
+/* Homepage fullscreen reminder: the full layout is designed for fullscreen viewing. */
+.fullscreen-home-reminder{display:inline-block;margin:0 auto 12px;padding:9px 14px;border:1px dashed #d59ab4;border-radius:12px;background:#fff2f7;color:#874d68;font-size:clamp(11px,.82vw,15px);font-weight:800;line-height:1.35;max-width:620px}
+@media(max-width:700px) and (orientation:portrait){.fullscreen-home-reminder{font-size:10px;padding:6px 8px;margin-bottom:6px}}
