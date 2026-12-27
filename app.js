@@ -797,12 +797,12 @@ function next(){
  if(gameNeedsCompletion(current))return;
  if(pageIndex+1<currentPageCount(current)){pageIndex++;saveProgress();render();return;}
  if(current?.type==='clue'){const index=boxIndexAtStep(step);if(index>=0&&index<2)foundBoxes[index]=true;}
- if(step<screens.length-1){step++;pageIndex=0;saveProgress();render()}
+ if(step<screens.length-1){step++;pageIndex=0;if(screens[step]?.type==='kasperReveal')kasperRevealDone=false;saveProgress();render()}
 }
 function back(){
  const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();kasperRevealDone=false;}
  if(pageIndex>0){pageIndex--;saveProgress();render();return;}
- if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);saveProgress();render()}
+ if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);if(screens[step]?.type==='kasperReveal')kasperRevealDone=false;saveProgress();render()}
 }
 function goHome(){const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
