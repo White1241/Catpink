@@ -757,7 +757,7 @@ function linesHTML(lines=[]){
   const revealed=isCasper&&(step>revealIndex||(step===revealIndex&&/^Эх, разоблачила!/.test(x.text)));
   const mode=revealed?'bandit':'cute';
   const portrait=isDon?'Don_vasy.jpg':(isCasper?(!revealed?'alice_image_2f0d8ba55a70a1b2.jpg':(x.emotion?x.emotion+'.jpg':'Kas hitriy')):(x.emotion?x.emotion+'.jpg':'alice_image_fbed2718991226de.jpg'));
-  const caption=emotionCaption(revealed?x.emotion:null,x.speaker,mode),src=PHOTO_BASE+encodeURIComponent(portrait),laughClass=revealed&&/smeh/.test(x.emotion||'')?' is-laughing':'';
+  const caption=emotionCaption(isCasper&&!revealed?null:x.emotion,x.speaker,mode),src=PHOTO_BASE+encodeURIComponent(portrait),laughClass=(!isCasper||revealed)&&/smeh/.test(x.emotion||'')?' is-laughing':'';
   return `<div class="comic-line ${isDon?'don':(isCasper?'casper':'jasmine')}" style="--line-i:${i}">
    <button class="cat-avatar secret-trigger" type="button" onclick="openPortrait('${src}','${esc(x.speaker)}','${esc(caption)}')" title="Открыть портрет в полном размере" aria-label="Увеличить портрет: ${esc(x.speaker)}"><img src="${src}" alt=""><span class="avatar-caption${laughClass}">${esc(caption)}</span></button>
    <div class="bubble"><span class="speaker">${esc(x.speaker)}<button class="egg-tap" type="button" onclick="findEasterEgg('${esc(x.speaker)}')" aria-label="Проверить секрет от ${esc(x.speaker)}">🐾</button></span>${esc(x.text)}</div>
