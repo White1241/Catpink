@@ -608,3 +608,10 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .quiz-reaction .feedback .bubble{max-width:none;padding:clamp(8px,.8vw,16px) clamp(10px,1vw,20px);font-size:clamp(14px,1vw,26px);line-height:1.4}
 .quiz-reaction .feedback .speaker{font-size:.62em;margin-bottom:3px}
 @media(max-width:900px){.quiz-reaction .feedback .comic-line{grid-template-columns:32px minmax(0,1fr);gap:6px}.quiz-reaction .feedback .cat-avatar{width:32px;height:32px}.quiz-reaction .feedback .bubble{font-size:13px;padding:7px 9px}}
+
+/* v1.7.4 — visible reminder to enter fullscreen before starting the mission. */
+.fullscreen-hint{display:inline-flex;align-items:center;max-width:220px;padding:7px 10px;border:1px solid #e8bfd0;border-radius:999px;background:#fff2f7;color:#874d68;font-size:clamp(9px,.68vw,13px);font-weight:850;line-height:1.15;text-align:center;box-shadow:0 3px 10px #9c59751a}
+#fullscreenBtn{flex:0 0 auto;box-shadow:0 3px 10px #9c59751a}
+#fullscreenBtn:focus-visible{outline:3px solid #b9688d;outline-offset:3px}
+@media(max-width:900px){.topbar{gap:8px}.top-right{gap:7px}.fullscreen-hint{max-width:165px;padding:5px 7px;font-size:10px}}
+@media(max-width:700px) and (orientation:portrait){.top-right{gap:5px}.fullscreen-hint{max-width:116px;padding:3px 5px;font-size:8px;line-height:1.05;border-radius:8px}#fullscreenBtn{width:30px;height:30px;font-size:16px}}
