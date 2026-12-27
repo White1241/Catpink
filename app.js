@@ -317,18 +317,7 @@ const oldAnswerEntries=Object.entries(answers);
 
 const playedCinematics=new Set();
 const quickChapterTargets=[];
-const quickSeen=new Set();
-screens.forEach((scene,index)=>{
- const chapter=scene.chapter||'';
- if((/^Пролог|^Глава \d|^Глава ·|^Финал|^Эпилог|^После миссии|^Секретный штаб/.test(chapter))&&!quickSeen.has(chapter)){quickSeen.add(chapter);quickChapterTargets.push({label:chapter.replace(' · ',' — '),index});}
- if((/^Глава \d|^Глава ·/.test(chapter))&&!screens.slice(0,index).some(x=>x.chapter===chapter))scene.animationId=scene.animationId||('chapter-'+index);
- if(scene.type==='clue')scene.animationId='clue-'+index;
- if(scene.type==='found')scene.animationId='found-'+index;
-});
-wakeScene.animationId='wake';toonScene.animationId='toon';rolesScene.animationId='roles';briefing.animationId='briefing';accessScene.animationId='access';memory25.animationId='memory';proposalScreen.animationId='proposal';donScene.animationId='don';toonClosureScene.animationId='toon-closure';
 
-// Short character conversations separate cinematic/task beats so the mission never feels like a chain of loading screens.
-// Между заданиями — не обязательные одинаковые отчёты, а редкие самостоятельные мини-истории.
 const interludesAfter=new Map([
  ['День рождения Каспера',{title:'Семейка Аддамс: именинник мрачного настроения',lines:[
   D('Каспер','Предлагаю в этом году отметить мой день рождения в стиле семейки Аддамс. Чёрный торт, загадочные свечи и торжественная музыка!','Kas zadumka'),
@@ -419,10 +408,153 @@ screens.splice(0,screens.length,...pacedScreens);
 step=Math.max(0,screens.indexOf(resumeScene));
 answers=Object.fromEntries(oldAnswerEntries.flatMap(([oldIndex,value])=>{const target=legacyPacedSequence[Number(oldIndex)];return target?.type==='quiz'?[[String(Math.max(0,screens.indexOf(target))),value]]:[]}));
 
+
+/* Явная карта глав и подразделов. Порядок задаётся здесь, а не поиском заголовков. */
+const chapterMeta={
+ '1':{label:'Глава 1 · Начало операции',short:'Глава 1 · Начало операции'},
+ '2':{label:'Глава 2 · Проверка Миледи',short:'Глава 2 · Проверка Миледи'},
+ '3.1':{label:'Глава 3.1 · Как всё начиналось',short:'Глава 3.1 · Как всё начиналось'},
+ '3.2':{label:'Глава 3.2 · Наша пушистая команда',short:'Глава 3.2 · Наша пушистая команда'},
+ '3.3':{label:'Глава 3.3 · Приключения и путешествия',short:'Глава 3.3 · Приключения и путешествия'},
+ '3.4':{label:'Глава 3.4 · Домашние дела и ремонт',short:'Глава 3.4 · Домашние дела и ремонт'},
+ '4.1':{label:'Глава 4.1 · Первая находка',short:'Глава 4.1 · Первая находка'},
+ '4.2':{label:'Глава 4.2 · Вторая находка',short:'Глава 4.2 · Вторая находка'},
+ '5':{label:'Глава 5 · Финал операции',short:'Глава 5 · Финал операции'},
+ '6':{label:'Глава 6 · После титров',short:'Глава 6 · После титров'}
+};
+function setChapter(scene,id){
+ if(!scene)return;
+ scene.chapterId=id;
+ scene.chapter=chapterMeta[id].label;
+}
+const section31=[
+ takeScreen('Начало вашей истории'),
+ takeScreen('Появление Каспера'),
+ takeScreen('Битва с перчаткой'),
+ takeScreen('Появление Жасмины')
+];
+const section32=[
+ takeScreen('Двое против одного'),
+ takeScreen('День рождения Жасмины'),
+ takeScreen('День рождения Каспера'),
+ takeScreen('Домашние посиделки'),
+ birthdayAndrey,
+ takeScreen('Кошачья дипломатия'),
+ takeScreen('Кухонный радар'),
+ takeScreen('Генеральная инспекция мисок'),
+ takeScreen('Пшик! Отступление!'),
+ kasperFashion,
+ takeScreen('Личное пространство')
+];
+const section33=[
+ takeScreen('Зимняя прогулка на катке'),
+ takeScreen('Парк «Лога»'),
+ takeScreen('Другие приключения'),
+ archive
+];
+const section34=[
+ takeScreen('Милое фото… и маленький секрет'),
+ takeScreen('Новые обои — результат ремонта'),
+ takeScreen('Прогулка в ЦПКиО после ремонта'),
+ takeScreen('Совет жильцов')
+];
+const orderedSections=[
+ {id:'3.1',scenes:section31},
+ {id:'3.2',scenes:section32},
+ {id:'3.3',scenes:section33},
+ {id:'3.4',scenes:section34}
+];
+const orderedStory=orderedSections.flatMap(section=>section.scenes);
+if(orderedStory.length!==story.length||new Set(orderedStory).size!==story.length)
+ throw new Error('Карта подразделов не включает все сюжетные сцены ровно по одному разу');
+const firstStoryIndex=screens.indexOf(story[0]);
+const firstSecretIndex=screens.indexOf(secrets[0]);
+if(firstStoryIndex<0||firstSecretIndex<0)throw new Error('Не найдены границы сюжетной части и тайников');
+const preStoryScreens=screens.slice(0,firstStoryIndex);
+const postStoryScreens=screens.slice(firstSecretIndex);
+const rebuiltStory=[];
+for(const section of orderedSections){
+ for(const scene of section.scenes){
+  setChapter(scene,section.id);
+  rebuiltStory.push(scene);
+  const interlude=interludesAfter.get(scene.title);
+  if(interlude){
+   const inserted={chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:interlude.title,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'};
+   rebuiltStory.push(inserted);
+  }
+ }
+}
+screens.splice(0,screens.length,...preStoryScreens,...rebuiltStory,...postStoryScreens);
+
+/* Главы 1–2: вступление, проверка и отдельный допуск после всех ответов. */
+setChapter(originalScreens[0],'1');
+[wakeScene,toonScene,rolesScene,banditScene,takeScreen('Кто в доме главный?')].forEach(scene=>setChapter(scene,'1'));
+[sniffScene,briefing,...oldQuizzes,accessScene].forEach(scene=>setChapter(scene,'2'));
+/* Тайники, кульминация и эпилог. */
+[secrets[0],secrets[1]].forEach(scene=>setChapter(scene,'4.1'));
+[secrets[2],secrets[3]].forEach(scene=>setChapter(scene,'4.2'));
+[memory25,together,togetherStep,proposalScreen,creditsScreen].forEach(scene=>setChapter(scene,'5'));
+[epilogueDeparture,routeScene,donScene,toonClosureScene].forEach(scene=>setChapter(scene,'6'));
+
+/* Сцены между заданиями наследуют подраздел той истории, после которой идут. */
+for(const scene of screens){
+ if(scene.chapterId)continue;
+ const previous=screens[screens.indexOf(scene)-1];
+ if(previous?.chapterId)setChapter(scene,previous.chapterId);
+}
+/* Переходы запускаются только в явно заданных точках маршрута. */
+for(const scene of screens)delete scene.animationId;
+wakeScene.animationId='wake';
+toonScene.animationId='toon';
+rolesScene.animationId='roles';
+briefing.animationId='quiz-intro';
+accessScene.animationId='identity-success';
+section31[0].animationId='chapter-3-1';
+section32[0].animationId='chapter-3-2';
+section33[0].animationId='chapter-3-3';
+section34[0].animationId='chapter-3-4';
+secrets[0].animationId='chapter-4-1';
+secrets[2].animationId='chapter-4-2';
+memory25.animationId='chapter-5';
+proposalScreen.animationId='proposal';
+epilogueDeparture.animationId='chapter-6';
+donScene.animationId='don';
+toonClosureScene.animationId='toon-closure';
+screens.forEach((scene,index)=>{
+ if(scene.type==='clue'&&!scene.animationId)scene.animationId='clue-'+index;
+ if(scene.type==='found'&&!scene.animationId)scene.animationId='found-'+index;
+});
+const chapterStarts=[
+ ['1',wakeScene],['2',sniffScene],['3.1',section31[0]],['3.2',section32[0]],
+ ['3.3',section33[0]],['3.4',section34[0]],['4.1',secrets[0]],['4.2',secrets[2]],
+ ['5',memory25],['6',epilogueDeparture]
+];
+quickChapterTargets.splice(0,quickChapterTargets.length,...chapterStarts.map(([id,scene])=>({
+ label:chapterMeta[id].short,index:screens.indexOf(scene)
+})));
+
 function jumpToChapter(index){if(!Number.isInteger(index)||index<0||index>=screens.length)return;step=index;pageIndex=0;saveProgress();render()}
 function cinematicContent(id){
  const title=id==='wake'?'АВАРИЙНЫЙ ПОДЪЁМ':id==='toon'?'НЕОБЫЧНАЯ МАСКИРОВКА':id==='roles'?'НАЗНАЧЕНИЕ АГЕНТОВ':id==='briefing'?'ДОСЬЕ ОПЕРАЦИИ':id==='access'?'ДОПУСК ПОДТВЕРЖДЁН':id==='memory'?'АРХИВ · 25 ИЮЛЯ 2024':id==='proposal'?'ВАЖНЫЙ МОМЕНТ':id==='reveal'?'НАНИМАТЕЛЬ РАСКРЫТ':id==='toon-closure'?'МАСКИРОВКА РАСКРЫТА':id==='don'?'НЕОЖИДАННАЯ ВСТРЕЧА':id.startsWith('clue-')?'ПОИСК СЕКРЕТА':id.startsWith('found-')?'ОБЪЕКТ ОБНАРУЖЕН':'НОВАЯ ГЛАВА ДЕЛА';
  const subtitle=id==='wake'?'Два агента просыпаются в совершенно непривычном мире.':id==='toon'?'Что-то изменилось. Но это ещё не главная загадка.':id==='roles'?'Каспер — оперативник. Жасмина — аналитик.':id==='memory'?'Один важный день в архиве операции.':id==='proposal'?'Миссия подводит Миледи к главному событию.':id==='reveal'?'Все следы приводят в кабинет Дона Васи.':id==='toon-closure'?'Превращение могло быть частью маскировки. Прежний облик возвращать необязательно.':id==='don'?'Последняя точка маршрута. Тот, кто оставил задание, наконец перед нами.':'Архив открывает следующую часть истории.';
+ 
+ const chapterCards={
+  'quiz-intro':{title:'ПРОВЕРКА ЗНАНИЙ',subtitle:'Первый вопрос открыт. Вспоминаем семейную историю вместе с агентами.',words:['АРХИВ ПОДГОТОВЛЕН','ВОПРОСЫ ЗАГРУЖЕНЫ','МИЛЕДИ, ВАШ ВЫХОД']},
+  'identity-success':{title:'ЛИЧНОСТЬ ПОДТВЕРЖДЕНА',subtitle:'Все вопросы пройдены. Миледи получает полный доступ к семейному архиву.',words:['ОТВЕТЫ ПРОВЕРЕНЫ','ИДЕНТИФИКАЦИЯ УСПЕШНА','ДОСТУП К АРХИВУ ОТКРЫТ']},
+  'chapter-3-1':{title:'ИСТОРИЯ НАЧИНАЕТСЯ',subtitle:'От первых общих воспоминаний — к появлению пушистых участников семьи.',words:['АРХИВ ОТКРЫТ','ПЕРВЫЕ ДАТЫ И СОБЫТИЯ','ИСТОРИЯ НАШЕЙ КОМАНДЫ']},
+  'chapter-3-2':{title:'НАША ПУШИСТАЯ КОМАНДА',subtitle:'Знакомимся с характерами, привычками и маленькими домашними традициями.',words:['ДВА ХАРАКТЕРА','ОДИН ОБЩИЙ ДОМ','КОМАНДА НА МЕСТЕ']},
+  'chapter-3-3':{title:'ВПЕРЁД К ПРИКЛЮЧЕНИЯМ',subtitle:'Совместные поездки, прогулки и новые места в семейном архиве.',words:['МАРШРУТЫ ПОСТРОЕНЫ','НОВЫЕ МЕСТА','АГЕНТЫ ГОТОВЫ К ПУТИ']},
+  'chapter-3-4':{title:'ДОМАШНИЕ ДЕЛА И РЕМОНТ',subtitle:'Даже у самой дружной команды бывают ремонтные операции и бытовые происшествия.',words:['ОБЪЕКТ ОСМОТРЕН','СЛЕДЫ КОШАЧЬЕЙ ДЕЯТЕЛЬНОСТИ','РЕМОНТ ПРИНЯТ']},
+  'chapter-4-1':{title:'ПЕРВАЯ НАХОДКА',subtitle:'Первая часть секрета уже близко. Внимание к деталям — главное оружие аналитика.',words:['ПОИСКОВЫЙ ПРОТОКОЛ','ПОДСКАЗКА ОБНАРУЖЕНА','ПЕРВАЯ ЧАСТЬ МИССИИ']},
+  'chapter-4-2':{title:'ВТОРАЯ НАХОДКА',subtitle:'Осталась последняя загадка. Команда почти у цели.',words:['ВТОРОЙ МАРШРУТ ОТКРЫТ','ПОСЛЕДНЯЯ УЛИКА','ФИНАЛ УЖЕ БЛИЗКО']},
+  'chapter-5':{title:'ФИНАЛ ОПЕРАЦИИ',subtitle:'Все воспоминания и найденные секреты ведут к самому важному моменту.',words:['ВСЕ ЧАСТИ СОБРАНЫ','ПОСЛЕДНЕЕ ЗАДАНИЕ','МИЛЕДИ, ВАШ ВЫХОД']},
+  'chapter-6':{title:'ПОСЛЕ ТИТРОВ',subtitle:'Основная история закончилась. Но у секретной операции осталась последняя загадка.',words:['ПОСЛЕДНЯЯ ЗАПИСЬ','ЛИЧНОСТЬ НАНИМАТЕЛЯ СКРЫТА','КООРДИНАТЫ ПРИНЯТЫ']}
+ };
+ if(chapterCards[id]){
+  const c=chapterCards[id];
+  const cats='<div class="cinematic-cats"><img src="'+PHOTO_BASE+'alice_image_2f0d8ba55a70a1b2.jpg" alt="Каспер"><img src="'+PHOTO_BASE+'alice_image_fbed2718991226de.jpg" alt="Жасмина"></div>';
+  return '<div class="cinematic-art"><div class="cinematic-scan"></div>'+cats+'<div class="cinematic-copy"><span>CAT PINK INTELLIGENCE · CLASSIFIED</span><h1>'+c.title+'</h1><p>'+c.subtitle+'</p><div class="cinematic-lines">'+c.words.map((w,i)=>'<div style="--line:'+i+'">'+w+'</div>').join('')+'</div></div><div class="cinematic-stamp">ОПЕРАЦИЯ «МИЛЕДИ»</div></div>';
+ }
  if(id==='don')return '<div class="cinematic-art don-cinematic"><img class="don-cinematic-portrait" src="'+PHOTO_BASE+'Don_vasy.jpg" alt="Дон Вася"><div class="cinematic-copy"><span>СЕКРЕТНЫЙ ШТАБ · ТОЧКА ВСТРЕЧИ</span><h1>'+title+'</h1><p>'+subtitle+'</p></div></div>';
  const cats=(id==='wake'||id==='toon'||id==='roles')?'<div class="cinematic-cats"><img src="'+PHOTO_BASE+'alice_image_2f0d8ba55a70a1b2.jpg" alt="Каспер"><img src="'+PHOTO_BASE+'alice_image_fbed2718991226de.jpg" alt="Жасмина"></div>':'<div class="cinematic-emblem">🐾</div>';
  const words=id==='wake'?['ПОДЪЁМ, АГЕНТЫ!','ПРОВЕРКА ОБСТАНОВКИ','ЧТО ПРОИЗОШЛО С НАШЕЙ ВНЕШНОСТЬЮ?']:id==='toon'?['ОБЛИК ИЗМЕНЁН','ПРИЧИНА НЕ УСТАНОВЛЕНА','ЗАДАНИЕ МОЖЕТ ДАТЬ ОТВЕТЫ']:id==='roles'?['АГЕНТ КАСПЕР · ОПЕРАТИВНИК','АГЕНТ ЖАСМИНА · АНАЛИТИК','СТАТУС: НАЗНАЧЕНИЕ ПРИНЯТО']:id.startsWith('clue-')?['СКАНИРОВАНИЕ ПОДСКАЗКИ','ПОИСК СЕКРЕТНОГО ОБЪЕКТА','УЛИКА ЗАРЕГИСТРИРОВАНА']:id.startsWith('found-')?['ОБЪЕКТ ОБНАРУЖЕН','СЕКРЕТ СОХРАНЁН','ОПЕРАЦИЯ ПРОДОЛЖАЕТСЯ']:['АРХИВ ОТКРЫТ','СЛЕДУЮЩАЯ ГЛАВА ЗАГРУЖЕНА','АГЕНТЫ, ПРИГОТОВИТЬСЯ'];
