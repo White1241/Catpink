@@ -366,13 +366,57 @@ const interludesAfter=new Map([
   D('Каспер','Любое расследование начинается с наблюдения!','Kas hitriy')
  ]}],
 ]);
+// Начальный блок викторины: после вопроса котики обсуждают воспоминание,
+ // затем идёт отдельная короткая кинематографическая перебивка и только потом следующий вопрос.
+const quizInterludes=[
+ {question:'Когда в семье появился Каспер?',title:'Шоколадка, которая изменила историю',lines:[
+  D('Каспер','Кстати, я до сих пор считаю, что одна шоколадка — слишком скромная цена за такого выдающегося кота.','Kas hitriy'),
+  D('Жасмина','Ты тогда даже не знал, где твоя миска. А теперь проверяешь все миски в доме.'),
+  D('Каспер','Это называется профессиональный рост. Я расширил область дегустации!','Kas smeh')
+ ],animationTitle:'Архив первого знакомства',animationWords:['31 ОКТЯБРЯ 2022','ПЕРВОЕ ПОЯВЛЕНИЕ КАСПЕРА','ЗАПИСЬ В СЕМЕЙНОМ АРХИВЕ']},
+ {question:'Кто появился в семье первым?',title:'Старшинство — вопрос принципиальный',lines:[
+  D('Каспер','Разумеется, я старший. Поэтому все важные решения должны проходить через меня.','Kas hitriy'),
+  D('Жасмина','Любопытно. А кто решил, что ты главный?'),
+  D('Каспер','Я провёл внутреннее голосование. Сам проголосовал три раза.'),
+  D('Жасмина','Вот теперь понятно, почему результаты никто не видел.','Jas zloy')
+ ],animationTitle:'Хронология семейного архива',animationWords:['СНАЧАЛА — КАСПЕР','ПОТОМ — ЖАСМИНА','ДВА ХАРАКТЕРА · ОДНА СЕМЬЯ']},
+ {question:'Кто чаще всего устраивает погони по дому?',title:'Спортивная дисциплина: домашний спринт',lines:[
+  D('Каспер','Погони — важная часть тренировочного процесса. Нужно поддерживать форму!','Kas smeh'),
+  D('Жасмина','Особенно когда ты сам себя пугаешь шуршащим пакетом и несёшься через всю квартиру.'),
+  D('Каспер','Это была внезапная проверка скорости реакции. И я её блестяще прошёл!','Kas zadumka'),
+  D('Жасмина','Да. Особенно коврик в коридоре. Он до сих пор помнит тот забег.')
+ ],animationTitle:'Протокол домашних погонь',animationWords:['МАРШРУТ: ВСЯ КВАРТИРА','СКОРОСТЬ: НЕИЗВЕСТНА','ПРИЧИНА: ЧАСТО НЕ УСТАНОВЛЕНА']},
+ {question:'Как всё начиналось?',title:'Семейный архив: первые главы',lines:[
+  D('Жасмина','У каждой семьи есть своя история. И далеко не все её главы помещаются в фотографии.','Jas zadumka'),
+  D('Каспер','Некоторые главы лучше всего помнятся по запаху вкусняшек.'),
+  D('Жасмина','Ты даже воспоминания умудряешься связать с едой.'),
+  D('Каспер','Память должна быть не только хорошей, но и вкусной!','Kas smeh')
+ ],animationTitle:'Лента воспоминаний',animationWords:['СОБИРАЕМ ФОТОГРАФИИ','ВОССТАНАВЛИВАЕМ СОБЫТИЯ','ИЩЕМ САМЫЕ ТЁПЛЫЕ МОМЕНТЫ']},
+ {question:'Кто был самым ответственным сотрудником во время ремонта?',title:'Ремонтная бригада CAT PINK',lines:[
+  D('Каспер','Я лично контролировал качество обоев. Даже проверил их на прочность когтями.','Kas hitriy'),
+  D('Жасмина','Это называется не контроль качества, а причина ремонта.'),
+  D('Каспер','Зато теперь я знаю, какие материалы действительно надёжные.'),
+  D('Жасмина','А я знаю, кого нельзя оставлять рядом с рулоном обоев.','Jas zloy')
+ ],animationTitle:'Отчёт ремонтной комиссии',animationWords:['ОБЪЕКТ: ДОМАШНИЕ ОБОИ','ИНСПЕКТОР: КАСПЕР','ИТОГ: ТРЕБУЕТСЯ ПОВТОРНАЯ ПРОВЕРКА']}
+];
 const pacedScreens=[];
+let quizOrdinal=0;
 for(let i=0;i<screens.length;i++){
  const scene=screens[i];
  pacedScreens.push(scene);
+ if(scene.type==='quiz'&&quizInterludes[quizOrdinal]){
+  const item=quizInterludes[quizOrdinal++];
+  if(scene.question!==item.question)throw new Error('Quiz order changed: '+scene.question);
+  pacedScreens.push({chapter:'Кошачий совет · Между вопросами',type:'dialogue',title:item.title,lines:item.lines,button:'ПРОДОЛЖИТЬ'});
+  pacedScreens.push({chapter:'Архив · Кинематографическая перебивка',type:'dialogue',title:item.animationTitle,animationId:'quiz-archive-'+quizOrdinal,lines:[
+   D('Жасмина',item.animationWords.join(' · '),'Jas zadumka'),
+   D('Каспер','Так, архивная запись сохранена. Следующий вопрос!','Kas hitriy')
+  ],button:'СЛЕДУЮЩИЙ ВОПРОС'});
+ }
  const interlude=interludesAfter.get(scene.title);
  if(interlude)pacedScreens.push({chapter:'Кошачий совет · Между делом',type:'dialogue',title:interlude.title,lines:interlude.lines,button:'ПРОДОЛЖИТЬ МИССИЮ'});
 }
+if(quizOrdinal!==quizInterludes.length)throw new Error('Not all quiz interludes were inserted');
 screens.splice(0,screens.length,...pacedScreens);
 step=Math.max(0,screens.indexOf(resumeScene));
 answers=Object.fromEntries(oldAnswerEntries.map(([oldIndex,value])=>{const target=legacySequence[Number(oldIndex)];return [String(Math.max(0,screens.indexOf(target))),value]}));
