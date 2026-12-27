@@ -52,7 +52,7 @@ let foundBoxes=Array.isArray(savedProgress.foundBoxes)?savedProgress.foundBoxes.
 let sniffPassed=!!(savedProgress.sniffPassed??legacyV3Progress.sniffPassed??legacyProgress.sniffPassed);
 let eggFinds=Array.isArray(savedProgress.eggFinds)?savedProgress.eggFinds:(Array.isArray(legacyV3Progress.eggFinds)?legacyV3Progress.eggFinds:(Array.isArray(legacyProgress.eggFinds)?legacyProgress.eggFinds:[]));
 let pageIndex=Number.isInteger(previousProgress.pageIndex)?Math.max(0,previousProgress.pageIndex):0;
-function saveProgress(){try{localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.7.4'}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
@@ -560,6 +560,10 @@ screens.forEach((scene,index)=>{
  scene.chapterOrder=(chapterOrders.get(scene.chapterId)||0)+1;
  chapterOrders.set(scene.chapterId,scene.chapterOrder);
 });
+if(previousProgress.sceneId){const savedIndex=screens.findIndex(scene=>scene.sceneId===previousProgress.sceneId);if(savedIndex>=0)step=savedIndex;}
+if(previousProgress.answerSceneIds&&typeof previousProgress.answerSceneIds==='object'){
+ answers=Object.fromEntries(Object.entries(previousProgress.answerSceneIds).flatMap(([sceneId,value])=>{const index=screens.findIndex(scene=>scene.sceneId===sceneId&&scene.type==='quiz');return index>=0?[[String(index),value]]:[]}));
+}
 const chapterStarts=[
  ['1',wakeScene],['2',sniffScene],['3.1',section31[0]],['3.2',section32[0]],
  ['3.3',section33[0]],['3.4',section34[0]],['4.1',secrets[0]],['4.2',secrets[2]],
