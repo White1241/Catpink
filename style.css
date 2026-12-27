@@ -619,3 +619,11 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 /* Homepage fullscreen reminder: the full layout is designed for fullscreen viewing. */
 .fullscreen-home-reminder{display:inline-block;margin:0 auto 12px;padding:9px 14px;border:1px dashed #d59ab4;border-radius:12px;background:#fff2f7;color:#874d68;font-size:clamp(11px,.82vw,15px);font-weight:800;line-height:1.35;max-width:620px}
 @media(max-width:700px) and (orientation:portrait){.fullscreen-home-reminder{font-size:10px;padding:6px 8px;margin-bottom:6px}}
+
+
+/* v1.7.5 — answer reactions and Casper's conversational detours arrive as one continuous exchange. */
+.quiz-reaction:not(.waiting){animation:quizConversationIn .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes quizConversationIn{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
