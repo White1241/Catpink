@@ -295,7 +295,7 @@ const unpacedScreens=[...screens];
 const legacySequence=unpacedScreens.filter(scene=>scene!==creditsScreen&&scene!==routeScene);
 const resumeScene=legacySequence[Math.min(step,legacySequence.length-1)];
 const oldAnswerEntries=Object.entries(answers);
-let donGone=false;
+
 const playedCinematics=new Set();
 const quickChapterTargets=[];
 const quickSeen=new Set();
