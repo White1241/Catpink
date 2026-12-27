@@ -571,3 +571,7 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  .cinematic-overlay *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .cinematic-lines div{opacity:1}
 }
+
+/* Keep the replay control clear of the chapter heading and navigation row. */
+.tv-screen{position:relative}
+.replay-cinematic{top:auto;bottom:calc(clamp(42px,3.2vw,82px) + 16px)}
