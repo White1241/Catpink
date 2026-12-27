@@ -490,6 +490,7 @@ const pshikScene=takeScreen('Пшик! Отступление!');
 const personalSpaceScene=takeScreen('Личное пространство');
 const doctorInterlude=interludesAfter.get('Битва с перчаткой');
 const doctorScene={chapter:chapterMeta['2'].label,chapterId:'2',type:'dialogue',title:doctorInterlude.title,lines:doctorInterlude.lines,button:'ПРОДОЛЖИТЬ'};
+interludesAfter.delete('Битва с перчаткой');
 const verificationFlow=[
  diplomacyScene,
  oldQuizzes[0],
