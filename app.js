@@ -245,7 +245,9 @@ const donScene={chapter:'Эпилог · Встреча с нанимателе�
   D('Жасмина','Но вы не смогли закончить поручение лично…','Jas grustno'),
   D('Дон Вася','Мне не удалось довести его до конца. И тогда я собрал последние силы, чтобы передать дело дальше — тем, кому мог доверить его без сомнений.'),
   D('Каспер','Нам? Но мы ведь иногда… скажем так, действуем не совсем по инструкции.','Kas hitriy'),
-  D('Жасмина','Особенно он. Я обычно хотя бы читаю инструкцию.'),
+  D('Жасмина','Особенно он. Я обычно хотя бы читаю инструкцию.')
+ ]},
+ {photo:'donVasy',lines:[
   D('Дон Вася','Я знаю вас обоих. Вы самые близкие в окружении моей Миледи. Я доверял вам лично — настолько, что мог доверить собственную жизнь. И даже больше.'),
   D('Каспер','Тогда мы не зря старались.','Kas zadumka'),
   D('Дон Вася','Я знал: вы не оставите её одну. Вы сумеете быть рядом, поддержать её и довести до конца то, что мне самому уже не под силу.'),
@@ -731,7 +733,7 @@ function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteg
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
  const canNext=step<screens.length-1&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined);
- const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex===0?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
+ const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex<s.pages.length-1?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
  return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
 function render(){
@@ -749,7 +751,7 @@ function render(){
    html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ВОПРОС ОТ КОТИКОВ</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?'selected-good':''}" onclick="answer(${i})" aria-pressed="${chosen===i}">${esc(o)}</button>`).join('')}</div><p class="quiz-rechoose">Можно выбрать другой вариант, если передумала.</p></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Ну как думаешь, Миледи?</div>':`<div class="feedback">${linesHTML([...response,...(s.afterAnswerLines||[])])}</div>`}</div></div>`;
  }else{
   const pg=scenePages(s)[pageIndex]||{};
-  if(pg.photo){const images=s.isDonEpilogue&&pageIndex===1?`<div class="tv-photo-stack don-image-crossfade">${photoHTML('donVasy','don-before')}${photoHTML('donChair','don-after')}</div>`:`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}</div>`;html+=`<div class="scene-pair tv-scene-pair ${s.isDonEpilogue?'don-epilogue-pair':''} ${s.isDonEpilogue&&pageIndex===1?'don-chair-phase':''}">${images}<div class="tv-copy ${s.isDonEpilogue&&pageIndex===1?'don-chat-replace':''}">${linesHTML(pg.lines||[])}</div></div>`;}
+  if(pg.photo){const donFinalPage=s.isDonEpilogue&&pageIndex===s.pages.length-1;const images=donFinalPage?`<div class="tv-photo-stack don-image-crossfade">${photoHTML('donVasy','don-before')}${photoHTML('donChair','don-after')}</div>`:`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}${s.isDonEpilogue&&pageIndex===0?'<img class="don-chair-preload" src="Kreslo.jpg" alt="">':''}</div>`;html+=`<div class="scene-pair tv-scene-pair ${s.isDonEpilogue?'don-epilogue-pair':''} ${s.isDonEpilogue&&pageIndex===s.pages.length-1?'don-chair-phase':''}">${images}<div class="tv-copy ${s.isDonEpilogue&&pageIndex===1?'don-chat-replace':''}">${linesHTML(pg.lines||[])}</div></div>`;}
   else if(pg.lines){html+=`<div class="tv-dialogue-only">${linesHTML(pg.lines)}</div>`;}
   if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}
   if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}
