@@ -624,7 +624,7 @@ screens.forEach((scene,index)=>{
  scene.chapterOrder=(chapterOrders.get(scene.chapterId)||0)+1;
  chapterOrders.set(scene.chapterId,scene.chapterOrder);
 });
-if(previousProgress.sceneId){let savedIndex=screens.findIndex(scene=>scene.sceneId===previousProgress.sceneId);if(savedIndex<0){const oldSlug=String(previousProgress.sceneId).replace(/^\\d+(?:-\\d+)?-/,'');savedIndex=screens.findIndex(scene=>sceneSlug(scene.title||scene.type)===oldSlug);}if(savedIndex>=0)step=savedIndex;}
+if(previousProgress.sceneId){let savedIndex=screens.findIndex(scene=>scene.sceneId===previousProgress.sceneId);if(savedIndex<0){const oldSlug=String(previousProgress.sceneId).replace(/^\d+(?:-\d+)?-/,'');savedIndex=screens.findIndex(scene=>sceneSlug(scene.title||scene.type)===oldSlug);}if(savedIndex>=0)step=savedIndex;}
 if(previousProgress.answerSceneIds&&typeof previousProgress.answerSceneIds==='object'){
  answers=Object.fromEntries(Object.entries(previousProgress.answerSceneIds).flatMap(([sceneId,value])=>{const index=screens.findIndex(scene=>scene.sceneId===sceneId&&scene.type==='quiz');return index>=0?[[String(index),value]]:[]}));
 }
