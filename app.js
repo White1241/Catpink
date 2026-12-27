@@ -308,6 +308,7 @@ const story=[
  takeScreen('Двое против одного'),
  takeScreen('День рождения Жасмины'),
  takeScreen('День рождения Каспера'),
+ takeScreen('Кто в доме главный?'),
  takeScreen('Домашние посиделки'),
  birthdayAndrey,
  takeScreen('Милое фото… и маленький секрет'),
@@ -330,7 +331,7 @@ screens.splice(0,screens.length,
  originalScreens[0],wakeScene,toonScene,rolesScene,banditScene,
  takeScreen('Кто в доме главный?'),
  sniffScene,briefing,...oldQuizzes,accessScene,
- ...story,archive,...secrets,memory25,together,togetherStep,
+ ...story,archive,...secrets,together,togetherStep,memory25,
  proposalScreen,creditsScreen,epilogueDeparture,routeScene,donScene,toonClosureScene
 );
 
@@ -477,15 +478,15 @@ const preStoryScreens=screens.slice(0,firstStoryIndex);
 const prefixBeforeQuestions=preStoryScreens.slice(0,preStoryScreens.indexOf(briefing)+1);
 const homeBossScene=takeScreen('Кто в доме главный?');
 const prefixStart=prefixBeforeQuestions.filter(scene=>scene!==homeBossScene);
-prefixStart.splice(prefixStart.indexOf(banditScene),0,homeBossScene);
-const prefixTail=preStoryScreens.filter(scene=>scene!==accessScene&&scene!==briefing&&!oldQuizzes.includes(scene)&&!prefixBeforeQuestions.includes(scene));
+// Сцену о домашнем лидерстве переносим в главу «Наша пушистая команда».
+const prefixTail=preStoryScreens.filter(scene=>scene!==accessScene&&scene!==briefing&&!oldQuizzes.includes(scene)&&!prefixBeforeQuestions.includes(scene)&&!['Кошачья дипломатия','Кухонный радар','Генеральная инспекция мисок','Пшик! Отступление!','Личное пространство'].includes(scene.title));
 const postStoryScreens=screens.slice(firstSecretIndex).filter(scene=>scene!==archive);
 const rebuiltStory=[];
 const memoryGameScene={chapter:chapterMeta['3.2'].label,chapterId:'3.2',type:'gameMemory',gameId:'memory',title:'Кошачья память — восстановить архив'};
 const mazeGameScene={chapter:chapterMeta['4.1'].label,chapterId:'4.1',type:'gameMaze',gameId:'maze',title:'Навигационный лабиринт'};
 const dungeonGameScene={chapter:chapterMeta['4.2'].label,chapterId:'4.2',type:'gameDungeon',gameId:'dungeon',title:'Пылесос-страж: кошачье подземелье'};
 const gameInterludesAfter=new Map([
- ['Двое против одного',memoryGameScene],
+ ['День рождения Каспера',memoryGameScene],
  ['Архив воспоминаний',mazeGameScene],
  ['Второй секрет',dungeonGameScene]
 ]);
@@ -548,7 +549,9 @@ const verificationAnecdotes=[
 ];
 oldQuizzes.forEach((quiz,index)=>{quiz.afterAnswerLines=verificationAnecdotes[index]||[];});
 const verificationFlow=[...oldQuizzes];
-screens.splice(0,screens.length,...prefixStart,...prefixTail,...verificationFlow,accessScene,...rebuiltStory,...postStoryScreens);
+const postStoryWithGames=[];
+for(const scene of postStoryScreens){postStoryWithGames.push(scene);if(scene.title==='Второй секрет')postStoryWithGames.push(dungeonGameScene);}
+screens.splice(0,screens.length,...prefixStart,...prefixTail,...verificationFlow,accessScene,...rebuiltStory,...postStoryWithGames);
 
 /* Кошачьи поговорки Каспера — устойчивый комедийный мотив, не терять при следующих редакциях. */
 const kasperCatProverbs=[
