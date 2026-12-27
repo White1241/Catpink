@@ -2,6 +2,7 @@ const PHOTO_BASE='assets/photos/';
 const initialPhotos={
   kasperBaby:{title:'Каспер — первые дни дома',file:'Smoll_kasper_20261224.jpg',caption:'Каспер совсем маленький'},
   donVasy:{title:'Дон Вася — главный по важным поручениям',file:'Don_vasy.jpg',caption:'Дон Василий. Кабинет, кресло и важный разговор.'},
+  donChair:{title:'Пустое кресло Дона Васи',file:'../../Kreslo.jpg',caption:'Пустое кресло после ухода Дона Васи.'},
   catsTogether:{title:'Каспер и Жасмина вместе',file:'IMG_20231205_205639.jpg',caption:'Наша пушистая команда'},
   jasmineKitten:{title:'Жасмина — маленькая',file:'IMG_20240216_171105.jpg',caption:'Жасмина'},
   jasminaHat:{title:'Жасмина в шапочке',file:'IMG_20261224_003753_960.jpg',caption:'Высокая кошачья мода'},
@@ -203,31 +204,43 @@ togetherStep.lines=[
  D('Каспер','Докладываю: секретная операция передана в надёжные руки… то есть лапы. Хотя сейчас лучше — в руки Андрея.','Kas zadumka')
 ];
 const proposalScreen=takeScreen('МИЛЕДИ, ПОВЕРНИТЕСЬ К АНДРЕЮ.');
-proposalScreen.button='ПОСЛЕ ПРЕДЛОЖЕНИЯ';
-const departureScene={chapter:'После миссии · Последние дела',type:'dialogue',title:'Миледи, нам пора',lines:[
- D('Каспер','Ну что, Жасмина. Кажется, здесь наша работа завершена.','Kas hitriy'),
- D('Жасмина','Ты уверен? Мы ведь ещё не доложили о выполнении задания.'),
- D('Каспер','Именно поэтому нам пора. Миледи, у нас остались важные дела. Было честью служить рядом с вами!'),
- D('Жасмина','Спасибо, Миледи. Берегите друг друга.'),
- D('Каспер','А теперь — в штаб. Надо отчитаться перед шефом. Дон ждёт доклада.','Kas zadumka'),
- D('Жасмина','Дон? Так вот кто всё это время был нашим руководителем…')
-],button:'ОТПРАВИТЬСЯ В ШТАБ'};
-const donScene={chapter:'Секретный штаб · Кабинет Дона',type:'photoDialogue',title:'Последний доклад Дону',photo:'donVasy',donFade:true,lines:[
- D('Каспер','Дон Вася. Мы вернулись. Миссия выполнена.','Kas hitriy'),
- D('Жасмина','Миледи счастлива. Андрей рядом. Всё получилось, Дон Василий.'),
- D('Дон Вася','Хорошо… Очень хорошо. Я рад, что вы справились. Знал, что могу на вас положиться.'),
- D('Дон Вася','Эта миссия началась задолго до того, как вы узнали о ней. Её поручил мне один очень дорогой для Миледи человек — её отец.'),
- D('Дон Вася','Он доверил мне самое дорогое, что у него было. Просил присматривать за Аней, чтобы она была счастлива и чтобы рядом с ней однажды оказался человек, с которым она сможет идти по жизни дальше.'),
- D('Дон Вася','Я дал ему слово. И когда пришло время, передал это поручение вам. Так началась ваша операция. Сегодня вы довели её до конца.'),
- D('Дон Вася','А ваш новый облик… возможно, был лишь отвлекающим манёвром. Пока вы пытались понять, что изменилось, настоящая цель миссии оставалась скрытой. Возвращать прежний облик не обязательно. Важно, что вы выполнили поручение.'),
- D('Дон Вася','Думаю, он был бы очень рад увидеть сегодняшний день. Ну вот, старый друг… Кажется, мы с тобой можем быть спокойны.'),
- D('Жасмина','Дон Вася… А можно спросить, как вы там? Что происходит после…'),
- D('Каспер','Жасмина! Перед Доном Василием — только с должным уважением. И уж точно не устраивают допрос о том, о чём не принято спрашивать без приглашения!','Kas zloy'),
- D('Жасмина','Я просто хотела понять…'),
- D('Каспер','Есть вопросы, которые задают с почтением и в подходящий момент. Запомни, пожалуйста.','Kas hitriy'),
- D('Жасмина','Каспер… Посмотри на кресло…'),
- D('Каспер','Дон всегда знает, когда пора уходить. Он услышал всё, что нужно. И мы тоже должны помнить его поручение.','Kas zadumka')
-],button:'ЗАКРЫТЬ ДЕЛО'};
+proposalScreen.button='ПОСМОТРЕТЬ ТИТРЫ';
+const creditsScreen={chapter:'Основная история завершена',type:'credits',title:'ТИТРЫ',button:'ПРОДОЛЖИТЬ К ЭПИЛОГУ'};
+const epilogueDeparture={chapter:'Эпилог · Кто был нанимателем?',type:'dialogue',title:'Даже в титрах — секрет',lines:[
+ D('Жасмина','Погоди… Ты заметил? Даже в титрах личность нанимателя осталась засекреченной.','Jas udivlen'),
+ D('Каспер','Ещё бы! Но кое-что мне кажется знакомым. И некоторые подсказки за время миссии теперь складываются в одну картину.','Kas zadumka'),
+ D('Жасмина','Ты уже догадываешься, кто всё это организовал?'),
+ D('Каспер','У меня есть подозрение… Но прежде чем делать выводы, нужно проверить одну вещь.'),
+ D('Жасмина','Тогда давай разберём последнюю зацепку. Только не говори, что опять всё решил один.'),
+ D('Каспер','На этот раз у меня есть доказательство. Ну… почти. Идём, аналитик!','Kas hitriy')
+],button:'ПОСМОТРЕТЬ ПОСЛЕДНЮЮ ПОДСКАЗКУ'};
+const routeScene={chapter:'Эпилог · Последние координаты',type:'dialogue',title:'Точка встречи',lines:[
+ D('Жасмина','Вот она — строка из титров. СЕКТОР 25·07, КВАДРАТ 31·10. Это и есть координаты?'),
+ D('Каспер','Похоже на то. Кто-то очень хотел, чтобы мы заметили эту запись. И, кажется, это наш последний адрес.','Kas zadumka'),
+ D('Жасмина','Мы до сих пор не знаем, кто нас ждёт.'),
+ D('Каспер','Зато теперь я почти уверен, кто оставил нам это поручение. Пора проверить мою догадку.','Kas hitriy'),
+ D('Жасмина','Тогда идём вместе. Как и всю эту миссию.')
+],button:'ОТПРАВИТЬСЯ ПО КООРДИНАТАМ'};
+const donScene={chapter:'Эпилог · Встреча с нанимателем',type:'photoDialogue',title:'Тот, кто доверил нам миссию',isDonEpilogue:true,animationId:'don',pages:[
+ {photo:'donVasy',lines:[
+  D('Каспер','Дон Вася… Значит, всё это время именно вы были нашим нанимателем.','Kas nedoumeet'),
+  D('Жасмина','Но почему вы выбрали именно нас?'),
+  D('Дон Вася','Поручение, которое отец Миледи доверил мне, было самым важным в моей жизни. Важнее всех остальных дел.'),
+  D('Дон Вася','Я должен был выполнить его сам. Но, к сожалению, мне это не удалось. И тогда я использовал последние силы, чтобы передать его дальше.'),
+  D('Дон Вася','Я выбрал вас двоих — самых близких в окружении моей Миледи. Тех, кому доверял лично. Тех, кому мог доверить собственную жизнь… и даже больше.'),
+  D('Дон Вася','Я знал: вы не оставите её одну и сможете довести до конца то, что мне самому уже не под силу.'),
+  D('Дон Вася','Думаю, он был бы очень рад увидеть сегодняшний день. Ну вот, старый друг… Кажется, мы с тобой можем быть спокойны.'),
+  D('Жасмина','Дон Вася… А можно спросить, как вы там? Что происходит после…','Jas udivlen'),
+  D('Каспер','Жасмина! Перед Доном Василием — только с должным уважением. И уж точно не устраивают допрос о том, о чём не принято спрашивать без приглашения!','Kas zloy'),
+  D('Жасмина','Я просто хотела понять…')
+ ]},
+ {photo:'donChair',lines:[
+  D('Жасмина','Каспер… Кажется, Дон Вася уже ушёл.','Jas grustno'),
+  D('Каспер','Он услышал всё, что нужно. И я уверен, что он знает: мы не подведём.','Kas zadumka'),
+  D('Жасмина','Мы сохраним его доверие. Спасибо вам, Дон Вася.'),
+  D('Каспер','Миссия выполнена, Дон. Теперь можете быть спокойны. Мы позаботимся о нашей Миледи.','Kas hitriy')
+ ]}
+],button:'ПРОДОЛЖИТЬ'};
 const toonClosureScene={chapter:'Эпилог · Маскировка раскрыта',type:'dialogue',title:'А что, если это была маскировка?',animationId:'toon-closure',lines:[
  D('Жасмина','Подожди… Значит, мы всё это время пытались разобраться, почему стали мультяшками, а это могло быть отвлекающим манёвром?','Jas udivlen'),
  D('Каспер','Именно! Пока мы разглядывали новые мордочки, настоящая цель миссии оставалась в тени. Вот это я называю хитрый план!','Kas hitriy'),
@@ -275,10 +288,13 @@ screens.splice(0,screens.length,
  takeScreen('Кто в доме главный?'),
  sniffScene,briefing,...oldQuizzes,accessScene,
  ...story,archive,...secrets,memory25,together,togetherStep,
- proposalScreen,departureScene,donScene,toonClosureScene
+ proposalScreen,creditsScreen,epilogueDeparture,routeScene,donScene,toonClosureScene
 );
 
-step=Math.min(step,screens.length-1);
+const unpacedScreens=[...screens];
+const legacySequence=unpacedScreens.filter(scene=>scene!==creditsScreen&&scene!==routeScene);
+const resumeScene=legacySequence[Math.min(step,legacySequence.length-1)];
+const oldAnswerEntries=Object.entries(answers);
 let donGone=false;
 const playedCinematics=new Set();
 const quickChapterTargets=[];
@@ -290,13 +306,39 @@ screens.forEach((scene,index)=>{
  if(scene.type==='clue')scene.animationId='clue-'+index;
  if(scene.type==='found')scene.animationId='found-'+index;
 });
-wakeScene.animationId='wake';toonScene.animationId='toon';rolesScene.animationId='roles';briefing.animationId='briefing';accessScene.animationId='access';memory25.animationId='memory';proposalScreen.animationId='proposal';departureScene.animationId='reveal';donScene.animationId='don';toonClosureScene.animationId='toon-closure';
+wakeScene.animationId='wake';toonScene.animationId='toon';rolesScene.animationId='roles';briefing.animationId='briefing';accessScene.animationId='access';memory25.animationId='memory';proposalScreen.animationId='proposal';donScene.animationId='don';toonClosureScene.animationId='toon-closure';
+
+// Short character conversations separate cinematic/task beats so the mission never feels like a chain of loading screens.
+const pacedScreens=[];
+for(let i=0;i<screens.length;i++){
+ const scene=screens[i];pacedScreens.push(scene);
+ const id=scene.animationId||'';
+ if(!id||['proposal','don','toon-closure'].includes(id))continue;
+ let title='Короткое совещание';
+ let lines=[
+  D('Каспер','Так, этап позади. Предлагаю зафиксировать результат и двигаться дальше.','Kas zadumka'),
+  D('Жасмина','Сначала убедимся, что ничего не упустили. Потом — следующий шаг.')
+ ];
+ if(id==='wake'){title='После пробуждения';lines=[D('Каспер','Так… Проснулись, проверили обстановку. Пока всё под контролем. Наверное.','Kas nedoumeet'),D('Жасмина','Ты только что назвал происходящее нормальным? Нам ещё предстоит выяснить, что случилось.'),D('Каспер','Согласен. Но сначала — держимся вместе.','Kas hitriy')];}
+ else if(id==='toon'){title='Новая внешность — новые вопросы';lines=[D('Жасмина','Мы стали мультяшными, но пока не понимаем почему.'),D('Каспер','Значит, не отвлекаемся. Если это часть операции, ответы найдутся по ходу дела.','Kas zadumka')];}
+ else if(id==='roles'){title='Перед первым заданием';lines=[D('Каспер','Оперативник на месте! Я беру поиск, риск и эффектное появление.','Kas hitriy'),D('Жасмина','А я проверяю факты, думаю наперёд и не позволяю тебе съесть улики.'),D('Каспер','Несправедливо. Я пробую улики исключительно в научных целях!')];}
+ else if(id==='briefing'){title='Перед началом операции';lines=[D('Жасмина','В досье много пробелов. Кто-то намеренно не оставил имени.'),D('Каспер','Тем интереснее. Выполним задание, а заодно выясним, кто такой наш загадочный заказчик.','Kas zadumka')];}
+ else if(id==='access'){title='Допуск открыт';lines=[D('Каспер','Ну что, Миледи нас проверила. Теперь можно приступать к настоящей работе!','Kas smeh'),D('Жасмина','И будем внимательны. Каждая мелочь может оказаться подсказкой.'),D('Каспер','А я буду внимателен вдвойне. Особенно если рядом окажется миска с угощением.')];}
+ else if(id.startsWith('clue-')){title='Разбор найденной подсказки';lines=[D('Жасмина','Запомни эту зацепку. Пока она кажется отдельной деталью, но позже может пригодиться.'),D('Каспер','Записал! Ничего не теряем. Даже если улика пахнет вкусно.','Kas hitriy')];}
+ else if(id.startsWith('found-')){title='Проверка результата';lines=[D('Каспер','Вот это сработано! Ещё один этап позади.','Kas smeh'),D('Жасмина','Не спеши праздновать. Каждая находка приближает нас к ответу, но пока не раскрывает нанимателя.')];}
+ else if(id==='memory'){title='После архивной подсказки';lines=[D('Жасмина','Чем ближе мы к завершению, тем больше деталей начинают казаться связанными.'),D('Каспер','И всё же главная загадка остаётся. Кто поручил нам эту операцию?','Kas zadumka')];}
+ else if(id.startsWith('chapter-')){title='Между этапами';lines=[D('Каспер','Ну что, этот этап пройден. Можно выдохнуть и немного обсудить результаты.','Kas smeh'),D('Жасмина','Именно в такие моменты важно не пропустить мелочи. В нашей миссии случайных деталей почти не бывает.'),D('Каспер','Согласен. Глаза открыты, усы наготове!')];}
+ pacedScreens.push({chapter:scene.chapter,type:'dialogue',title,lines,button:'ПРОДОЛЖИТЬ МИССИЮ'});
+}
+screens.splice(0,screens.length,...pacedScreens);
+step=Math.max(0,screens.indexOf(resumeScene));
+answers=Object.fromEntries(oldAnswerEntries.map(([oldIndex,value])=>{const target=legacySequence[Number(oldIndex)];return [String(Math.max(0,screens.indexOf(target))),value]}));
+
 function jumpToChapter(index){if(!Number.isInteger(index)||index<0||index>=screens.length)return;step=index;pageIndex=0;saveProgress();render()}
-function emptyChairHTML(){return '<div class="empty-chair-panel"><svg viewBox="0 0 640 620" role="img" aria-label="Пустое кресло Дона Васи"><ellipse cx="320" cy="560" rx="190" ry="28" fill="#241810" opacity=".22"/><path d="M170 125 Q170 70 225 70 H415 Q470 70 470 125 V355 Q470 410 415 410 H225 Q170 410 170 355Z" fill="#805a3b" stroke="#d4b17b" stroke-width="12"/><path d="M205 145 Q205 112 240 112 H400 Q435 112 435 145 V330 Q435 365 400 365 H240 Q205 365 205 330Z" fill="#9a704a" stroke="#b48b5c" stroke-width="7"/><path d="M150 345 Q150 315 185 315 H455 Q490 315 490 350 V445 Q490 485 450 485 H190 Q150 485 150 445Z" fill="#6f4c31" stroke="#d4b17b" stroke-width="12"/><path d="M180 475 L160 565 M460 475 L480 565" stroke="#4a3020" stroke-width="28" stroke-linecap="round"/></svg><div class="empty-chair-caption">ПУСТОЕ КРЕСЛО ДОНА ВАСИ</div></div>'}
 function cinematicContent(id){
- const title=id==='wake'?'АВАРИЙНЫЙ ПОДЪЁМ':id==='toon'?'НЕОБЫЧНАЯ МАСКИРОВКА':id==='roles'?'НАЗНАЧЕНИЕ АГЕНТОВ':id==='briefing'?'ДОСЬЕ ОПЕРАЦИИ':id==='access'?'ДОПУСК ПОДТВЕРЖДЁН':id==='memory'?'АРХИВ · 25 ИЮЛЯ 2024':id==='proposal'?'ВАЖНЫЙ МОМЕНТ':id==='reveal'?'НАНИМАТЕЛЬ РАСКРЫТ':id==='toon-closure'?'МАСКИРОВКА РАСКРЫТА':id==='don'?'ПОСЛЕДНИЙ ДОКЛАД':id.startsWith('clue-')?'ПОИСК СЕКРЕТА':id.startsWith('found-')?'ОБЪЕКТ ОБНАРУЖЕН':'НОВАЯ ГЛАВА ДЕЛА';
- const subtitle=id==='wake'?'Два агента просыпаются в совершенно непривычном мире.':id==='toon'?'Что-то изменилось. Но это ещё не главная загадка.':id==='roles'?'Каспер — оперативник. Жасмина — аналитик.':id==='memory'?'Один важный день в архиве операции.':id==='proposal'?'Миссия подводит Миледи к главному событию.':id==='reveal'?'Все следы приводят в кабинет Дона Васи.':id==='toon-closure'?'Превращение могло быть частью маскировки. Прежний облик возвращать необязательно.':id==='don'?'Дон Вася услышал доклад. Его миссия завершена.':'Архив открывает следующую часть истории.';
- if(id==='don')return '<div class="cinematic-art don-cinematic"><div class="cinematic-chair">'+emptyChairHTML()+'</div><img class="don-cinematic-portrait" src="'+PHOTO_BASE+'Don_vasy.jpg" alt="Дон Вася в кресле"><div class="cinematic-copy"><span>СЕКРЕТНЫЙ ШТАБ · КАБИНЕТ ДОНА</span><h1>'+title+'</h1><p>'+subtitle+'</p></div></div>';
+ const title=id==='wake'?'АВАРИЙНЫЙ ПОДЪЁМ':id==='toon'?'НЕОБЫЧНАЯ МАСКИРОВКА':id==='roles'?'НАЗНАЧЕНИЕ АГЕНТОВ':id==='briefing'?'ДОСЬЕ ОПЕРАЦИИ':id==='access'?'ДОПУСК ПОДТВЕРЖДЁН':id==='memory'?'АРХИВ · 25 ИЮЛЯ 2024':id==='proposal'?'ВАЖНЫЙ МОМЕНТ':id==='reveal'?'НАНИМАТЕЛЬ РАСКРЫТ':id==='toon-closure'?'МАСКИРОВКА РАСКРЫТА':id==='don'?'НЕОЖИДАННАЯ ВСТРЕЧА':id.startsWith('clue-')?'ПОИСК СЕКРЕТА':id.startsWith('found-')?'ОБЪЕКТ ОБНАРУЖЕН':'НОВАЯ ГЛАВА ДЕЛА';
+ const subtitle=id==='wake'?'Два агента просыпаются в совершенно непривычном мире.':id==='toon'?'Что-то изменилось. Но это ещё не главная загадка.':id==='roles'?'Каспер — оперативник. Жасмина — аналитик.':id==='memory'?'Один важный день в архиве операции.':id==='proposal'?'Миссия подводит Миледи к главному событию.':id==='reveal'?'Все следы приводят в кабинет Дона Васи.':id==='toon-closure'?'Превращение могло быть частью маскировки. Прежний облик возвращать необязательно.':id==='don'?'Последняя точка маршрута. Тот, кто оставил задание, наконец перед нами.':'Архив открывает следующую часть истории.';
+ if(id==='don')return '<div class="cinematic-art don-cinematic"><img class="don-cinematic-portrait" src="'+PHOTO_BASE+'Don_vasy.jpg" alt="Дон Вася"><div class="cinematic-copy"><span>СЕКРЕТНЫЙ ШТАБ · ТОЧКА ВСТРЕЧИ</span><h1>'+title+'</h1><p>'+subtitle+'</p></div></div>';
  const cats=(id==='wake'||id==='toon'||id==='roles')?'<div class="cinematic-cats"><img src="'+PHOTO_BASE+'alice_image_2f0d8ba55a70a1b2.jpg" alt="Каспер"><img src="'+PHOTO_BASE+'alice_image_fbed2718991226de.jpg" alt="Жасмина"></div>':'<div class="cinematic-emblem">🐾</div>';
  const words=id==='wake'?['ПОДЪЁМ, АГЕНТЫ!','ПРОВЕРКА ОБСТАНОВКИ','ЧТО ПРОИЗОШЛО С НАШЕЙ ВНЕШНОСТЬЮ?']:id==='toon'?['ОБЛИК ИЗМЕНЁН','ПРИЧИНА НЕ УСТАНОВЛЕНА','ЗАДАНИЕ МОЖЕТ ДАТЬ ОТВЕТЫ']:id==='roles'?['АГЕНТ КАСПЕР · ОПЕРАТИВНИК','АГЕНТ ЖАСМИНА · АНАЛИТИК','СТАТУС: НАЗНАЧЕНИЕ ПРИНЯТО']:id.startsWith('clue-')?['СКАНИРОВАНИЕ ПОДСКАЗКИ','ПОИСК СЕКРЕТНОГО ОБЪЕКТА','УЛИКА ЗАРЕГИСТРИРОВАНА']:id.startsWith('found-')?['ОБЪЕКТ ОБНАРУЖЕН','СЕКРЕТ СОХРАНЁН','ОПЕРАЦИЯ ПРОДОЛЖАЕТСЯ']:['АРХИВ ОТКРЫТ','СЛЕДУЮЩАЯ ГЛАВА ЗАГРУЖЕНА','АГЕНТЫ, ПРИГОТОВИТЬСЯ'];
  return '<div class="cinematic-art"><div class="cinematic-scan"></div>'+cats+'<div class="cinematic-copy"><span>CAT PINK INTELLIGENCE · CLASSIFIED</span><h1>'+title+'</h1><p>'+subtitle+'</p><div class="cinematic-lines">'+words.map((w,i)=>'<div style="--line:'+i+'">'+w+'</div>').join('')+'</div></div><div class="cinematic-stamp">ОПЕРАЦИЯ «МИЛЕДИ»</div></div>';
@@ -304,7 +346,7 @@ function cinematicContent(id){
 function replayCinematic(id){playCinematic(id,true)}
 function playCinematic(id,replay){if(!id||(!replay&&playedCinematics.has(id)))return;playedCinematics.add(id);const old=document.getElementById('cinematicOverlay');if(old)old.remove();const overlay=document.createElement('div');overlay.id='cinematicOverlay';overlay.className='cinematic-overlay '+(id==='don'?'cinematic-don':'');overlay.innerHTML=cinematicContent(id)+'<div class="cinematic-controls"><span>CAT PINK · КИНОСЦЕНА</span><button type="button" onclick="closeCinematic()">ПРОПУСТИТЬ</button></div>';document.body.appendChild(overlay);const duration=id==='don'?11200:(id==='wake'||id==='toon'||id==='roles'?7600:5800);if(id==='don')setTimeout(()=>overlay.classList.add('don-leaving'),6200);overlay._finish=setTimeout(()=>finishCinematic(id,overlay),duration)}
 function closeCinematic(){const overlay=document.getElementById('cinematicOverlay');if(overlay)finishCinematic(overlay.classList.contains('cinematic-don')?'don':'',overlay,true)}
-function finishCinematic(id,overlay){if(!overlay||!overlay.isConnected)return;clearTimeout(overlay._finish);overlay.classList.add('cinematic-closing');if(id==='don'||overlay.classList.contains('cinematic-don'))donGone=true;setTimeout(()=>{overlay.remove();if(donGone&&screens[step]&&screens[step].donFade)render()},650)}
+function finishCinematic(id,overlay){if(!overlay||!overlay.isConnected)return;clearTimeout(overlay._finish);overlay.classList.add('cinematic-closing');setTimeout(()=>overlay.remove(),650)}
 function boxIndexAtStep(n){const t=screens[n];if(!t||t.type!=='clue')return -1;return screens.slice(0,n).filter(x=>x.type==='clue').length}
 
 const EASTER_EGGS={
@@ -329,7 +371,7 @@ function findEasterEgg(speaker){
  document.querySelector('.tv-screen')?.appendChild(toast);
  setTimeout(()=>toast.remove(),4600);
 }
-function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)return `<div class="photo-placeholder ${extraClass}"><div><div style="font-size:34px">♡ 🐾 ♡</div><strong>${esc(p.title||id)}</strong><span>Фотографию можно добавить в админ-панели</span></div></div>`;const src=p.data||PHOTO_BASE+p.file;return `<div class="photo-wrap ${extraClass}"><img src="${src}" alt="${esc(p.title||'Фото')}"><div class="photo-caption">${esc(p.caption||p.title||'')}</div></div>`}
+function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)return `<div class="photo-placeholder ${extraClass}"><div><div style="font-size:34px">♡ 🐾 ♡</div><strong>${esc(p.title||id)}</strong><span>Фотографию можно добавить в админ-панели</span></div></div>`;const src=p.data||(id==='donChair'?'Kreslo.jpg':PHOTO_BASE+p.file);return `<div class="photo-wrap ${extraClass}"><img src="${src}" alt="${esc(p.title||'Фото')}"><div class="photo-caption">${esc(p.caption||p.title||'')}</div></div>`}
 function emotionCaption(file,speaker,mode){
  const labels={'Kas hitriy':'Хитрый план!','Kas zadumka':'Есть задумка…','Kas smeh':'Ха-ха-ха!','Kas udivlen':'Ого!','Kas nedoumeet':'Что происходит?!','Kas zloy':'Возмущён!','Jas grustno':'Немного грустно','Jas smeh':'Мяу-ха-ха!','Jas smushena':'Ой, как неловко…','Jas son':'Мур-р…','Jas strah':'Ой! Страшно!','Jas udivlen':'Вот это да!','Jas zloy':'Ну Каспер…'};
  if(file&&labels[file.replace('.jpg','')])return labels[file.replace('.jpg','')];
@@ -358,6 +400,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePortrait()});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function scenePages(s){
+ if(Array.isArray(s.pages))return s.pages;
  if(s.type==='photoDialogue'){
   const lines=[...(s.lines||[]),...(s.extraLines||[])];
   return [{photo:s.extraPhoto||s.photo,lines,primaryPhoto:s.photo,secondaryPhoto:s.extraPhoto||null}];
@@ -365,7 +408,7 @@ function scenePages(s){
  if(['dialogue','clue','found'].includes(s.type))return [{lines:s.lines||[]}];
  return [{}];
 }
-function currentPageCount(s){return s.type==='photoDialogue'||s.type==='dialogue'?scenePages(s).length:1}
+function currentPageCount(s){return Array.isArray(s.pages)||s.type==='photoDialogue'||s.type==='dialogue'?scenePages(s).length:1}
 function sniffIdentity(){if(sniffPassed)return;sniffPassed=true;saveProgress();render()}
 function next(){
  const current=screens[step];
@@ -395,12 +438,13 @@ function render(){
  else if(s.type==='sniff')html+=`<div class="identity-stage"><div class="identity-cats"><div><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><b>АГЕНТ КАСПЕР</b></div><div><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><b>АГЕНТ ЖАСМИНА</b></div></div><div class="identity-copy"><span class="eyebrow">БИОМЕТРИЧЕСКИЙ ПРОТОКОЛ · НОСОВОЙ СКАНЕР</span><h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p><p class="sniff-dialogue">${sniffPassed?'Каспер: Запах подтверждён! Это наша Миледи. Пропускаем в архив!':'Жасмина: Миледи, не двигайтесь… Каспер, работай носом! Каспер: Проверяю… знакомый запах, знакомая Миледи. Похоже, это она!'}</p>${sniffPassed?'<div class="identity-stamp">✓ ЛИЧНОСТЬ ПОДТВЕРЖДЕНА</div>':'<button class="identity-action" type="button" onclick="sniffIdentity()">🐾 ПРОЙТИ ОБНЮХИВАНИЕ</button>'}</div></div>`;
  else if(s.type==='access')html+=`<div class="access-stage"><div class="access-radar">🐾</div><div class="access-kicker">CAT PINK INTELLIGENCE · CLASSIFIED</div><h1>${esc(s.title)}</h1><div class="access-lines"><span>ЛИЧНОСТЬ: МИЛЕДИ — ПОДТВЕРЖДЕНА</span><span>БИОМЕТРИЯ: НОСОВОЙ СКАНЕР — OK</span><span>ТЕСТ ЗНАНИЙ: ПРОЙДЕН</span><span>УРОВЕНЬ ДОСТУПА: СЕКРЕТНЫЙ</span></div><p>${esc(s.subtitle)}</p><div class="access-final">МИССИЯ НАЧИНАЕТСЯ</div><div class="access-signature">РУКОВОДИТЕЛЬ ОПЕРАЦИИ: КАСПЕР-БАНДИТ · АНАЛИТИК: ЖАСМИНА</div></div>`;
  else if(s.type==='final')html+=`<div class="hero-content final-hero"><div class="final-agents"><div class="final-agent"><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><span>КАСПЕР</span></div><div class="final-seal">🐾<small>ОПЕРАЦИЯ</small><b>МИЛЕДИ</b><small>ДОКЛАД ПРИНЯТ</small></div><div class="final-agent"><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><span>ЖАСМИНА</span></div></div><div class="final-text">${esc(s.title)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДЕЛО ЗАКРЫТО · СЕКРЕТОВ НАЙДЕНО ${eggFinds.length} ИЗ ${Object.keys(EASTER_EGGS).length}</div><p class="final-thanks">Спасибо, что прошли эту историю вместе с нами.</p></div>`;
+ else if(s.type==='credits')html+=`<div class="credits-scene"><div class="credits-viewport"><div class="credits-roll"><p class="credits-kicker">CAT PINK представляет</p><h2>ИСТОРИЯ МИЛЕДИ</h2><p class="credits-gap">В ГЛАВНЫХ РОЛЯХ</p><h3>АНДРЕЙ</h3><p>Главный участник этой истории</p><h3>МИЛЕДИ · АННА</h3><p>Главная героиня</p><h3>КАСПЕР</h3><p>Оперативник · Специалист по неожиданностям</p><h3>ЖАСМИНА</h3><p>Аналитик · Хранитель здравого смысла</p><p class="credits-gap">ОСОБАЯ БЛАГОДАРНОСТЬ</p><h3>ДОН ВАСЯ</h3><p>Тот, кто доверил самое важное поручение</p><p class="credits-gap">СОЗДАТЕЛИ</p><h3>АНДРЕЙ</h3><p>Автор и идейный вдохновитель</p><p class="credits-coordinate">СЛУЖЕБНАЯ ПОМЕТКА · КООРДИНАТЫ: СЕКТОР 25·07 / КВАДРАТ 31·10</p><p class="credits-gap">ПОСЛЕДНЯЯ ЗАПИСЬ</p><h3>НАНИМАТЕЛЬ</h3><p class="credits-secret">████████ ████████</p><p class="credits-secret-note">ЛИЧНОСТЬ ЗАСЕКРЕЧЕНА</p><p class="credits-end">КОНЕЦ ОСНОВНОЙ ИСТОРИИ</p></div></div><p class="credits-hint">ТИТРЫ · ПРОКРУТКА ВВЕРХ</p></div>`;
  else if(s.type==='quiz'){
    const chosen=answers[step],response=chosen===undefined?null:(s.reactions?.[chosen]||s.success||'Котики приняли ответ и готовы продолжать!');
    html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ВОПРОС ОТ КОТИКОВ</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?'selected-good':''}" onclick="answer(${i})" aria-pressed="${chosen===i}">${esc(o)}</button>`).join('')}</div><p class="quiz-rechoose">Любой ответ подходит. Можно выбрать другой вариант в любой момент.</p></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Котики ждут твою версию событий!</div>':`<div class="feedback"><div class="quiz-reaction-cats"><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"></div><div class="result-label">ОТВЕТ ПРИНЯТ · МОЖНО ДАЛЬШЕ</div>${esc(response)}<p class="quiz-rechoose">Передумала? Выбери другой ответ — котики готовы к новой версии!</p></div>`}</div></div>`;
  }else{
   const pg=scenePages(s)[pageIndex]||{};
-  if(pg.photo){html+=`<div class="scene-pair tv-scene-pair ${s.donFade?'don-fade-scene':''}"><div class="tv-photo-stack">${s.donFade&&donGone?emptyChairHTML():photoHTML(pg.primaryPhoto||pg.photo,s.donFade?'don-portrait':'')}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}</div><div class="tv-copy">${linesHTML(pg.lines||[])}</div></div>`;}
+  if(pg.photo){const images=s.isDonEpilogue&&pageIndex===1?`<div class="tv-photo-stack don-image-crossfade">${photoHTML('donVasy','don-before')}${photoHTML('donChair','don-after')}</div>`:`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}</div>`;html+=`<div class="scene-pair tv-scene-pair ${s.isDonEpilogue?'don-epilogue-pair':''}">${images}<div class="tv-copy">${linesHTML(pg.lines||[])}</div></div>`;}
   else if(pg.lines){html+=`<div class="tv-dialogue-only">${linesHTML(pg.lines)}</div>`;}
   if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}
   if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}
