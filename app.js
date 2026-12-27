@@ -256,10 +256,11 @@ const donScene={chapter:'Эпилог · Встреча с нанимателе�
   D('Каспер','Мы сделали всё, что могли, Дон Вася. И очень хотим верить, что не подвели вас.','Kas nedoumeet'),
   D('Дон Вася','Вы не подвели. Поручение отца Миледи выполнено. Теперь мы оба можем быть спокойны.'),
   D('Жасмина','Вы сказали «мы оба»… Вы имеете в виду себя и папу Миледи?'),
-  D('Дон Вася','Да, девочка. Старый друг… Кажется, теперь мы с тобой можем быть спокойны.'),
+  D('Дон Вася','Да, девочка. Старый друг… Кажется, теперь мы с тобой можем быть спокойны.')
+ ]},
+ {photo:'donVasy',lines:[
   D('Жасмина','Дон Вася… Вы так говорите, будто прощаетесь. И… можно спросить, как вы там? Что происходит после…','Jas udivlen'),
   D('Каспер','Жасмина! Перед Доном Василием — только с должным уважением. Не превращай такую встречу в допрос о том, о чём не принято спрашивать без приглашения!','Kas zloy'),
-  D('Жасмина','Прости… Я просто хотела понять.'),
   D('Каспер','И всё же… спасибо вам, Дон Вася. За доверие. Мы позаботимся о нашей Миледи.','Kas zadumka')
  ]},
  {photo:'donChair',lines:[
@@ -751,7 +752,7 @@ function render(){
    html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ВОПРОС ОТ КОТИКОВ</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?'selected-good':''}" onclick="answer(${i})" aria-pressed="${chosen===i}">${esc(o)}</button>`).join('')}</div><p class="quiz-rechoose">Можно выбрать другой вариант, если передумала.</p></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Ну как думаешь, Миледи?</div>':`<div class="feedback">${linesHTML([...response,...(s.afterAnswerLines||[])])}</div>`}</div></div>`;
  }else{
   const pg=scenePages(s)[pageIndex]||{};
-  if(pg.photo){const donFinalPage=s.isDonEpilogue&&pageIndex===s.pages.length-1;const images=donFinalPage?`<div class="tv-photo-stack don-image-crossfade">${photoHTML('donVasy','don-before')}${photoHTML('donChair','don-after')}</div>`:`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}${s.isDonEpilogue&&pageIndex===0?'<img class="don-chair-preload" src="Kreslo.jpg" alt="">':''}</div>`;html+=`<div class="scene-pair tv-scene-pair ${s.isDonEpilogue?'don-epilogue-pair':''} ${s.isDonEpilogue&&pageIndex===s.pages.length-1?'don-chair-phase':''}">${images}<div class="tv-copy ${s.isDonEpilogue&&pageIndex===1?'don-chat-replace':''}">${linesHTML(pg.lines||[])}</div></div>`;}
+  if(pg.photo){const donFadePage=s.isDonEpilogue&&pageIndex===s.pages.length-2;const images=donFadePage?`<div class="tv-photo-stack don-image-crossfade don-fade-trigger">${photoHTML('donVasy','don-before')}${photoHTML('donChair','don-after')}</div>`:`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}${s.isDonEpilogue&&pageIndex===0?'<img class="don-chair-preload" src="Kreslo.jpg" alt="">':''}</div>`;html+=`<div class="scene-pair tv-scene-pair ${s.isDonEpilogue?'don-epilogue-pair':''} ${s.isDonEpilogue&&pageIndex===s.pages.length-2?'don-chair-phase':''}">${images}<div class="tv-copy ${s.isDonEpilogue&&pageIndex===1?'don-chat-replace':''}">${linesHTML(pg.lines||[])}</div></div>`;}
   else if(pg.lines){html+=`<div class="tv-dialogue-only">${linesHTML(pg.lines)}</div>`;}
   if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}
   if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}
