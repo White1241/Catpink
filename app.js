@@ -176,7 +176,7 @@ briefing.lines=[
  D('Жасмина','Каспер, никаких подсказок. Миледи должна пройти проверку сама.'),
  D('Каспер','Ладно. Но если что, я рядом. Как хороший доктор — наблюдаю за пациентом!','Kas zadumka')
 ];
-const accessScene={chapter:'Допуск подтверждён',type:'access',title:'ИДЕНТИФИКАЦИЯ ПРОЙДЕНА',subtitle:'ЛИЧНОСТЬ МИЛЕДИ ПОДТВЕРЖДЕНА · ДОСТУП К АРХИВУ РАЗБЛОКИРОВАН',button:'НАЧАТЬ МИССИЮ'};
+const accessScene={chapter:'Допуск подтверждён',type:'access',title:'ИДЕНТИФИКАЦИЯ ПРОЙДЕНА',subtitle:'ЛИЧНОСТЬ МИЛЕДИ ПОДТВЕРЖДЕНА · ДОСТУП К ОПЕРАЦИИ И СЕМЕЙНОМУ АРХИВУ ОТКРЫТ',button:'ОТКРЫТЬ СЕМЕЙНЫЙ АРХИВ'};
 const birthdayAndrey={chapter:'Глава · Совместная жизнь',type:'photoDialogue',title:'День рождения Андрея',photo:'balloons',lines:[
  D('Жасмина','А вот и праздничный день Андрея! Такие моменты хочется сохранять в семейном архиве.'),
  D('Каспер','Праздник — это отлично. Особенно если после него остаётся что-нибудь вкусное. Я всегда готов к торжественной дегустации!','Kas zadumka'),
@@ -489,6 +489,7 @@ const bowlInspectionScene=takeScreen('Генеральная инспекция 
 const pshikScene=takeScreen('Пшик! Отступление!');
 const personalSpaceScene=takeScreen('Личное пространство');
 const doctorInterlude=interludesAfter.get('Битва с перчаткой');
+for(let i=rebuiltStory.length-1;i>=0;i--)if(rebuiltStory[i].title===doctorInterlude.title)rebuiltStory.splice(i,1);
 const doctorScene={chapter:chapterMeta['2'].label,chapterId:'2',type:'dialogue',title:doctorInterlude.title,lines:doctorInterlude.lines,button:'ПРОДОЛЖИТЬ'};
 interludesAfter.delete('Битва с перчаткой');
 const verificationFlow=[
@@ -686,7 +687,7 @@ function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteg
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
  const canNext=step<screens.length-1&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined);
- const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'НАЧАТЬ МИССИЮ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex===0?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
+ const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex===0?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
  return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
 function render(){
