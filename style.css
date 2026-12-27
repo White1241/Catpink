@@ -524,22 +524,15 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .cinematic-controls button{border:1px solid #e8c5d388;border-radius:999px;background:#ffffff12;color:#fff;padding:9px 14px;font-weight:900;letter-spacing:.08em;cursor:pointer}
 .cinematic-controls button:hover{background:#ffffff28}
 .don-cinematic{width:min(96vw,1600px);height:min(94vh,1000px);padding:0;display:grid;place-items:center}
-.cinematic-chair{position:absolute;inset:0;display:grid;place-items:center;opacity:0;animation:chairReveal 1.2s 6.4s forwards}
-.cinematic-chair .empty-chair-panel{width:min(48vw,660px);height:min(68vh,680px);background:transparent;border:0;box-shadow:none}
-.cinematic-chair .empty-chair-panel svg{width:100%;height:100%;filter:drop-shadow(0 20px 32px #0008)}
 .don-cinematic-portrait{position:absolute;z-index:2;width:min(64vw,900px);height:min(78vh,780px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 20px 42px #0009);animation:donPortraitHold 6.2s ease both}
 .don-cinematic .cinematic-copy{position:absolute;z-index:3;left:8%;right:8%;bottom:9%;padding:18px;border-radius:18px;background:linear-gradient(0deg,#1b1019ed,#1b101900);animation:cinematicTextIn 1s .3s both}
 .cinematic-don.don-leaving .don-cinematic-portrait{animation:donPortraitVanish 4.2s ease forwards}
 .cinematic-don.don-leaving .cinematic-copy{opacity:0;transition:opacity 1.1s ease}
-.empty-chair-panel{width:100%;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;border:1px solid #d9c39d;border-radius:18px;background:radial-gradient(ellipse at 50% 35%,#fff8e9,#e8d8bd);box-shadow:0 14px 35px #4c352222}
-.empty-chair-panel svg{width:min(100%,460px);height:auto;max-height:52vh}
-.empty-chair-caption{margin-top:5px;color:#896a45;font-size:clamp(9px,.7vw,14px);font-weight:1000;letter-spacing:.2em}
 @keyframes cinematicScan{from{transform:translateY(-8%)}to{transform:translateY(8%)}}
 @keyframes cinematicCatsIn{0%{opacity:0;transform:translateY(45px) scale(.8)}70%{transform:translateY(-5px) scale(1.03)}100%{opacity:1;transform:none}}
 @keyframes cinematicTextIn{from{opacity:0;transform:translateY(25px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 @keyframes cinematicLineIn{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
 @keyframes cinematicPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #eab5ca00)}50%{transform:scale(1.08);filter:drop-shadow(0 0 25px #eab5ca88)}}
-@keyframes chairReveal{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes donPortraitHold{0%{opacity:0;transform:scale(.97)}12%,78%{opacity:1;transform:scale(1)}100%{opacity:1}}
 @keyframes donPortraitVanish{0%{opacity:1;filter:blur(0);transform:scale(1)}65%{opacity:.35;filter:blur(5px);transform:scale(1.035)}100%{opacity:0;filter:blur(14px);transform:scale(1.08)}}
 .don-fade-scene .don-portrait,.don-fade-scene .comic-line.don .cat-avatar{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
@@ -554,8 +547,6 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  .cinematic-lines{gap:5px;margin-top:12px}
  .cinematic-lines div{padding:7px 9px;font-size:9px}
  .don-cinematic-portrait{width:92vw;height:72vh}
- .cinematic-chair .empty-chair-panel{width:78vw;height:60vh}
- .empty-chair-panel{min-height:180px;padding:4px}
  .replay-cinematic{top:4px;right:6px;padding:5px 8px;font-size:7px}
 }
 @media(max-width:700px) and (orientation:portrait){
@@ -565,7 +556,6 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  .cinematic-copy h1{font-size:clamp(22px,7vw,34px)}
  .cinematic-controls{font-size:7px}
  .don-cinematic-portrait{height:58vh;object-position:center center}
- .cinematic-chair .empty-chair-panel{height:45vh}
 }
 @media(prefers-reduced-motion:reduce){
  .cinematic-overlay *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -575,3 +565,29 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 /* Keep the replay control clear of the chapter heading and navigation row. */
 .tv-screen{position:relative}
 .replay-cinematic{top:auto;bottom:calc(clamp(42px,3.2vw,82px) + 16px)}
+
+/* v1.6.0 — rolling film credits, hidden route clue and the real empty chair photo. */
+.credits-scene{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.credits-viewport{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 86%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 86%,transparent 100%)}
+.credits-roll{position:absolute;top:100%;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 18px 30px;color:#684052;animation:creditsRise 58s linear forwards}
+.credits-roll p{margin:5px 0;font-size:clamp(12px,.95vw,21px);line-height:1.45}
+.credits-roll h2{margin:12px 0 30px;color:#9c5876;font:900 clamp(28px,3vw,54px) 'Playfair Display',serif;letter-spacing:.14em}
+.credits-roll h3{margin:14px 0 2px;color:#70445a;font:900 clamp(20px,1.8vw,36px) 'Playfair Display',serif;letter-spacing:.12em}
+.credits-roll .credits-kicker,.credits-roll .credits-gap{margin-top:24px;color:#a45b7b;font-size:clamp(10px,.72vw,16px);font-weight:1000;letter-spacing:.22em;text-transform:uppercase}
+.credits-roll .credits-coordinate{margin-top:26px;padding:8px 14px;border:1px dashed #c99a6e;border-radius:8px;color:#8c6742;font-size:clamp(10px,.75vw,16px);font-weight:900;letter-spacing:.12em}
+.credits-roll .credits-secret{color:#8e6d7d;font-size:clamp(20px,2vw,40px);font-weight:1000;letter-spacing:.2em}
+.credits-roll .credits-secret-note,.credits-roll .credits-end{color:#a45b7b;font-size:clamp(9px,.68vw,14px);font-weight:900;letter-spacing:.18em}
+.credits-hint{flex:0 0 auto;margin:3px 0 0;color:#a47b8d;font-size:clamp(8px,.58vw,12px);font-weight:900;letter-spacing:.18em}
+@keyframes creditsRise{from{transform:translateY(0)}to{transform:translateY(calc(-100% - 100vh))}}
+.don-epilogue-pair{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.don-epilogue-pair .tv-copy{align-items:flex-start}
+.don-epilogue-pair .tv-copy .comic-dialogue{justify-content:flex-start;overflow-y:auto;gap:clamp(7px,.7vw,18px);padding:4px 10px 10px 0}
+.don-image-crossfade{position:relative;display:block;min-height:min(66vh,760px);height:100%;overflow:hidden}
+.don-image-crossfade .photo-wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;margin:0;width:100%;max-width:none}
+.don-image-crossfade .photo-wrap img{width:100%;height:min(66vh,760px);max-height:66vh;object-fit:contain}
+.don-image-crossfade .don-before{z-index:1;animation:donChairOldFade 2.2s ease both}
+.don-image-crossfade .don-after{z-index:2;animation:donChairNewFade 2.2s ease both}
+@keyframes donChairOldFade{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(5px);transform:scale(.985)}}
+@keyframes donChairNewFade{from{opacity:0;filter:blur(5px);transform:scale(1.015)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+@media(max-width:900px){.don-epilogue-pair{grid-template-columns:1fr}.don-image-crossfade{min-height:38vh;height:38vh}.don-image-crossfade .photo-wrap img{height:36vh;max-height:36vh}.don-epilogue-pair .tv-copy .comic-dialogue{max-height:38vh}.credits-roll{animation-duration:48s}}
+@media(prefers-reduced-motion:reduce){.credits-roll{animation-duration:.01ms;animation-iteration-count:1;transform:translateY(-100%)}.don-image-crossfade .photo-wrap{animation:none!important}.don-image-crossfade .don-before{opacity:0}.don-image-crossfade .don-after{opacity:1}}
