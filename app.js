@@ -104,7 +104,7 @@ const screens=[
 
  {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Парк «Лога»',photo:'parkLoga',extraPhoto:'parkLoga2',lines:[D('Жасмина','Например, поездка в парк «Лога» летом 2026 года.'),D('Каспер','Огромный парк, красивые места, замок… И целая куча всего, что вы ещё хотели посмотреть!'),D('Жасмина','Но за несколько часов до отъезда начался сильнейший ливень.'),D('Каспер','Небо решило, что прогулка окончена. Хотя мы с Жасминкой считаем, что это повод вернуться!')],button:'ДАЛЬШЕ'},
  {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Другие приключения',photo:'horses',extraPhoto:'aquarium',lines:[D('Каспер','А вот это уже серьёзно! Настоящие всадники!'),D('Жасмина','И ещё океанариум…'),D('Каспер','Там хотя бы никто не пытался догнать меня по коридору.'),D('Жасмина','Ты там даже не был.'),D('Каспер','Я мысленно сопровождал операцию.')],button:'ДАЛЬШЕ'},
- {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Домашние посиделки',photo:'homeGathering',extraPhoto:'homeGathering2',lines:[D('Жасмина','Мне кажется, самые уютные вечера — те, когда можно просто быть рядом.','Jas son'),D('Каспер','Согласен! Диван, плед, кино… и чтобы на кухне кто-нибудь открыл холодильник.'),D('Жасмина','Ты ведь даже не ждёшь приглашения. Стоит Андрею или Ане пойти на кухню — ты уже бежишь следом хвостиком.'),D('Каспер','Вдруг там внеплановая дегустация вкусностей! Служба контроля питания должна быть на месте.'),D('Жасмина','И проверяешь все миски — сначала свою, потом мою. Тебе всё кажется, что у соседней миски вкуснее.'),D('Каспер','Я не ворую. Я провожу сравнительный анализ!'),D('Жасмина','А ещё ты главный проказник в этом доме. Хотя один звук тебя всё-таки пугает.'),D('Каспер','Это ты про что?'),D('Жасмина','Про пшик, когда открывают бутылку газировки. Такой грозный агент — и каждый раз подпрыгивает!'),D('Каспер','Я не пугаюсь! Просто проверяю, не началась ли внезапная атака шипучих пузырей.'),D('Каспер','Наконец-то признание моих заслуг!')],button:'ДАЛЬШЕ'},
+ {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Домашние посиделки',photo:'homeGathering',extraPhoto:'homeGathering2',lines:[D('Жасмина','Мне кажется, самые уютные вечера — те, когда можно просто быть рядом.','Jas son'),D('Каспер','Согласен! Диван, плед, кино… и чтобы вся наша команда была в сборе.'),D('Жасмина','Иногда ты так увлекаешься фильмом, что засыпаешь первым.'),D('Каспер','Я не засыпаю. Я провожу ночное наблюдение с закрытыми глазами. Очень ответственно!','Kas zadumka'),D('Жасмина','Конечно, доктор Каспер. А если серьёзно — это наши самые тёплые вечера.'),D('Каспер','Когда все рядом, даже обычный вечер становится семейной историей.')],button:'ДАЛЬШЕ'},
  {chapter:'Кошачий совет · Инспекция',type:'dialogue',title:'Генеральная инспекция мисок',lines:[D('Каспер','Докладываю: моя миска проверена. Миска Жасмины проверена. Повторная проверка моей миски завершена.','Kas zadumka'),D('Жасмина','И зачем ты проверял мою?','Jas udivlen'),D('Каспер','Вдруг у тебя корм вкуснее? Я должен убедиться, что распределение справедливое.','Kas hitriy'),D('Жасмина','Ты съел половину моей порции.','Jas zloy'),D('Каспер','Я обнаружил несоответствие и устранил его.','Kas smeh'),D('Жасмина','Андрей, Миледи, если однажды увидите две пустые миски, не спешите обвинять нас обоих. У нас есть главный подозреваемый.')],button:'ДАЛЬШЕ'},
  {chapter:'Глава 4 · Карта воспоминаний',type:'photoDialogue',title:'Зимняя прогулка на катке',photo:'skatingRink',extraPhoto:'newYear',lines:[D('Каспер','Вот это наш лёд! И праздничная ёлка тоже отсюда — не домашняя декорация, а часть зимней прогулки.'),D('Жасмина','Красиво, правда? Только не пытайся показать свои фирменные пируэты.'),D('Каспер','Это не пируэты, а сложные манёвры уклонения от падения.'),D('Жасмина','Главное, что вечер получился тёплым, несмотря на мороз.')],button:'ДАЛЬШЕ'},
  
@@ -158,16 +158,23 @@ const banditScene={chapter:'Пролог · Пробуждение руково�
  D('Каспер','Поздно! План уже в лапах. Кто рано встаёт — тот первым проверяет миски. А кто проспал, тот действует вдвое быстрее!','Kas zadumka'),
  D('Жасмина','Миледи, простите наш внеплановый подъём. С ним иначе нельзя.','Jas smushena'),
  D('Каспер','Правило номер один: не паниковать. Правило номер два: если паника началась — сделать вид, что так и задумано.','Kas smeh'),
- D('Жасмина','Кажется, операция в надёжных лапах. По крайней мере, лапы у него есть.')
+ D('Жасмина','Кажется, операция в надёжных лапах. По крайней мере, лапы у него есть.'),
+ D('Жасмина','Но сначала — само задание. Заказчик неизвестен даже нам.'),
+ D('Каспер','Нам поручили особую операцию. Кто заказчик — засекречено. А цель… тоже секрет. Точнее, два секрета!','Kas hitriy'),
+ D('Жасмина','Мы пока не знаем, что они означают и почему поручение передали именно нам.'),
+ D('Каспер','Поэтому действуем по протоколу: сначала проверим Миледи по запаху, потом зададим вопросы.'),
+ D('Жасмина','Только после успешной идентификации откроем семейный архив и получим полный доступ к операции.'),
+ D('Каспер','А я пока возьму всё под свой контроль. Ну, насколько это возможно.','Kas zadumka')
 ],button:'НАЧАТЬ ПРОВЕРКУ'};
 const sniffScene={chapter:'Этап 1 · Идентификация',type:'sniff',title:'Проверка по запаху',subtitle:'Прежде чем открыть архив, агенты должны убедиться, что перед ними действительно Миледи.',button:'ПОДТВЕРДИТЬ ЛИЧНОСТЬ'};
 const briefing=takeScreen('Архив лапок');
 briefing.chapter='Этап 2 · Проверка знаний';
-briefing.title='Допрос с пристрастием';
+briefing.title='Проверка памяти';
 briefing.lines=[
- D('Жасмина','Первый этап пройден. Запах знакомый, домашний и очень милединый. Теперь проверим память.','Jas smeh'),
- D('Каспер','Вопросы будут непростые. Мы проверим, насколько хорошо вы знаете нашу команду и её историю.','Kas hitriy'),
- D('Жасмина','Не волнуйтесь. Мы не кусаемся. Ну… почти никогда.','Jas zadumka')
+ D('Жасмина','Запах совпал. Первый этап идентификации пройден! Теперь осталось ответить на вопросы и доказать, что перед нами наша Миледи.','Jas smeh'),
+ D('Каспер','Вопросов будет несколько. Вспомним нашу семью, её привычки и самые важные события. Я, конечно, буду помогать… исключительно морально.','Kas hitriy'),
+ D('Жасмина','Каспер, никаких подсказок. Миледи должна пройти проверку сама.'),
+ D('Каспер','Ладно. Но если что, я рядом. Как хороший доктор — наблюдаю за пациентом!','Kas zadumka')
 ];
 const accessScene={chapter:'Допуск подтверждён',type:'access',title:'ИДЕНТИФИКАЦИЯ ПРОЙДЕНА',subtitle:'ЛИЧНОСТЬ МИЛЕДИ ПОДТВЕРЖДЕНА · ДОСТУП К АРХИВУ РАЗБЛОКИРОВАН',button:'НАЧАТЬ МИССИЮ'};
 const birthdayAndrey={chapter:'Глава · Совместная жизнь',type:'photoDialogue',title:'День рождения Андрея',photo:'balloons',lines:[
@@ -218,7 +225,7 @@ const epilogueDeparture={chapter:'Эпилог · Кто был нанимате
  D('Каспер','Есть. Но сначала нужно проверить последнюю зацепку. Идём, аналитик!','Kas hitriy')
 ],button:'ПОСМОТРЕТЬ ПОСЛЕДНЮЮ ПОДСКАЗКУ'};
 const routeScene={chapter:'Эпилог · Последние координаты',type:'dialogue',title:'Точка встречи',lines:[
- D('Жасмина','Вот она — строка из титров. СЕКТОР 26·07, КВАДРАТ 31·12. Это и есть координаты?'),
+ D('Жасмина','Вот она — строка из титров. СЕКТОР 08.07 (2022), КВАДРАТ 22.05 (2027). Это и есть координаты?'),
  D('Каспер','Похоже на то. Кто-то очень хотел, чтобы мы заметили эту запись. И, кажется, это наш последний адрес.','Kas zadumka'),
  D('Жасмина','Мы до сих пор не знаем, кто нас ждёт.'),
  D('Каспер','Зато теперь я почти уверен, кто оставил нам это поручение. Пора проверить мою догадку.','Kas hitriy'),
@@ -281,15 +288,10 @@ const story=[
  takeScreen('День рождения Каспера'),
  takeScreen('Домашние посиделки'),
  birthdayAndrey,
- takeScreen('Кошачья дипломатия'),
- takeScreen('Кухонный радар'),
- takeScreen('Генеральная инспекция мисок'),
- takeScreen('Пшик! Отступление!'),
  takeScreen('Милое фото… и маленький секрет'),
  takeScreen('Новые обои — результат ремонта'),
  takeScreen('Прогулка в ЦПКиО после ремонта'),
  kasperFashion,
- takeScreen('Личное пространство'),
  takeScreen('Совет жильцов'),
  takeScreen('Зимняя прогулка на катке'),
  takeScreen('Парк «Лога»'),
@@ -327,10 +329,10 @@ const interludesAfter=new Map([
   D('Каспер','Это не украшение. Это предварительная дегустация!','Kas smeh')
  ]}],
  ['Битва с перчаткой',{title:'Дежурство в «Хорошем докторе»',lines:[
-  D('Жасмина','Аня любит «Хорошего доктора». Шон — хирург с аутизмом, который замечает детали и закономерности, ускользающие от других.'),
-  D('Каспер','Тогда у меня тоже есть медицинский случай. Пациент — игрушечная мышь. Симптом — исчезла под диваном.','Kas zadumka'),
+  D('Жасмина','Аня любит «Хорошего доктора». Мы с Миледи тоже смотрели этот сериал: Шон замечает детали, которые другие могут пропустить.'),
+  D('Каспер','Вот и я как хороший доктор — тоже замечаю важные детали! Правда, мой пациент — игрушечная мышь, и она пропала под диваном.','Kas zadumka'),
   D('Жасмина','Доктор Каспер, это не сложная операция. Нужно просто достать игрушку.'),
-  D('Каспер','Не торопите специалиста. Я сначала изучу обстановку, составлю план и проверю, нет ли там пыли.'),
+  D('Каспер','Не торопите специалиста. Я сначала изучу обстановку, составлю план и проверю, нет ли там пыли. У меня, между прочим, лапы почти как у хирурга.'),
   D('Жасмина','Диагноз: пациенту нужен не хирург, а уборка.','Jas zloy')
  ]}],
  ['Первый секрет найден!',{title:'Протокол «Хороший доктор»',lines:[
@@ -439,24 +441,19 @@ const section32=[
  takeScreen('День рождения Каспера'),
  takeScreen('Домашние посиделки'),
  birthdayAndrey,
- takeScreen('Кошачья дипломатия'),
- takeScreen('Кухонный радар'),
- takeScreen('Генеральная инспекция мисок'),
- takeScreen('Пшик! Отступление!'),
- kasperFashion,
- takeScreen('Личное пространство')
+ kasperFashion
 ];
 const section33=[
  takeScreen('Зимняя прогулка на катке'),
  takeScreen('Парк «Лога»'),
- takeScreen('Другие приключения'),
- archive
+ takeScreen('Другие приключения')
 ];
 const section34=[
  takeScreen('Милое фото… и маленький секрет'),
  takeScreen('Новые обои — результат ремонта'),
  takeScreen('Прогулка в ЦПКиО после ремонта'),
- takeScreen('Совет жильцов')
+ takeScreen('Совет жильцов'),
+ archive
 ];
 const orderedSections=[
  {id:'3.1',scenes:section31},
@@ -471,7 +468,9 @@ const firstStoryIndex=screens.indexOf(story[0]);
 const firstSecretIndex=screens.indexOf(secrets[0]);
 if(firstStoryIndex<0||firstSecretIndex<0)throw new Error('Не найдены границы сюжетной части и тайников');
 const preStoryScreens=screens.slice(0,firstStoryIndex);
-const postStoryScreens=screens.slice(firstSecretIndex);
+const prefixBeforeQuestions=preStoryScreens.slice(0,preStoryScreens.indexOf(briefing)+1);
+const prefixTail=preStoryScreens.filter(scene=>scene!==accessScene&&scene!==briefing&&!oldQuizzes.includes(scene)&&!prefixBeforeQuestions.includes(scene));
+const postStoryScreens=screens.slice(firstSecretIndex).filter(scene=>scene!==archive);
 const rebuiltStory=[];
 for(const section of orderedSections){
  for(const scene of section.scenes){
@@ -484,12 +483,33 @@ for(const section of orderedSections){
   }
  }
 }
-screens.splice(0,screens.length,...preStoryScreens,...rebuiltStory,...postStoryScreens);
+const diplomacyScene=takeScreen('Кошачья дипломатия');
+const kitchenRadarScene=takeScreen('Кухонный радар');
+const bowlInspectionScene=takeScreen('Генеральная инспекция мисок');
+const pshikScene=takeScreen('Пшик! Отступление!');
+const personalSpaceScene=takeScreen('Личное пространство');
+const doctorInterlude=interludesAfter.get('Битва с перчаткой');
+const doctorScene={chapter:chapterMeta['2'].label,chapterId:'2',type:'dialogue',title:doctorInterlude.title,lines:doctorInterlude.lines,button:'ПРОДОЛЖИТЬ'};
+const verificationFlow=[
+ diplomacyScene,
+ oldQuizzes[0],
+ doctorScene,
+ oldQuizzes[1],
+ personalSpaceScene,
+ oldQuizzes[2],
+ kitchenRadarScene,
+ oldQuizzes[3],
+ bowlInspectionScene,
+ oldQuizzes[4],
+ pshikScene,
+ oldQuizzes[5]
+];
+screens.splice(0,screens.length,...prefixBeforeQuestions,...prefixTail,...verificationFlow,accessScene,...rebuiltStory,...postStoryScreens);
 
-/* Главы 1–2: вступление, проверка и отдельный допуск после всех ответов. */
+/* Главы 1–2: вступление, двухэтапная идентификация и отдельный допуск после всех ответов. */
 setChapter(originalScreens[0],'1');
 [wakeScene,toonScene,rolesScene,banditScene,takeScreen('Кто в доме главный?')].forEach(scene=>setChapter(scene,'1'));
-[sniffScene,briefing,...oldQuizzes,accessScene].forEach(scene=>setChapter(scene,'2'));
+[sniffScene,briefing,...oldQuizzes,accessScene,diplomacyScene,doctorScene,personalSpaceScene,kitchenRadarScene,bowlInspectionScene,pshikScene].forEach(scene=>setChapter(scene,'2'));
 /* Тайники, кульминация и эпилог. */
 [secrets[0],secrets[1]].forEach(scene=>setChapter(scene,'4.1'));
 [secrets[2],secrets[3]].forEach(scene=>setChapter(scene,'4.2'));
@@ -507,6 +527,7 @@ for(const scene of screens)delete scene.animationId;
 wakeScene.animationId='wake';
 toonScene.animationId='toon';
 rolesScene.animationId='roles';
+sniffScene.animationId='chapter-2';
 briefing.animationId='quiz-intro';
 accessScene.animationId='identity-success';
 section31[0].animationId='chapter-3-1';
@@ -523,6 +544,16 @@ toonClosureScene.animationId='toon-closure';
 screens.forEach((scene,index)=>{
  if(scene.type==='clue'&&!scene.animationId)scene.animationId='clue-'+index;
  if(scene.type==='found'&&!scene.animationId)scene.animationId='found-'+index;
+});
+const sceneSlug=value=>String(value||'scene').toLowerCase().replace(/[^a-zа-яё0-9]+/giu,'-').replace(/^-|-$/g,'')||'scene';
+const sceneIds=new Map(),chapterOrders=new Map();
+screens.forEach((scene,index)=>{
+ const base=scene.chapterId.replace('.','-')+'-'+sceneSlug(scene.title||scene.type);
+ const count=(sceneIds.get(base)||0)+1;sceneIds.set(base,count);
+ scene.sceneId=scene.sceneId||base+(count>1?'-'+count:'');
+ scene.order=index+1;
+ scene.chapterOrder=(chapterOrders.get(scene.chapterId)||0)+1;
+ chapterOrders.set(scene.chapterId,scene.chapterOrder);
 });
 const chapterStarts=[
  ['1',wakeScene],['2',sniffScene],['3.1',section31[0]],['3.2',section32[0]],
@@ -548,6 +579,7 @@ function cinematicContent(id){
  const subtitle=id==='wake'?'Два агента просыпаются в совершенно непривычном мире.':id==='toon'?'Что-то изменилось. Но это ещё не главная загадка.':id==='roles'?'Каспер — оперативник. Жасмина — аналитик.':id==='memory'?'Один важный день в архиве операции.':id==='proposal'?'Миссия подводит Миледи к главному событию.':id==='reveal'?'Все следы приводят в кабинет Дона Васи.':id==='toon-closure'?'Превращение могло быть частью маскировки. Прежний облик возвращать необязательно.':id==='don'?'Последняя точка маршрута. Тот, кто оставил задание, наконец перед нами.':'Архив открывает следующую часть истории.';
  
  const chapterCards={
+  'chapter-2':{title:'ПРОВЕРКА МИЛЕДИ',subtitle:'Сначала проверка по запаху. Затем — вопросы. Только после этого откроется семейный архив.',words:['ИДЕНТИФИКАЦИЯ · ЭТАП 1','ПРОВЕРКА ПО ЗАПАХУ','ДОПУСК ПОСЛЕ ВОПРОСОВ']},
   'quiz-intro':{title:'ПРОВЕРКА ЗНАНИЙ',subtitle:'Первый вопрос открыт. Вспоминаем семейную историю вместе с агентами.',words:['АРХИВ ПОДГОТОВЛЕН','ВОПРОСЫ ЗАГРУЖЕНЫ','МИЛЕДИ, ВАШ ВЫХОД']},
   'identity-success':{title:'ЛИЧНОСТЬ ПОДТВЕРЖДЕНА',subtitle:'Все вопросы пройдены. Миледи получает полный доступ к семейному архиву.',words:['ОТВЕТЫ ПРОВЕРЕНЫ','ИДЕНТИФИКАЦИЯ УСПЕШНА','ДОСТУП К АРХИВУ ОТКРЫТ']},
   'chapter-3-1':{title:'ИСТОРИЯ НАЧИНАЕТСЯ',subtitle:'От первых общих воспоминаний — к появлению пушистых участников семьи.',words:['АРХИВ ОТКРЫТ','ПЕРВЫЕ ДАТЫ И СОБЫТИЯ','ИСТОРИЯ НАШЕЙ КОМАНДЫ']},
@@ -665,7 +697,7 @@ function render(){
  else if(s.type==='sniff')html+=`<div class="identity-stage"><div class="identity-cats"><div><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><b>АГЕНТ КАСПЕР</b></div><div><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><b>АГЕНТ ЖАСМИНА</b></div></div><div class="identity-copy"><span class="eyebrow">БИОМЕТРИЧЕСКИЙ ПРОТОКОЛ · НОСОВОЙ СКАНЕР</span><h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p><p class="sniff-dialogue">${sniffPassed?'Каспер: Запах подтверждён! Это наша Миледи. Пропускаем в архив!':'Жасмина: Миледи, не двигайтесь… Каспер, работай носом! Каспер: Проверяю… знакомый запах, знакомая Миледи. Похоже, это она!'}</p>${sniffPassed?'<div class="identity-stamp">✓ ЛИЧНОСТЬ ПОДТВЕРЖДЕНА</div>':'<button class="identity-action" type="button" onclick="sniffIdentity()">🐾 ПРОЙТИ ОБНЮХИВАНИЕ</button>'}</div></div>`;
  else if(s.type==='access')html+=`<div class="access-stage"><div class="access-radar">🐾</div><div class="access-kicker">CAT PINK INTELLIGENCE · CLASSIFIED</div><h1>${esc(s.title)}</h1><div class="access-lines"><span>ЛИЧНОСТЬ: МИЛЕДИ — ПОДТВЕРЖДЕНА</span><span>БИОМЕТРИЯ: НОСОВОЙ СКАНЕР — OK</span><span>ТЕСТ ЗНАНИЙ: ПРОЙДЕН</span><span>УРОВЕНЬ ДОСТУПА: СЕКРЕТНЫЙ</span></div><p>${esc(s.subtitle)}</p><div class="access-final">МИССИЯ НАЧИНАЕТСЯ</div><div class="access-signature">РУКОВОДИТЕЛЬ ОПЕРАЦИИ: КАСПЕР-БАНДИТ · АНАЛИТИК: ЖАСМИНА</div></div>`;
  else if(s.type==='final')html+=`<div class="hero-content final-hero"><div class="final-agents"><div class="final-agent"><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><span>КАСПЕР</span></div><div class="final-seal">🐾<small>ОПЕРАЦИЯ</small><b>МИЛЕДИ</b><small>ДОКЛАД ПРИНЯТ</small></div><div class="final-agent"><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><span>ЖАСМИНА</span></div></div><div class="final-text">${esc(s.title)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДЕЛО ЗАКРЫТО · СЕКРЕТОВ НАЙДЕНО ${eggFinds.length} ИЗ ${Object.keys(EASTER_EGGS).length}</div><p class="final-thanks">Спасибо, что прошли эту историю вместе с нами.</p></div>`;
- else if(s.type==='credits')html+=`<div class="credits-scene"><div class="credits-viewport"><div class="credits-roll"><p class="credits-kicker">CAT PINK представляет</p><h2>ИСТОРИЯ МИЛЕДИ</h2><p class="credits-gap">В ГЛАВНЫХ РОЛЯХ</p><h3>АНДРЕЙ</h3><p>Главный участник этой истории</p><h3>МИЛЕДИ · АННА</h3><p>Главная героиня</p><h3>КАСПЕР</h3><p>Оперативник · Специалист по неожиданностям</p><h3>ЖАСМИНА</h3><p>Аналитик · Хранитель здравого смысла</p><p class="credits-gap">СОЗДАТЕЛИ</p><h3>АНДРЕЙ</h3><p>Автор и идейный вдохновитель</p><p class="credits-coordinate">СЛУЖЕБНАЯ ПОМЕТКА · КООРДИНАТЫ: СЕКТОР 26·07 / КВАДРАТ 31·12</p><p class="credits-gap">ПОСЛЕДНЯЯ ЗАПИСЬ</p><h3>НАНИМАТЕЛЬ</h3><p class="credits-secret">████████ ████████</p><p class="credits-secret-note">ЛИЧНОСТЬ ЗАСЕКРЕЧЕНА</p><p class="credits-end">КОНЕЦ ОСНОВНОЙ ИСТОРИИ</p></div></div><p class="credits-hint">ТИТРЫ · ПРОКРУТКА ВВЕРХ</p></div>`;
+ else if(s.type==='credits')html+=`<div class="credits-scene"><div class="credits-viewport"><div class="credits-roll"><p class="credits-kicker">CAT PINK представляет</p><h2>ИСТОРИЯ МИЛЕДИ</h2><p class="credits-gap">В ГЛАВНЫХ РОЛЯХ</p><h3>АНДРЕЙ</h3><p>Главный участник этой истории</p><h3>МИЛЕДИ · АННА</h3><p>Главная героиня</p><h3>КАСПЕР</h3><p>Оперативник · Специалист по неожиданностям</p><h3>ЖАСМИНА</h3><p>Аналитик · Хранитель здравого смысла</p><p class="credits-gap">СОЗДАТЕЛИ</p><h3>АНДРЕЙ</h3><p>Автор и идейный вдохновитель</p><p class="credits-coordinate">СЛУЖЕБНАЯ ПОМЕТКА · КООРДИНАТЫ: СЕКТОР 08.07 (2022) / КВАДРАТ 22.05 (2027)</p><p class="credits-gap">ПОСЛЕДНЯЯ ЗАПИСЬ</p><h3>НАНИМАТЕЛЬ</h3><p class="credits-secret">████████ ████████</p><p class="credits-secret-note">ЛИЧНОСТЬ ЗАСЕКРЕЧЕНА</p><p class="credits-end">КОНЕЦ ОСНОВНОЙ ИСТОРИИ</p></div></div><p class="credits-hint">ТИТРЫ · ПРОКРУТКА ВВЕРХ</p></div>`;
  else if(s.type==='quiz'){
    const chosen=answers[step],response=chosen===undefined?null:(s.reactions?.[chosen]||[D('Каспер','Ну что ж, интересная версия!'),D('Жасмина','Посмотрим, что будет дальше.')]);
    html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ВОПРОС ОТ КОТИКОВ</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?'selected-good':''}" onclick="answer(${i})" aria-pressed="${chosen===i}">${esc(o)}</button>`).join('')}</div><p class="quiz-rechoose">Можно выбрать другой вариант, если передумала.</p></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Ну как думаешь, Миледи?</div>':`<div class="feedback">${linesHTML(response)}</div>`}</div></div>`;
