@@ -441,7 +441,7 @@ function appendStoryBridge(title, lines){
  ['Прогулка в ЦПКиО после ремонта',[['Каспер','Вот так и набрался целый семейный архив. А теперь, Миледи, давай посмотрим, какие ещё секреты он для нас приготовил.','Kas zadumka']]]
 ].forEach(([title,lines])=>appendStoryBridge(title,lines));
 
-const revealAt=screens.findIndex(scene=>scene.title==='Проверка связи');if(revealAt<0)throw new Error('missing reveal scene');screens.splice(revealAt+1,0,{chapter:'Глава 1 · Необычное поручение',type:'kasperReveal',title:'Маскировка снята',sceneId:'kasper-mask-reveal'},{chapter:'Глава 1 · Необычное поручение',type:'dialogue',title:'Каспер больше не маскируется',sceneId:'kasper-after-reveal',lines:[D('Каспер','Эх, разоблачила! Ладно, маску примерного котика снимаю. Теперь работаем по-настоящему.','Kas hitriy'),D('Жасмина','Кстати, ты вчера пять минут не мог найти собственную миску.'),D('Каспер','Это была проверка системы навигации!'),D('Жасмина','Конечно. А теперь давай по делу.'),D('Каспер','Миледи, у нас для вас есть особое поручение. Очень важное. Очень секретное. И, возможно, немного пушистое.','Kas hitriy')],button:'ДАЛЬШЕ'});
+
 step=Math.max(0,screens.indexOf(resumeScene));
 answers=Object.fromEntries(oldAnswerEntries.flatMap(([oldIndex,value])=>{const target=legacyPacedSequence[Number(oldIndex)];return target?.type==='quiz'?[[String(Math.max(0,screens.indexOf(target))),value]]:[]}));
 
@@ -669,6 +669,7 @@ quickChapterTargets.splice(0,quickChapterTargets.length,...chapterStarts.map(([i
  label:id==='3'?'Глава 3 · История нашей команды':id==='4'?'Глава 4 · Тайники':chapterMeta[id].short,index:screens.indexOf(scene)
 })));
 /* Сохраняем текущую сцену и ответы викторины при перестановке маршрута. */
+const revealAt=screens.findIndex(scene=>scene.title==='Проверка связи');if(revealAt<0)throw new Error('missing reveal scene');screens.splice(revealAt+1,0,{chapter:'Глава 1 · Необычное поручение',type:'kasperReveal',title:'Маскировка снята',sceneId:'kasper-mask-reveal'},{chapter:'Глава 1 · Необычное поручение',type:'dialogue',title:'Каспер больше не маскируется',sceneId:'kasper-after-reveal',lines:[D('Каспер','Эх, разоблачила! Ладно, маску примерного котика снимаю. Теперь работаем по-настоящему.','Kas hitriy'),D('Жасмина','Кстати, ты вчера пять минут не мог найти собственную миску.'),D('Каспер','Это была проверка системы навигации!'),D('Жасмина','Конечно. А теперь давай по делу.'),D('Каспер','Миледи, у нас для вас есть особое поручение. Очень важное. Очень секретное. И, возможно, немного пушистое.','Kas hitriy')],button:'ДАЛЬШЕ'});
 step=Math.max(0,screens.indexOf(resumeScene));
 pageIndex=Math.max(0,Math.min(pageIndex,currentPageCount(screens[step])-1));
 answers=Object.fromEntries(oldAnswerEntries.flatMap(([oldIndex,value])=>{
