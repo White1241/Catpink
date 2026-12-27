@@ -591,3 +591,10 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 @keyframes donChairNewFade{from{opacity:0;filter:blur(5px);transform:scale(1.015)}to{opacity:1;filter:blur(0);transform:scale(1)}}
 @media(max-width:900px){.don-epilogue-pair{grid-template-columns:1fr}.don-image-crossfade{min-height:38vh;height:38vh}.don-image-crossfade .photo-wrap img{height:36vh;max-height:36vh}.don-epilogue-pair .tv-copy .comic-dialogue{max-height:38vh}.credits-roll{animation-duration:48s}}
 @media(prefers-reduced-motion:reduce){.credits-viewport{overflow-y:auto;mask-image:none;-webkit-mask-image:none}.credits-roll{position:relative;top:auto;animation:none;transform:none}.don-image-crossfade .photo-wrap{animation:none!important}.don-image-crossfade .don-before{opacity:0}.don-image-crossfade .don-after{opacity:1}}
+
+/* v1.6.1 — keep the Don encounter on one scene; replace image and dialogue as one transition. */
+.don-chat-replace .comic-dialogue{animation:donChatReplace 1.15s cubic-bezier(.2,.7,.25,1) both}
+.don-chair-phase .tv-copy{animation:donCopySettle 1.15s ease both}
+@keyframes donChatReplace{0%{opacity:0;filter:blur(7px);transform:translateY(14px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes donCopySettle{0%{opacity:.15}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.don-chat-replace .comic-dialogue,.don-chair-phase .tv-copy{animation:none}}
