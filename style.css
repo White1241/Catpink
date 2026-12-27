@@ -650,7 +650,7 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .don-fade-trigger .don-after{animation-delay:1.35s!important}
 
 
-/* v1.7.7 — story-integrated optional mini-games and the Milady game hub. */
+/* v1.7.8 — keep only the memory-pair game; bridge family-story scenes. */
 .home-games-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;padding:13px 22px;border:1px solid #d88daa;border-radius:999px;background:linear-gradient(135deg,#fff8fb,#f7dce8);color:#77445b;font-weight:950;letter-spacing:.07em;box-shadow:0 8px 22px #9c59751c;cursor:pointer}
 .home-games-button:hover,.home-games-button:focus-visible{transform:translateY(-2px);outline:3px solid #d88daa55;outline-offset:3px}
 .game-hub-overlay{position:fixed;inset:0;z-index:6000;display:grid;place-items:center;padding:20px;background:#21131edc;backdrop-filter:blur(8px)}
