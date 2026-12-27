@@ -446,7 +446,8 @@ const section32=[
  takeScreen('Генеральная инспекция мисок'),
  takeScreen('Пшик! Отступление!'),
  birthdayAndrey,
- kasperFashion
+ kasperFashion,
+ takeScreen('Жасмина на модном показе')
 ];
 const beachScene={chapter:chapterMeta['3.3'].label,chapterId:'3.3',type:'photoDialogue',title:'Летняя прогулка у воды',photo:'beach',lines:[D('Жасмина','А помнишь, Миледи, как хорошо было у воды? Никакой спешки — только солнце, воздух и возможность немного отдохнуть.'),D('Каспер','Чилим на солнце в панамках! Я бы даже сказал, что это была научная экспедиция по поиску идеального места для лежания.','Kas smeh'),D('Жасмина','Ты просто искал, где удобнее устроиться.'),D('Каспер','И нашёл! Но, Миледи, я уверен: такие места нужно посещать снова.')],button:'ДАЛЬШЕ'};
 const section33=[
@@ -478,8 +479,10 @@ const preStoryScreens=screens.slice(0,firstStoryIndex);
 const prefixBeforeQuestions=preStoryScreens.slice(0,preStoryScreens.indexOf(briefing)+1);
 const homeBossScene=takeScreen('Кто в доме главный?');
 const prefixStart=prefixBeforeQuestions.filter(scene=>scene!==homeBossScene);
+// Проверка связи остаётся в самом начале операции, перед биометрической проверкой.
+prefixStart.splice(prefixStart.indexOf(banditScene)+1,0,takeScreen('Проверка связи'));
 // Сцену о домашнем лидерстве переносим в главу «Наша пушистая команда».
-const prefixTail=preStoryScreens.filter(scene=>scene!==accessScene&&scene!==briefing&&!oldQuizzes.includes(scene)&&!prefixBeforeQuestions.includes(scene)&&!['Кошачья дипломатия','Кухонный радар','Генеральная инспекция мисок','Пшик! Отступление!','Личное пространство'].includes(scene.title));
+const prefixTail=preStoryScreens.filter(scene=>scene!==accessScene&&scene!==briefing&&!oldQuizzes.includes(scene)&&!prefixBeforeQuestions.includes(scene)&&!['Кошачья дипломатия','Кухонный радар','Генеральная инспекция мисок','Пшик! Отступление!','Личное пространство','Жасмина на модном показе'].includes(scene.title));
 const postStoryScreens=screens.slice(firstSecretIndex).filter(scene=>scene!==archive);
 const rebuiltStory=[];
 const memoryGameScene={chapter:chapterMeta['3.2'].label,chapterId:'3.2',type:'gameMemory',gameId:'memory',title:'Кошачья память — восстановить архив'};
