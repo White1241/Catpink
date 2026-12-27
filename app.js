@@ -636,7 +636,7 @@ const chapterStarts=[
  ['5',memory25],['6',epilogueDeparture]
 ];
 quickChapterTargets.splice(0,quickChapterTargets.length,...chapterStarts.map(([id,scene])=>({
- label:chapterMeta[id].short,index:screens.indexOf(scene)
+ label:id==='3'?'Глава 3 · История нашей команды':id==='4'?'Глава 4 · Тайники':chapterMeta[id].short,index:screens.indexOf(scene)
 })));
 /* Сохраняем текущую сцену и ответы викторины при перестановке маршрута. */
 step=Math.max(0,screens.indexOf(resumeScene));
