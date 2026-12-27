@@ -52,7 +52,10 @@ let foundBoxes=Array.isArray(savedProgress.foundBoxes)?savedProgress.foundBoxes.
 let sniffPassed=!!(savedProgress.sniffPassed??legacyV3Progress.sniffPassed??legacyProgress.sniffPassed);
 let eggFinds=Array.isArray(savedProgress.eggFinds)?savedProgress.eggFinds:(Array.isArray(legacyV3Progress.eggFinds)?legacyV3Progress.eggFinds:(Array.isArray(legacyProgress.eggFinds)?legacyProgress.eggFinds:[]));
 let pageIndex=Number.isInteger(previousProgress.pageIndex)?Math.max(0,previousProgress.pageIndex):0;
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.7.6'}))}catch(e){console.warn('Progress could not be saved',e)}}
+let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
+function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
+function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.7.7',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
@@ -428,17 +431,25 @@ const section31=[
  takeScreen('Начало вашей истории'),
  takeScreen('Появление Каспера'),
  takeScreen('Битва с перчаткой'),
- takeScreen('Появление Жасмины')
+ takeScreen('Появление Жасмины'),
+ takeScreen('Кошачья дипломатия'),
+ takeScreen('Двое против одного')
 ];
 const section32=[
- takeScreen('Двое против одного'),
  takeScreen('День рождения Жасмины'),
  takeScreen('День рождения Каспера'),
  takeScreen('Домашние посиделки'),
+ takeScreen('Личное пространство'),
+ takeScreen('Кто в доме главный?'),
+ takeScreen('Кухонный радар'),
+ takeScreen('Генеральная инспекция мисок'),
+ takeScreen('Пшик! Отступление!'),
  birthdayAndrey,
  kasperFashion
 ];
+const beachScene={chapter:chapterMeta['3.3'].label,chapterId:'3.3',type:'photoDialogue',title:'Летняя прогулка у воды',photo:'beach',lines:[D('Жасмина','А помнишь, Миледи, как хорошо было у воды? Никакой спешки — только солнце, воздух и возможность немного отдохнуть.'),D('Каспер','Чилим на солнце в панамках! Я бы даже сказал, что это была научная экспедиция по поиску идеального места для лежания.','Kas smeh'),D('Жасмина','Ты просто искал, где удобнее устроиться.'),D('Каспер','И нашёл! Но, Миледи, я уверен: такие места нужно посещать снова.')],button:'ДАЛЬШЕ'};
 const section33=[
+ beachScene,
  takeScreen('Зимняя прогулка на катке'),
  takeScreen('Парк «Лога»'),
  takeScreen('Другие приключения')
@@ -446,8 +457,8 @@ const section33=[
 const section34=[
  takeScreen('Милое фото… и маленький секрет'),
  takeScreen('Новые обои — результат ремонта'),
- takeScreen('Прогулка в ЦПКиО после ремонта'),
  takeScreen('Совет жильцов'),
+ takeScreen('Прогулка в ЦПКиО после ремонта'),
  archive
 ];
 const orderedSections=[
@@ -457,7 +468,7 @@ const orderedSections=[
  {id:'3.4',scenes:section34}
 ];
 const orderedStory=orderedSections.flatMap(section=>section.scenes);
-if(orderedStory.length!==story.length+1||new Set(orderedStory).size!==orderedStory.length||story.some(scene=>!orderedStory.includes(scene)))
+if(new Set(orderedStory).size!==orderedStory.length||story.some(scene=>!orderedStory.includes(scene)))
  throw new Error('Карта подразделов не включает все сюжетные сцены и архив ровно по одному разу');
 const firstStoryIndex=screens.indexOf(story[0]);
 const firstSecretIndex=screens.indexOf(secrets[0]);
@@ -470,6 +481,14 @@ prefixStart.splice(prefixStart.indexOf(banditScene),0,homeBossScene);
 const prefixTail=preStoryScreens.filter(scene=>scene!==accessScene&&scene!==briefing&&!oldQuizzes.includes(scene)&&!prefixBeforeQuestions.includes(scene));
 const postStoryScreens=screens.slice(firstSecretIndex).filter(scene=>scene!==archive);
 const rebuiltStory=[];
+const memoryGameScene={chapter:chapterMeta['3.2'].label,chapterId:'3.2',type:'gameMemory',gameId:'memory',title:'Кошачья память — восстановить архив'};
+const mazeGameScene={chapter:chapterMeta['4.1'].label,chapterId:'4.1',type:'gameMaze',gameId:'maze',title:'Навигационный лабиринт'};
+const dungeonGameScene={chapter:chapterMeta['4.2'].label,chapterId:'4.2',type:'gameDungeon',gameId:'dungeon',title:'Пылесос-страж: кошачье подземелье'};
+const gameInterludesAfter=new Map([
+ ['Двое против одного',memoryGameScene],
+ ['Архив воспоминаний',mazeGameScene],
+ ['Второй секрет',dungeonGameScene]
+]);
 for(const section of orderedSections){
  for(const scene of section.scenes){
   setChapter(scene,section.id);
@@ -479,8 +498,9 @@ for(const section of orderedSections){
    const inserted={chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:interlude.title,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'};
    rebuiltStory.push(inserted);
   }
- }
-}
+  const game=gameInterludesAfter.get(scene.title);
+  if(game){game.chapter=chapterMeta[section.id].label;game.chapterId=section.id;rebuiltStory.push(game);}
+ }}
 const diplomacyScene=takeScreen('Кошачья дипломатия');
 const kitchenRadarScene=takeScreen('Кухонный радар');
 const bowlInspectionScene=takeScreen('Генеральная инспекция мисок');
@@ -623,6 +643,26 @@ answers=Object.fromEntries(oldAnswerEntries.flatMap(([oldIndex,value])=>{
 const unassignedScenes=screens.filter(scene=>!scene.chapterId);
 if(unassignedScenes.length)throw new Error('Не назначена глава для сцен: '+unassignedScenes.map(scene=>scene.title||scene.type).join(', '));
 
+function gameNeedsCompletion(s){return !!(s?.gameId&&!gameState(s.gameId,gameDefaults(s.gameId)).done&&!gameState(s.gameId,gameDefaults(s.gameId)).skipped)}
+function skipGame(){const s=screens[step];if(!s?.gameId)return;const g=gameState(s.gameId,gameDefaults(s.gameId));g.skipped=true;saveGameProgress();next();}
+function openGameHub(){const root=document.createElement('div');root.id='gameHub';root.className='game-hub-overlay';root.innerHTML=`<div class="game-hub-panel"><button class="game-hub-close" onclick="closeGameHub()">✕</button><div class="eyebrow">CAT PINK · ДОПОЛНИТЕЛЬНЫЕ ИСПЫТАНИЯ</div><h2>Игровой уголок</h2><p>Миледи, здесь можно помочь котикам и потренироваться перед сюжетными заданиями.</p><div class="game-hub-list"><button onclick="launchGame('memory')"><b>🐾 Кошачья память</b><span>Найди одинаковые пары</span></button><button onclick="launchGame('maze')"><b>🧭 Навигационный лабиринт</b><span>Проведи агентов к маяку</span></button><button onclick="launchGame('dungeon')"><b>⚔️ Кошачье подземелье</b><span>Подбери карты и одолей стража</span></button></div></div>`;document.body.appendChild(root)}
+function closeGameHub(){document.getElementById('gameHub')?.remove()}
+function launchGame(id){const index=screens.findIndex(s=>s.gameId===id);if(index<0)return;closeGameHub();step=index;pageIndex=0;const g=gameState(id,gameDefaults(id));g.skipped=false;saveProgress();render()}
+function gameDefaults(id){if(id==='memory')return {opened:[],matched:[],moves:0,done:false,skipped:false};if(id==='maze')return {x:0,y:3,moves:0,done:false,skipped:false};return {selected:-1,done:false,skipped:false,won:false,log:[]}}
+const memoryFaces=['🐟','🧶','🐾','🥛','🐭','🧸','🐈','🍗','🐟','🧶','🐾','🥛','🐭','🧸','🐈','🍗'];
+function flipMemory(i){const g=gameState('memory',gameDefaults('memory'));if(g.done||g.matched.includes(i))return;if(g.opened.length===2)g.opened=[];if(g.opened.includes(i))return;g.opened.push(i);if(g.opened.length===2){g.moves++;if(memoryFaces[g.opened[0]]===memoryFaces[g.opened[1]]){g.matched.push(...g.opened);g.opened=[];if(g.matched.length===memoryFaces.length)g.done=true;}}saveGameProgress();render()}
+const mazeRows=['#######','#...#.#','#.#.#.#','S.#...G','#.###.#','#.....#','#######'];
+function mazeMove(dx,dy){const s=screens[step];if(s?.gameId!=='maze')return;const g=gameState('maze',gameDefaults('maze'));if(g.done)return;const nx=g.x+dx,ny=g.y+dy;if(ny<0||ny>=mazeRows.length||nx<0||nx>=mazeRows[ny].length||mazeRows[ny][nx]==='#')return;g.x=nx;g.y=ny;g.moves++;if(mazeRows[ny][nx]==='G')g.done=true;saveGameProgress();render()}
+function dungeonChoose(i){const g=gameState('dungeon',gameDefaults('dungeon'));if(g.done)return;g.selected=i;saveGameProgress();render()}
+function dungeonFight(){const g=gameState('dungeon',gameDefaults('dungeon'));if(g.selected<0||g.done)return;const bonus=[1,2,3][g.selected];g.won=(1+bonus)>=4;g.done=g.won;g.log.push(g.won?'Страж повержен! Проход открыт.':'Не хватило силы. Попробуй другую карту.');saveGameProgress();render()}
+function gameHTML(s){
+ const g=gameState(s.gameId,gameDefaults(s.gameId));
+ let body='';
+ if(s.gameId==='memory'){body=`<div class="game-intro"><p>Архив перемешал символы. Миледи, найдите все пары — так котики восстановят зашифрованную запись.</p><p><b>Ходы:</b> ${g.moves} · <b>Пары:</b> ${g.matched.length/2} / 8</p></div><div class="memory-board">${memoryFaces.map((face,i)=>`<button class="memory-card ${g.matched.includes(i)?'matched':''}" onclick="flipMemory(${i})" ${g.matched.includes(i)?'disabled':''}>${g.matched.includes(i)||g.opened.includes(i)?face:'❔'}</button>`).join('')}</div>${g.done?'<p class="game-success">Архив восстановлен! Каспер: Миледи, вы настоящий мастер кошачьей памяти!</p>':''}`;}
+ if(s.gameId==='maze'){body=`<div class="game-intro"><p>Котики добрались до закрытого навигационного коридора. Миледи, проведите их к маяку — он покажет путь к следующей цели. Двигайтесь по свободным клеткам, не заходя в стены.</p><p><b>Шагов:</b> ${g.moves} · <b>Цель:</b> маяк навигации 🏁</p></div><div class="maze-layout"><div class="maze-board">${mazeRows.map((row,y)=>[...row].map((cell,x)=>`<div class="maze-cell ${cell==='#'?'wall':''} ${g.x===x&&g.y===y?'agent':''} ${cell==='G'?'goal':''}">${g.x===x&&g.y===y?'🐈':cell==='G'?'🏁':cell==='#'?'':'·'}</div>`).join('')).join('')}</div><div class="maze-controls"><button onclick="mazeMove(0,-1)">↑</button><div><button onclick="mazeMove(-1,0)">←</button><button onclick="mazeMove(0,1)">↓</button><button onclick="mazeMove(1,0)">→</button></div></div></div>${g.done?'<p class="game-success">Маяк найден! Координаты следующего участка маршрута восстановлены.</p>':''}`;}
+ if(s.gameId==='dungeon'){const cards=[['🛡️','Пледовый щит','+1 к защите'],['🐾','Когти мастера','+2 к силе'],['🐟','Паштетная приманка','+3 к хитрости']];body=`<div class="game-intro"><p>На проходе к последней улике стоит Пылесос-страж (сила 4). У котиков базовый уровень 1. Миледи, выберите карту снаряжения и помогите им пройти испытание в духе кошачьего карточного приключения.</p><p><b>Уровень команды:</b> 1 · <b>Сила стража:</b> 4</p></div><div class="dungeon-cards">${cards.map((c,i)=>`<button class="dungeon-card ${g.selected===i?'selected':''}" onclick="dungeonChoose(${i})"><span>${c[0]}</span><b>${c[1]}</b><small>${c[2]}</small></button>`).join('')}</div><button class="game-action" onclick="dungeonFight()" ${g.selected<0||g.done?'disabled':''}>⚔️ ВСТУПИТЬ В СХВАТКУ</button>${g.log.map(x=>`<p class="game-log">${esc(x)}</p>`).join('')}${g.done?'<p class="game-success">Страж побеждён, уровень команды повышен! Проход открыт.</p>':''}`;}
+ return `<div class="story-game ${g.done?'is-complete':''}"><div class="game-mascots">🐈‍⬛ 🐈</div>${body}<div class="game-actions">${g.done?'<span class="game-success">Испытание пройдено</span>':''}<button class="game-skip" onclick="skipGame()">ПРОПУСТИТЬ И ПРОДОЛЖИТЬ</button></div></div>`;
+}
 function jumpToChapter(index){if(!Number.isInteger(index)||index<0||index>=screens.length)return;step=index;pageIndex=0;saveProgress();render()}
 function cinematicContent(id){
  const title=id==='wake'?'АВАРИЙНЫЙ ПОДЪЁМ':id==='toon'?'НЕОБЫЧНАЯ МАСКИРОВКА':id==='roles'?'НАЗНАЧЕНИЕ АГЕНТОВ':id==='briefing'?'ДОСЬЕ ОПЕРАЦИИ':id==='access'?'ДОПУСК ПОДТВЕРЖДЁН':id==='memory'?'АРХИВ · 25 ИЮЛЯ 2024':id==='proposal'?'ВАЖНЫЙ МОМЕНТ':id==='reveal'?'НАНИМАТЕЛЬ РАСКРЫТ':id==='toon-closure'?'МАСКИРОВКА РАСКРЫТА':id==='don'?'НЕОЖИДАННАЯ ВСТРЕЧА':id.startsWith('clue-')?'ПОИСК СЕКРЕТА':id.startsWith('found-')?'ОБЪЕКТ ОБНАРУЖЕН':'НОВАЯ ГЛАВА ДЕЛА';
@@ -721,6 +761,7 @@ function next(){
  const current=screens[step];
  if(current?.type==='sniff'&&!sniffPassed)return;
  if(current?.type==='quiz'&&answers[step]===undefined)return;
+ if(gameNeedsCompletion(current))return;
  if(pageIndex+1<currentPageCount(current)){pageIndex++;saveProgress();render();return;}
  if(current?.type==='clue'){const index=boxIndexAtStep(step);if(index>=0&&index<2)foundBoxes[index]=true;}
  if(step<screens.length-1){step++;pageIndex=0;saveProgress();render()}
@@ -733,7 +774,7 @@ function goHome(){step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
- const canNext=step<screens.length-1&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined);
+ const canNext=step<screens.length-1&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined)&&!gameNeedsCompletion(s);
  const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex<s.pages.length-1?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
  return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
@@ -742,9 +783,10 @@ function render(){
  label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;
  
  let html=`<div class="screen tv-screen ${s.type==='hero'||s.type==='final'?'center':''} ${s.type==='final'?'final-screen':''}"><div class="tv-heading"><div class="eyebrow">${esc(s.chapter||'CAT PINK')}</div><div class="screen-index"><span>ДЕЛО № 0807</span><span>${String(step+1).padStart(2,'0')} / ${String(screens.length).padStart(2,'0')}${currentPageCount(s)>1&&!s.isDonEpilogue?' · '+(pageIndex+1)+'/'+currentPageCount(s):''}</span></div>${s.title&&s.type!=='hero'&&s.type!=='final'?'<h1 class="scene-title">'+esc(s.title)+'</h1>':''}</div>`;
- if(s.type==='hero')html+=`<div class="hero-content"><div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · НЕОБЫЧНЫЙ КВЕСТ</div><p class="fullscreen-home-reminder">Перед началом нажми ⛶ вверху справа — так все элементы точно поместятся на экране.</p><div class="quick-chapters"><span>БЫСТРЫЙ ПЕРЕХОД ПО ГЛАВАМ</span><div>${quickChapterTargets.map(x=>`<button type="button" onclick="jumpToChapter(${x.index})">${esc(x.label)}</button>`).join('')}</div></div></div>`;
+ if(s.type==='hero')html+=`<div class="hero-content"><div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · НЕОБЫЧНЫЙ КВЕСТ</div><p class="fullscreen-home-reminder">Перед началом нажми ⛶ вверху справа — так все элементы точно поместятся на экране.</p><button class="home-games-button" type="button" onclick="openGameHub()">🎮 ИГРОВОЙ УГОЛОК · МИНИ-ИГРЫ</button></div>`;
  else if(s.type==='sniff')html+=`<div class="identity-stage"><div class="identity-cats"><div><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><b>АГЕНТ КАСПЕР</b></div><div><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><b>АГЕНТ ЖАСМИНА</b></div></div><div class="identity-copy"><span class="eyebrow">БИОМЕТРИЧЕСКИЙ ПРОТОКОЛ · НОСОВОЙ СКАНЕР</span><h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p><p class="sniff-dialogue">${sniffPassed?'Каспер: Запах подтверждён! Это наша Миледи. Пропускаем в архив!':'Жасмина: Миледи, не двигайтесь… Каспер, работай носом! Каспер: Проверяю… знакомый запах, знакомая Миледи. Похоже, это она!'}</p>${sniffPassed?'<div class="identity-stamp">✓ ЛИЧНОСТЬ ПОДТВЕРЖДЕНА</div>':'<button class="identity-action" type="button" onclick="sniffIdentity()">🐾 ПРОЙТИ ОБНЮХИВАНИЕ</button>'}</div></div>`;
  else if(s.type==='access')html+=`<div class="access-stage"><div class="access-radar">🐾</div><div class="access-kicker">CAT PINK INTELLIGENCE · CLASSIFIED</div><h1>${esc(s.title)}</h1><div class="access-lines"><span>ЛИЧНОСТЬ: МИЛЕДИ — ПОДТВЕРЖДЕНА</span><span>БИОМЕТРИЯ: НОСОВОЙ СКАНЕР — OK</span><span>ТЕСТ ЗНАНИЙ: ПРОЙДЕН</span><span>УРОВЕНЬ ДОСТУПА: СЕКРЕТНЫЙ</span></div><p>${esc(s.subtitle)}</p><div class="access-final">МИССИЯ НАЧИНАЕТСЯ</div><div class="access-signature">РУКОВОДИТЕЛЬ ОПЕРАЦИИ: КАСПЕР-БАНДИТ · АНАЛИТИК: ЖАСМИНА</div></div>`;
+ else if(s.type==='gameMemory'||s.type==='gameMaze'||s.type==='gameDungeon')html+=gameHTML(s);
  else if(s.type==='final')html+=`<div class="hero-content final-hero"><div class="final-agents"><div class="final-agent"><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><span>КАСПЕР</span></div><div class="final-seal">🐾<small>ОПЕРАЦИЯ</small><b>МИЛЕДИ</b><small>ДОКЛАД ПРИНЯТ</small></div><div class="final-agent"><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><span>ЖАСМИНА</span></div></div><div class="final-text">${esc(s.title)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДЕЛО ЗАКРЫТО · СЕКРЕТОВ НАЙДЕНО ${eggFinds.length} ИЗ ${Object.keys(EASTER_EGGS).length}</div><p class="final-thanks">Спасибо, что прошли эту историю вместе с нами.</p></div>`;
  else if(s.type==='credits')html+=`<div class="credits-scene"><div class="credits-viewport"><div class="credits-roll"><p class="credits-kicker">CAT PINK представляет</p><h2>ИСТОРИЯ МИЛЕДИ</h2><p class="credits-gap">В ГЛАВНЫХ РОЛЯХ</p><h3>АНДРЕЙ</h3><p>Главный участник этой истории</p><h3>МИЛЕДИ · АННА</h3><p>Главная героиня</p><h3>КАСПЕР</h3><p>Оперативник · Специалист по неожиданностям</p><h3>ЖАСМИНА</h3><p>Аналитик · Хранитель здравого смысла</p><p class="credits-gap">СОЗДАТЕЛИ</p><h3>АНДРЕЙ</h3><p>Автор и идейный вдохновитель</p><p class="credits-coordinate">СЛУЖЕБНАЯ ПОМЕТКА · КООРДИНАТЫ: СЕКТОР 08.07 (2022) / КВАДРАТ 22.05 (2027)</p><p class="credits-gap">ПОСЛЕДНЯЯ ЗАПИСЬ</p><h3>НАНИМАТЕЛЬ</h3><p class="credits-secret">████████ ████████</p><p class="credits-secret-note">ЛИЧНОСТЬ ЗАСЕКРЕЧЕНА</p><p class="credits-end">КОНЕЦ ОСНОВНОЙ ИСТОРИИ</p></div></div><p class="credits-hint">ТИТРЫ · ПРОКРУТКА ВВЕРХ</p></div>`;
  else if(s.type==='quiz'){
@@ -776,5 +818,5 @@ function exportBackup(){const blob=new Blob([JSON.stringify({app:'CAT PINK',vers
 function importBackup(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!data.photos)throw Error();photos={...initialPhotos,...data.photos};if(Array.isArray(data.galleryOrder))galleryOrder=data.galleryOrder;saveGalleryOrder();savePhotos();renderAdmin();alert('Резервная копия загружена.')}catch{alert('Не удалось прочитать файл резервной копии.')}};r.readAsText(f)}
 function resetPhotos(){if(confirm('Вернуть исходное распределение фотографий?')){photos={...initialPhotos};galleryOrder=[...defaultGallery];saveGalleryOrder();savePhotos();renderAdmin()}}
 function safelyNotQuiz(){return screens[step]?.type!=='quiz'}
-document.addEventListener('keydown',e=>{if(document.getElementById('cinematicOverlay')&&e.key==='Escape'){e.preventDefault();closeCinematic();return;}if(!document.getElementById('adminRoot').classList.contains('hidden')){if(e.key==='Escape')closeAdmin();return;}if(e.key==='Escape'||e.key==='Backspace'||e.key==='BrowserBack'){e.preventDefault();back();return;}if(e.key==='ArrowLeft'){e.preventDefault();back();return;}if(e.key==='ArrowRight'){e.preventDefault();next();return;}if(e.key==='Home'){e.preventDefault();goHome();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){const chat=document.querySelector('#app .tv-copy, #app .tv-dialogue-only');if(chat&&chat.scrollHeight>chat.clientHeight+4&&safelyNotQuiz()){e.preventDefault();chat.scrollBy({top:(e.key==='ArrowDown'?1:-1)*Math.max(100,chat.clientHeight*.72),behavior:'smooth'});return;}const els=[...document.querySelectorAll('#app .answer:not(:disabled),#app .nav-key:not(:disabled),#app .nav-home')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i+(e.key==='ArrowDown'?1:-1)+els.length)%els.length].focus();}}});
+document.addEventListener('keydown',e=>{if(document.getElementById('cinematicOverlay')&&e.key==='Escape'){e.preventDefault();closeCinematic();return;}if(!document.getElementById('adminRoot').classList.contains('hidden')){if(e.key==='Escape')closeAdmin();return;}if(e.key==='Escape'||e.key==='Backspace'||e.key==='BrowserBack'){e.preventDefault();back();return;}if(screens[step]?.gameId==='maze'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];mazeMove(d[0],d[1]);return;}if(e.key==='ArrowLeft'){e.preventDefault();back();return;}if(e.key==='ArrowRight'){e.preventDefault();next();return;}if(e.key==='Home'){e.preventDefault();goHome();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){const chat=document.querySelector('#app .tv-copy, #app .tv-dialogue-only');if(chat&&chat.scrollHeight>chat.clientHeight+4&&safelyNotQuiz()){e.preventDefault();chat.scrollBy({top:(e.key==='ArrowDown'?1:-1)*Math.max(100,chat.clientHeight*.72),behavior:'smooth'});return;}const els=[...document.querySelectorAll('#app .answer:not(:disabled),#app .nav-key:not(:disabled),#app .nav-home')];if(els.length){e.preventDefault();const i=els.indexOf(document.activeElement);els[(i+(e.key==='ArrowDown'?1:-1)+els.length)%els.length].focus();}}});
 if(new URLSearchParams(location.search).has('admin')||location.hash==='#admin')openAdmin();render();
