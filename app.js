@@ -469,6 +469,9 @@ const firstSecretIndex=screens.indexOf(secrets[0]);
 if(firstStoryIndex<0||firstSecretIndex<0)throw new Error('Не найдены границы сюжетной части и тайников');
 const preStoryScreens=screens.slice(0,firstStoryIndex);
 const prefixBeforeQuestions=preStoryScreens.slice(0,preStoryScreens.indexOf(briefing)+1);
+const homeBossScene=takeScreen('Кто в доме главный?');
+const prefixStart=prefixBeforeQuestions.filter(scene=>scene!==homeBossScene);
+prefixStart.splice(prefixStart.indexOf(banditScene),0,homeBossScene);
 const prefixTail=preStoryScreens.filter(scene=>scene!==accessScene&&scene!==briefing&&!oldQuizzes.includes(scene)&&!prefixBeforeQuestions.includes(scene));
 const postStoryScreens=screens.slice(firstSecretIndex).filter(scene=>scene!==archive);
 const rebuiltStory=[];
@@ -506,7 +509,7 @@ const verificationFlow=[
  pshikScene,
  oldQuizzes[5]
 ];
-screens.splice(0,screens.length,...prefixBeforeQuestions,...prefixTail,...verificationFlow,accessScene,...rebuiltStory,...postStoryScreens);
+screens.splice(0,screens.length,...prefixStart,...prefixTail,...verificationFlow,accessScene,...rebuiltStory,...postStoryScreens);
 
 /* Главы 1–2: вступление, двухэтапная идентификация и отдельный допуск после всех ответов. */
 setChapter(originalScreens[0],'1');
