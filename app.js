@@ -219,6 +219,7 @@ const donScene={chapter:'Секретный штаб · Кабинет Дона'
  D('Дон Вася','Эта миссия началась задолго до того, как вы узнали о ней. Её поручил мне один очень дорогой для Миледи человек — её отец.'),
  D('Дон Вася','Он доверил мне самое дорогое, что у него было. Просил присматривать за Аней, чтобы она была счастлива и чтобы рядом с ней однажды оказался человек, с которым она сможет идти по жизни дальше.'),
  D('Дон Вася','Я дал ему слово. И когда пришло время, передал это поручение вам. Так началась ваша операция. Сегодня вы довели её до конца.'),
+ D('Дон Вася','А ваш новый облик… возможно, был лишь отвлекающим манёвром. Пока вы пытались понять, что изменилось, настоящая цель миссии оставалась скрытой. Возвращать прежний облик не обязательно. Важно, что вы выполнили поручение.'),
  D('Дон Вася','Думаю, он был бы очень рад увидеть сегодняшний день. Ну вот, старый друг… Кажется, мы с тобой можем быть спокойны.'),
  D('Жасмина','Дон Вася… А можно спросить, как вы там? Что происходит после…'),
  D('Каспер','Жасмина! Перед Доном Василием — только с должным уважением. И уж точно не устраивают допрос о том, о чём не принято спрашивать без приглашения!','Kas zloy'),
@@ -226,7 +227,17 @@ const donScene={chapter:'Секретный штаб · Кабинет Дона'
  D('Каспер','Есть вопросы, которые задают с почтением и в подходящий момент. Запомни, пожалуйста.','Kas hitriy'),
  D('Жасмина','Каспер… Посмотри на кресло…'),
  D('Каспер','Дон всегда знает, когда пора уходить. Он услышал всё, что нужно. И мы тоже должны помнить его поручение.','Kas zadumka')
-],button:'ЗАКРЫТЬ ДЕЛО'};
+],button:'ЗАКРРЫТЬ ДЕЛО'};
+const toonClosureScene={chapter:'Эпилог · Маскировка раскрыта',type:'dialogue',title:'А что, если это была маскировка?',animationId:'toon-closure',lines:[
+ D('Жасмина','Подожди… Значит, мы всё это время пытались разобраться, почему стали мультяшками, а это могло быть отвлекающим манёвром?','Jas udivlen'),
+ D('Каспер','Именно! Пока мы разглядывали новые мордочки, настоящая цель миссии оставалась в тени. Вот это я называю хитрый план!','Kas hitriy'),
+ D('Жасмина','Но мы ведь так и не вернёмся к прежнему облику?'),
+ D('Каспер','А зачем? Главное — не шёрстка, а секретная выдержка!','Kas smeh'),
+ D('Жасмина','Ты сейчас сам понял, что сказал?'),
+ D('Каспер','Не мешай. Я только что придумал девиз нашего агентства. И, между прочим, он почти гениальный.','Kas zadumka'),
+ D('Жасмина','Ладно, агент Каспер. Похоже, мы теперь мультяшные агенты. И знаешь… мне уже нравится.','Jas smushena'),
+ D('Каспер','Дело закрыто. Но приключения двух пушистых агентов только начинаются!','Kas smeh')
+],button:'ЗАВЕРШИТЬ ИСТОРИЮ'};
 const story=[
  takeScreen('Начало вашей истории'),
  takeScreen('Появление Каспера'),
@@ -264,7 +275,7 @@ screens.splice(0,screens.length,
  takeScreen('Кто в доме главный?'),
  sniffScene,briefing,...oldQuizzes,accessScene,
  ...story,archive,...secrets,memory25,together,togetherStep,
- proposalScreen,departureScene,donScene
+ proposalScreen,departureScene,donScene,toonClosureScene
 );
 
 step=Math.min(step,screens.length-1);
@@ -279,12 +290,12 @@ screens.forEach((scene,index)=>{
  if(scene.type==='clue')scene.animationId='clue-'+index;
  if(scene.type==='found')scene.animationId='found-'+index;
 });
-wakeScene.animationId='wake';toonScene.animationId='toon';rolesScene.animationId='roles';briefing.animationId='briefing';accessScene.animationId='access';donScene.animationId='don';
+wakeScene.animationId='wake';toonScene.animationId='toon';rolesScene.animationId='roles';briefing.animationId='briefing';accessScene.animationId='access';memory25.animationId='memory';proposalScreen.animationId='proposal';departureScene.animationId='reveal';donScene.animationId='don';toonClosureScene.animationId='toon-closure';
 function jumpToChapter(index){if(!Number.isInteger(index)||index<0||index>=screens.length)return;step=index;pageIndex=0;saveProgress();render()}
 function emptyChairHTML(){return '<div class="empty-chair-panel"><svg viewBox="0 0 640 620" role="img" aria-label="Пустое кресло Дона Васи"><ellipse cx="320" cy="560" rx="190" ry="28" fill="#241810" opacity=".22"/><path d="M170 125 Q170 70 225 70 H415 Q470 70 470 125 V355 Q470 410 415 410 H225 Q170 410 170 355Z" fill="#805a3b" stroke="#d4b17b" stroke-width="12"/><path d="M205 145 Q205 112 240 112 H400 Q435 112 435 145 V330 Q435 365 400 365 H240 Q205 365 205 330Z" fill="#9a704a" stroke="#b48b5c" stroke-width="7"/><path d="M150 345 Q150 315 185 315 H455 Q490 315 490 350 V445 Q490 485 450 485 H190 Q150 485 150 445Z" fill="#6f4c31" stroke="#d4b17b" stroke-width="12"/><path d="M180 475 L160 565 M460 475 L480 565" stroke="#4a3020" stroke-width="28" stroke-linecap="round"/></svg><div class="empty-chair-caption">ПУСТОЕ КРЕСЛО ДОНА ВАСИ</div></div>'}
 function cinematicContent(id){
- const title=id==='wake'?'АВАРИЙНЫЙ ПОДЪЁМ':id==='toon'?'НЕОБЫЧНАЯ МАСКИРОВКА':id==='roles'?'НАЗНАЧЕНИЕ АГЕНТОВ':id==='briefing'?'ДОСЬЕ ОПЕРАЦИИ':id==='access'?'ДОПУСК ПОДТВЕРЖДЁН':id==='don'?'ПОСЛЕДНИЙ ДОКЛАД':id.startsWith('clue-')?'ПОИСК СЕКРЕТА':id.startsWith('found-')?'ОБЪЕКТ ОБНАРУЖЕН':'НОВАЯ ГЛАВА ДЕЛА';
- const subtitle=id==='wake'?'Два агента просыпаются в совершенно непривычном мире.':id==='toon'?'Что-то изменилось. Но это ещё не главная загадка.':id==='roles'?'Каспер — оперативник. Жасмина — аналитик.':id==='don'?'Дон Вася услышал доклад. Его миссия завершена.':'Архив открывает следующую часть истории.';
+ const title=id==='wake'?'АВАРИЙНЫЙ ПОДЪЁМ':id==='toon'?'НЕОБЫЧНАЯ МАСКИРОВКА':id==='roles'?'НАЗНАЧЕНИЕ АГЕНТОВ':id==='briefing'?'ДОСЬЕ ОПЕРАЦИИ':id==='access'?'ДОПУСК ПОДТВЕРЖДЁН':id==='memory'?'АРХИВ · 25 ИЮЛЯ 2024':id==='proposal'?'ВАЖНЫЙ МОМЕНТ':id==='reveal'?'НАНИМАТЕЛЬ РАСКРЫТ':id==='toon-closure'?'МАСКИРОВКА РАСКРЫТА':id==='don'?'ПОСЛЕДНИЙ ДОКЛАД':id.startsWith('clue-')?'ПОИСК СЕКРЕТА':id.startsWith('found-')?'ОБЪЕКТ ОБНАРУЖЕН':'НОВАЯ ГЛАВА ДЕЛА';
+ const subtitle=id==='wake'?'Два агента просыпаются в совершенно непривычном мире.':id==='toon'?'Что-то изменилось. Но это ещё не главная загадка.':id==='roles'?'Каспер — оперативник. Жасмина — аналитик.':id==='memory'?'Один важный день в архиве операции.':id==='proposal'?'Миссия подводит Миледи к главному событию.':id==='reveal'?'Все следы приводят в кабинет Дона Васи.':id==='toon-closure'?'Превращение могло быть частью маскировки. Прежний облик возвращать необязательно.':id==='don'?'Дон Вася услышал доклад. Его миссия завершена.':'Архив открывает следующую часть истории.';
  if(id==='don')return '<div class="cinematic-art don-cinematic"><div class="cinematic-chair">'+emptyChairHTML()+'</div><img class="don-cinematic-portrait" src="'+PHOTO_BASE+'Don_vasy.jpg" alt="Дон Вася в кресле"><div class="cinematic-copy"><span>СЕКРЕТНЫЙ ШТАБ · КАБИНЕТ ДОНА</span><h1>'+title+'</h1><p>'+subtitle+'</p></div></div>';
  const cats=(id==='wake'||id==='toon'||id==='roles')?'<div class="cinematic-cats"><img src="'+PHOTO_BASE+'alice_image_2f0d8ba55a70a1b2.jpg" alt="Каспер"><img src="'+PHOTO_BASE+'alice_image_fbed2718991226de.jpg" alt="Жасмина"></div>':'<div class="cinematic-emblem">🐾</div>';
  const words=id==='wake'?['ПОДЪЁМ, АГЕНТЫ!','ПРОВЕРКА ОБСТАНОВКИ','ЧТО ПРОИЗОШЛО С НАШЕЙ ВНЕШНОСТЬЮ?']:id==='toon'?['ОБЛИК ИЗМЕНЁН','ПРИЧИНА НЕ УСТАНОВЛЕНА','ЗАДАНИЕ МОЖЕТ ДАТЬ ОТВЕТЫ']:id==='roles'?['АГЕНТ КАСПЕР · ОПЕРАТИВНИК','АГЕНТ ЖАСМИНА · АНАЛИТИК','СТАТУС: НАЗНАЧЕНИЕ ПРИНЯТО']:id.startsWith('clue-')?['СКАНИРОВАНИЕ ПОДСКАЗКИ','ПОИСК СЕКРЕТНОГО ОБЪЕКТА','УЛИКА ЗАРЕГИСТРИРОВАНА']:id.startsWith('found-')?['ОБЪЕКТ ОБНАРУЖЕН','СЕКРЕТ СОХРАНЁН','ОПЕРАЦИЯ ПРОДОЛЖАЕТСЯ']:['АРХИВ ОТКРЫТ','СЛЕДУЮЩАЯ ГЛАВА ЗАГРУЖЕНА','АГЕНТЫ, ПРИГОТОВИТЬСЯ'];
