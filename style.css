@@ -484,3 +484,13 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 /* Laughter captions gently wobble with the matching expression. */
 .avatar-caption.is-laughing{animation:avatarLaugh .52s ease-in-out infinite alternate;transform-origin:left center}
 @keyframes avatarLaugh{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(2deg) translateY(-2px)}}
+
+/* v1.4.0 — friendly quiz choices and Don Vasya epilogue. */
+.answer.selected-good{border-color:#d58eaa;background:#fff2f6;box-shadow:0 0 0 2px #d58eaa22}
+.quiz-rechoose{margin:12px 0 0;color:#9a6c7f;font-size:12px;line-height:1.45}
+.comic-line.don .bubble{border-left:5px solid #b89a65;background:linear-gradient(145deg,#fffdf8,#f7f0e2);color:#4d4030}
+.comic-line.don .speaker{color:#8b6b32}
+.comic-line.don .cat-avatar{border:2px solid #d5bd85;background:linear-gradient(145deg,#fffdf5,#eee2c4);box-shadow:0 10px 24px #6f562522}
+.don-fade-scene .don-portrait,.don-fade-scene .comic-line.don .cat-avatar{animation:donVanish 8s 12s ease-in forwards}
+@keyframes donVanish{to{opacity:0;filter:blur(8px);transform:scale(1.035)}}
+@media(prefers-reduced-motion:reduce){.don-fade-scene .don-portrait,.don-fade-scene .comic-line.don .cat-avatar{animation:none;opacity:1}}
