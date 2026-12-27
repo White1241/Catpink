@@ -799,10 +799,11 @@ function next(){
  if(step<screens.length-1){step++;pageIndex=0;saveProgress();render()}
 }
 function back(){
+ const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();kasperRevealDone=false;}
  if(pageIndex>0){pageIndex--;saveProgress();render();return;}
  if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);saveProgress();render()}
 }
-function goHome(){step=0;pageIndex=0;answers={};saveProgress();render()}
+function goHome(){const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
