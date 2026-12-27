@@ -627,3 +627,15 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
  from{opacity:0;transform:translateY(12px)}
  to{opacity:1;transform:translateY(0)}
 }
+
+
+/* v1.7.6 — explicit, uninterrupted dissolve from Don Vasya's portrait to the empty chair. */
+.don-image-crossfade{position:relative!important;isolation:isolate;overflow:hidden!important}
+.don-image-crossfade>.photo-wrap{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;width:100%!important;height:100%!important;max-width:none!important}
+.don-image-crossfade>.photo-wrap img{width:100%!important;height:100%!important;max-height:66vh!important;object-fit:contain!important}
+.don-image-crossfade>.don-before{z-index:2!important;opacity:1;animation:donPortraitDissolve 4.2s ease-in-out forwards!important;will-change:opacity,filter,transform}
+.don-image-crossfade>.don-after{z-index:1!important;opacity:0;animation:donChairMaterialize 4.2s ease-in-out forwards!important;will-change:opacity,filter,transform}
+@keyframes donPortraitDissolve{0%,12%{opacity:1;filter:blur(0);transform:scale(1)}100%{opacity:0;filter:blur(3px);transform:scale(.99)}}
+@keyframes donChairMaterialize{0%,12%{opacity:0;filter:blur(3px);transform:scale(1.01)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+@media(max-width:900px){.don-image-crossfade>.photo-wrap img{max-height:36vh!important}}
+@media(prefers-reduced-motion:reduce){.don-image-crossfade>.don-before{animation:none!important;opacity:0!important}.don-image-crossfade>.don-after{animation:none!important;opacity:1!important}}
