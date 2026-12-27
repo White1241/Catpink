@@ -500,7 +500,7 @@ for(const section of orderedSections){
    rebuiltStory.push(inserted);
   }
   const game=gameInterludesAfter.get(scene.title);
-  if(game){game.chapter=chapterMeta[section.id].label;game.chapterId=section.id;rebuiltStory.push(game);}
+  if(game){if(!game.chapterId)game.chapterId=section.id;game.chapter=chapterMeta[game.chapterId].label;rebuiltStory.push(game);}
  }}
 const diplomacyScene=takeScreen('Кошачья дипломатия');
 const kitchenRadarScene=takeScreen('Кухонный радар');
