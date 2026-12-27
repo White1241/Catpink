@@ -639,6 +639,7 @@ function sniffIdentity(){if(sniffPassed)return;sniffPassed=true;saveProgress();r
 function next(){
  const current=screens[step];
  if(current?.type==='sniff'&&!sniffPassed)return;
+ if(current?.type==='quiz'&&answers[step]===undefined)return;
  if(pageIndex+1<currentPageCount(current)){pageIndex++;saveProgress();render();return;}
  if(current?.type==='clue'){const index=boxIndexAtStep(step);if(index>=0&&index<2)foundBoxes[index]=true;}
  if(step<screens.length-1){step++;pageIndex=0;saveProgress();render()}
@@ -651,7 +652,7 @@ function goHome(){step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
- const canNext=step<screens.length-1&&!(s.type==='sniff'&&!sniffPassed);
+ const canNext=step<screens.length-1&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined);
  const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'НАЧАТЬ МИССИЮ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex===0?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
  return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
