@@ -632,8 +632,7 @@ if(previousProgress.answerSceneIds&&typeof previousProgress.answerSceneIds==='ob
  answers=Object.fromEntries(Object.entries(previousProgress.answerSceneIds).flatMap(([sceneId,value])=>{const index=screens.findIndex(scene=>scene.sceneId===sceneId&&scene.type==='quiz');return index>=0?[[String(index),value]]:[]}));
 }
 const chapterStarts=[
- ['1',wakeScene],['2',sniffScene],['3.1',section31[0]],['3.2',section32[0]],
- ['3.3',section33[0]],['3.4',section34[0]],['4.1',secrets[0]],['4.2',secrets[2]],
+ ['1',wakeScene],['2',sniffScene],['3',section31[0]],['4',secrets[0]],
  ['5',memory25],['6',epilogueDeparture]
 ];
 quickChapterTargets.splice(0,quickChapterTargets.length,...chapterStarts.map(([id,scene])=>({
