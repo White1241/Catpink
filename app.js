@@ -312,7 +312,7 @@ screens.splice(0,screens.length,
 
 const unpacedScreens=[...screens];
 const legacySequence=unpacedScreens.filter(scene=>scene!==creditsScreen&&scene!==routeScene);
-const resumeScene=legacySequence[Math.min(step,legacySequence.length-1)];
+let resumeScene=legacySequence[Math.min(step,legacySequence.length-1)];
 const oldAnswerEntries=Object.entries(answers);
 
 const playedCinematics=new Set();
@@ -388,6 +388,25 @@ const interludesAfter=new Map([
   D('Каспер','Любое расследование начинается с наблюдения!','Kas hitriy')
  ]}],
 ]);
+// Translate saved v1.7.1 positions (which included quiz interludes) back to their real scene.
+const legacyPacedSequence=[];
+let legacyQuizOrdinal=0;
+for(const scene of legacySequence){
+ legacyPacedSequence.push(scene);
+ if(scene.type==='quiz'&&legacyQuizOrdinal<5){
+  legacyPacedSequence.push(null,null);
+  legacyQuizOrdinal++;
+ }
+ if(interludesAfter.has(scene.title))legacyPacedSequence.push(null);
+}
+const oldCurrent=legacyPacedSequence[Math.min(step,legacyPacedSequence.length-1)];
+if(oldCurrent)resumeScene=oldCurrent;
+else{
+ let nextScene=null;
+ for(let i=Math.min(step+1,legacyPacedSequence.length-1);i<legacyPacedSequence.length;i++)if(legacyPacedSequence[i]){nextScene=legacyPacedSequence[i];break;}
+ if(!nextScene)for(let i=Math.min(step-1,legacyPacedSequence.length-1);i>=0;i--)if(legacyPacedSequence[i]){nextScene=legacyPacedSequence[i];break;}
+ if(nextScene)resumeScene=nextScene;
+}
 // Ответы викторины содержат живые диалоги; дополнительных шаблонных сцен после вопросов нет.
 const pacedScreens=[];
 for(let i=0;i<screens.length;i++){
@@ -398,7 +417,7 @@ for(let i=0;i<screens.length;i++){
 }
 screens.splice(0,screens.length,...pacedScreens);
 step=Math.max(0,screens.indexOf(resumeScene));
-answers=Object.fromEntries(oldAnswerEntries.map(([oldIndex,value])=>{const target=legacySequence[Number(oldIndex)];return [String(Math.max(0,screens.indexOf(target))),value]}));
+answers=Object.fromEntries(oldAnswerEntries.flatMap(([oldIndex,value])=>{const target=legacyPacedSequence[Number(oldIndex)];return target?.type==='quiz'?[[String(Math.max(0,screens.indexOf(target))),value]]:[]}));
 
 function jumpToChapter(index){if(!Number.isInteger(index)||index<0||index>=screens.length)return;step=index;pageIndex=0;saveProgress();render()}
 function cinematicContent(id){
