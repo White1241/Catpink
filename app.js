@@ -274,8 +274,8 @@ const quickChapterTargets=[];
 const quickSeen=new Set();
 screens.forEach((scene,index)=>{
  const chapter=scene.chapter||'';
- if((/^Пролог|^Глава \\d|^Глава ·|^Финал|^Секретный штаб/.test(chapter))&&!quickSeen.has(chapter)){quickSeen.add(chapter);quickChapterTargets.push({label:chapter.replace(' · ',' — '),index});}
- if((/^Глава \\d|^Глава ·/.test(chapter))&&!screens.slice(0,index).some(x=>x.chapter===chapter))scene.animationId=scene.animationId||('chapter-'+index);
+ if((/^Пролог|^Глава \d|^Глава ·|^Финал|^Секретный штаб/.test(chapter))&&!quickSeen.has(chapter)){quickSeen.add(chapter);quickChapterTargets.push({label:chapter.replace(' · ',' — '),index});}
+ if((/^Глава \d|^Глава ·/.test(chapter))&&!screens.slice(0,index).some(x=>x.chapter===chapter))scene.animationId=scene.animationId||('chapter-'+index);
  if(scene.type==='clue')scene.animationId='clue-'+index;
  if(scene.type==='found')scene.animationId='found-'+index;
 });
