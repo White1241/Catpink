@@ -465,8 +465,8 @@ const orderedSections=[
  {id:'3.4',scenes:section34}
 ];
 const orderedStory=orderedSections.flatMap(section=>section.scenes);
-if(orderedStory.length!==story.length||new Set(orderedStory).size!==story.length)
- throw new Error('Карта подразделов не включает все сюжетные сцены ровно по одному разу');
+if(orderedStory.length!==story.length+1||new Set(orderedStory).size!==orderedStory.length||story.some(scene=>!orderedStory.includes(scene)))
+ throw new Error('Карта подразделов не включает все сюжетные сцены и архив ровно по одному разу');
 const firstStoryIndex=screens.indexOf(story[0]);
 const firstSecretIndex=screens.indexOf(secrets[0]);
 if(firstStoryIndex<0||firstSecretIndex<0)throw new Error('Не найдены границы сюжетной части и тайников');
