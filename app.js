@@ -532,6 +532,15 @@ const chapterStarts=[
 quickChapterTargets.splice(0,quickChapterTargets.length,...chapterStarts.map(([id,scene])=>({
  label:chapterMeta[id].short,index:screens.indexOf(scene)
 })));
+/* Сохраняем текущую сцену и ответы викторины при перестановке маршрута. */
+step=Math.max(0,screens.indexOf(resumeScene));
+pageIndex=Math.max(0,Math.min(pageIndex,currentPageCount(screens[step])-1));
+answers=Object.fromEntries(oldAnswerEntries.flatMap(([oldIndex,value])=>{
+ const target=legacyPacedSequence[Number(oldIndex)];
+ return target?.type==='quiz'?[[String(Math.max(0,screens.indexOf(target))),value]]:[];
+}));
+const unassignedScenes=screens.filter(scene=>!scene.chapterId);
+if(unassignedScenes.length)throw new Error('Не назначена глава для сцен: '+unassignedScenes.map(scene=>scene.title||scene.type).join(', '));
 
 function jumpToChapter(index){if(!Number.isInteger(index)||index<0||index>=screens.length)return;step=index;pageIndex=0;saveProgress();render()}
 function cinematicContent(id){
