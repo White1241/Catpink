@@ -589,6 +589,7 @@ if(firstStoryIndex<0||firstSecretIndex<0)throw new Error('Не найдены г
 const preStoryScreens=screens.slice(0,firstStoryIndex);
 const prefixBeforeQuestions=preStoryScreens.slice(0,preStoryScreens.indexOf(briefing)+1);
 const homeBossScene=takeScreen('Кто в доме главный?');
+for(const scene of [missionDeliveryScene,suitcaseScene,doofPerryScene])setChapter(scene,'1');
 const prefixStart=prefixBeforeQuestions.filter(scene=>scene!==homeBossScene);
 // Проверка связи остаётся в самом начале операции, перед биометрической проверкой.
 prefixStart.splice(prefixStart.indexOf(banditScene)+1,0,takeScreen('Проверка связи'));
@@ -606,8 +607,11 @@ for(const section of orderedSections){
   rebuiltStory.push(scene);
   const interlude=interludesAfter.get(scene.title);
   if(interlude){
-   const inserted={chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:interlude.title,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'};
+   const personaId=interlude.persona||null;
+   if(personaId)rebuiltStory.push({chapter:chapterMeta[section.id].label,chapterId:section.id,type:'personaTransform',title:'Смена облика',sceneId:'persona-reveal-'+personaId+'-'+scene.title,personaId,returning:false,button:'ПРОДОЛЖИТЬ'});
+   const inserted={chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:interlude.title,persona:personaId,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'};
    rebuiltStory.push(inserted);
+   if(personaId)rebuiltStory.push({chapter:chapterMeta[section.id].label,chapterId:section.id,type:'personaTransform',title:'Возвращение к исходному облику',sceneId:'persona-return-'+personaId+'-'+scene.title,personaId,returning:true,button:'ВЕРНУТЬСЯ К ОПЕРАЦИИ'});
   }
   const game=gameInterludesAfter.get(scene.title);
   if(game){if(!game.chapterId)game.chapterId=section.id;game.chapter=chapterMeta[game.chapterId].label;rebuiltStory.push(game);}
