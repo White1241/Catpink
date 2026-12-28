@@ -56,7 +56,7 @@ let kasperRevealDone=false;
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.7.9',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.0',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
@@ -670,6 +670,21 @@ quickChapterTargets.splice(0,quickChapterTargets.length,...chapterStarts.map(([i
 })));
 /* Сохраняем текущую сцену и ответы викторины при перестановке маршрута. */
 const revealAt=screens.findIndex(scene=>scene.title==='Проверка связи');if(revealAt<0)throw new Error('missing reveal scene');screens.splice(revealAt+1,0,{chapter:'Глава 1 · Необычное поручение',type:'kasperReveal',title:'Маскировка снята',sceneId:'kasper-mask-reveal'},{chapter:'Глава 1 · Необычное поручение',type:'dialogue',title:'Каспер больше не маскируется',sceneId:'kasper-after-reveal',lines:[D('Каспер','Эх, разоблачила! Ладно, маску примерного котика снимаю. Теперь работаем по-настоящему.','Kas hitriy'),D('Жасмина','Кстати, ты вчера пять минут не мог найти собственную миску.'),D('Каспер','Это была проверка системы навигации!'),D('Жасмина','Конечно. А теперь давай по делу.'),D('Каспер','Миледи, у нас для вас есть особое поручение. Очень важное. Очень секретное. И, возможно, немного пушистое.','Kas hitriy')],button:'ДАЛЬШЕ'});
+/* v1.8.0: сцены разоблачения добавлены после первичной сборки маршрута,
+   поэтому назначаем им главу и пересчитываем служебный порядок до проверки целостности. */
+for(const scene of screens.filter(scene=>scene.sceneId==='kasper-mask-reveal'||scene.sceneId==='kasper-after-reveal')){
+ scene.chapterId='1';
+ scene.chapter=chapterMeta['1'].label;
+}
+const refreshedChapterOrders=new Map();
+screens.forEach((scene,index)=>{
+ scene.order=index+1;
+ scene.chapterOrder=(refreshedChapterOrders.get(scene.chapterId)||0)+1;
+ refreshedChapterOrders.set(scene.chapterId,scene.chapterOrder);
+});
+quickChapterTargets.splice(0,quickChapterTargets.length,...chapterStarts.map(([id,scene])=>({
+ label:id==='3'?'Глава 3 · История нашей команды':id==='4'?'Глава 4 · Тайники':chapterMeta[id].short,index:screens.indexOf(scene)
+})));
 step=Math.max(0,screens.indexOf(resumeScene));
 pageIndex=Math.max(0,Math.min(pageIndex,currentPageCount(screens[step])-1));
 answers=Object.fromEntries(oldAnswerEntries.flatMap(([oldIndex,value])=>{
