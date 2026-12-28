@@ -407,12 +407,12 @@ const interludesAfter=new Map([
   D('Жасмина','Мы уже всё осмотрели, но не понимаем, что случилось с пациентом. Каспер, может, чемоданчик подскажет, как взглянуть на проблему иначе?'),
   D('Каспер','В инструкции есть режим «Клиническое мышление». Я нажму только одну кнопку. Наверное.','Kas zadumka'),
   D('Жасмина','«Наверное» — не медицинский термин, Каспер! Ой… чемоданчик уже включился!'),
-  D('Жасмина','Доктор Шон, пациент поступил с жалобой на внезапную хромоту после прогулки. Нужно внимательно изучить симптомы.','Jas udivlen'),
-  D('Каспер','Я заметил, что он бережёт заднюю лапу, но следов повреждения нет. Возможно, причина не в самой лапе.','Kas zadumka'),
-  D('Жасмина','Ты сделал вывод слишком быстро. Сначала проверим поверхность, походку и реакцию на прикосновение.'),
+  D('Жасмина','Шон, пациент поступил с жалобой на внезапную хромоту после прогулки. Я побуду рядом и помогу собрать все наблюдения.','Jas udivlen'),
+  D('Каспер','Леа, спасибо. Я заметил, что пациент бережёт заднюю лапу, но следов повреждения нет. Возможно, причина не в самой лапе.','Kas zadumka'),
+  D('Жасмина','Ты заметил важную деталь, Шон. Давай не будем торопиться: проверим поверхность, походку и реакцию на прикосновение.'),
   D('Каспер','Я уже проверил. На лапе прилипла маленькая липкая травинка. Она тянула шерсть при каждом шаге.','Kas udivlen'),
-  D('Жасмина','Значит, диагноз — не травма, а досадная травинка. Хорошо, что мы не стали делать поспешных выводов.'),
-  D('Каспер','Элементарно… то есть медицински обоснованно! А теперь выпишем пациенту покой и дополнительную порцию паштета.','Kas smeh')
+  D('Жасмина','Вот теперь всё сходится. Иногда самое полезное — не готовый ответ, а спокойное внимание к мелочам.'),
+  D('Каспер','И поддержка Леи! Командная работа — лучший диагноз. А теперь выпишем пациенту покой и дополнительную порцию паштета.','Kas smeh')
  ]}],
  ['Другие приключения',{title:'Хогвартс: распределение по факультетам',persona:'harryHermione',lines:[
   D('Жасмина','Мы уже перепробовали всё, но загадка не поддаётся. В чемоданчике есть переключатель «Магический режим». Рискнём?'),
@@ -428,12 +428,11 @@ const interludesAfter=new Map([
  ]}],
  ['Милое фото… и маленький секрет',{title:'Шерлок и дело о пропавшей улике',persona:'sherlock',lines:[
   D('Жасмина','Мы зашли в тупик: улики есть, а связать их воедино не получается. Может, пора попробовать чемоданчик?'),
-  D('Каспер','Согласен. Переключатель «Дедуктивный режим» выглядит подозрительно подходящим. Только держись за усы!','Kas zadumka'),
-  D('Жасмина','Каспер, ты опять нажал кнопку до того, как я закончила читать инструкцию…'),
-  D('Жасмина','Элементарно, Каспер. Нужно сопоставить детали, а не хватать первую попавшуюся версию.','Jas zadumka'),
-  D('Каспер','Шерлок бы мной гордился. Я тоже умею замечать важные следы. Например, крошки, ведущие к кухне.'),
-  D('Жасмина','Это следы от твоего завтрака.'),
-  D('Каспер','Любое расследование начинается с наблюдения!','Kas hitriy')
+  D('Каспер','Согласен. Переключатель «Дедуктивный режим» выглядит подозрительно подходящим. Я — Шерлок Холмс, а ты, Жасмина, мой доктор Ватсон.','Kas zadumka'),
+  D('Жасмина','Доктор Ватсон к вашим услугам. Но сначала убедимся, что улики настоящие, а не следы от твоего завтрака.'),
+  D('Каспер','След на подоконнике, шерстинка у двери и пропавшая ленточка… Вывод: виновник не ушёл далеко.','Kas hitriy'),
+  D('Жасмина','Хорошее наблюдение, Холмс. Но ты пропустил главное: следы ведут к коробке с игрушками.','Jas zadumka'),
+  D('Каспер','Элементарно, Ватсон! Там и спрятана улика. Хотя я бы сначала проверил, нет ли рядом вкусняшек.','Kas smeh')
  ]}],
 ]);
 // Translate saved v1.7.1 positions (which included quiz interludes) back to their real scene.
@@ -830,7 +829,7 @@ function finishPersonaTransition(){
  clearTimeout(overlay._finish);const current=screens[step];completedPersonaTransitions.add(overlay._sceneId);
  if(current?.type==='personaTransform'&&current.returning)activePersona=null;
  overlay.classList.add('persona-cinematic-exit');
- setTimeout(()=>{overlay.remove();saveProgress();if(screens[step]?.type==='personaTransform')next();},420);
+ overlay._advance=setTimeout(()=>{overlay.remove();saveProgress();if(screens[step]?.type==='personaTransform')next();},420);
 }
 function playDonDeparture(){if(document.getElementById('donDepartureOverlay'))return;const portrait=photos.donVasy||{},chair=photos.donChair||{};const portraitSrc=portrait.data||(PHOTO_BASE+(portrait.file||'Don_vasy.jpg'));const chairSrc=chair.data||'Kreslo.jpg';const overlay=document.createElement('div');overlay.id='donDepartureOverlay';overlay.className='don-departure-overlay';overlay.innerHTML='<div class="don-departure-stage"><div class="don-departure-title">ПОСЛЕДНЕЕ ПРОЩАНИЕ</div><img class="don-departure-chair" src="'+chairSrc+'" alt="Пустое кресло Дона Васи"><img class="don-departure-portrait" src="'+portraitSrc+'" alt="Дон Вася"><div class="don-departure-caption">ДОН ВАСЯ · МИССИЯ ВЫПОЛНЕНА</div></div><button class="don-departure-skip" type="button" onclick="finishDonDeparture()">ПРОДОЛЖИТЬ</button>';document.body.appendChild(overlay);overlay._finish=setTimeout(()=>finishDonDeparture(),3400)}
 function finishDonDeparture(){const overlay=document.getElementById('donDepartureOverlay');if(!overlay||donDepartureDone)return;clearTimeout(overlay._finish);donDepartureDone=true;overlay.classList.add('don-departure-exit');setTimeout(()=>{overlay.remove();if(screens[step]?.isDonEpilogue&&pageIndex===screens[step].pages.length-2){pageIndex++;saveProgress();render()}},420)}
@@ -921,11 +920,11 @@ function next(){
 }
 function back(){
  const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();donDepartureDone=false;}
- const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();kasperRevealDone=false;}const personaOverlay=document.getElementById('personaTransitionOverlay');if(personaOverlay){clearTimeout(personaOverlay._finish);personaOverlay.remove();}
+ const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();kasperRevealDone=false;}const personaOverlay=document.getElementById('personaTransitionOverlay');if(personaOverlay){clearTimeout(personaOverlay._finish);clearTimeout(personaOverlay._advance);personaOverlay.remove();}
  if(pageIndex>0){if(screens[step]?.isDonEpilogue&&pageIndex===screens[step].pages.length-1)donDepartureDone=false;pageIndex--;saveProgress();render();return;}
  if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);if(screens[step]?.type==='kasperReveal')kasperRevealDone=false;saveProgress();render()}
 }
-function goHome(){const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();}donDepartureDone=false;const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}const personaOverlay=document.getElementById('personaTransitionOverlay');if(personaOverlay){clearTimeout(personaOverlay._finish);personaOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
+function goHome(){const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();}donDepartureDone=false;const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}const personaOverlay=document.getElementById('personaTransitionOverlay');if(personaOverlay){clearTimeout(personaOverlay._finish);clearTimeout(personaOverlay._advance);personaOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
 function personaLabel(id){return ({doofperry:'Фуфелшмерц и Перри',sherlock:'Шерлок и Ватсон',doctor:'Шон и Леа',harryHermione:'Гарри и Гермиона'})[id]||'Тематический образ'};
 function returnToOriginal(){return false;}
