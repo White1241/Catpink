@@ -821,7 +821,7 @@ function next(){
 function back(){
  const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();donDepartureDone=false;}
  const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();kasperRevealDone=false;}
- if(pageIndex>0){pageIndex--;saveProgress();render();return;}
+ if(pageIndex>0){if(screens[step]?.isDonEpilogue&&pageIndex===screens[step].pages.length-1)donDepartureDone=false;pageIndex--;saveProgress();render();return;}
  if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);if(screens[step]?.type==='kasperReveal')kasperRevealDone=false;saveProgress();render()}
 }
 function goHome(){const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();}donDepartureDone=false;const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
