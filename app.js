@@ -195,7 +195,7 @@ const missionDeliveryScene={chapter:'Глава 1 · Необычное пору
  D('Жасмина','И это ещё не всё. Вместе с конвертом доставили отдельный чемоданчик. В сопроводительной записке сказано, что он может пригодиться во время заданий.'),
  D('Каспер','Вот это уже похоже на нормальное снабжение! Сначала поручение, потом оборудование. Порядок люблю. Особенно если оборудование не кусается.','Kas hitriy')
 ],button:'ОТКРЫТЬ ДОСТАВКУ'};
-const suitcaseScene={chapter:'Пролог · Неизвестное оборудование',type:'dialogue',title:'Чемоданчик доктора Фуфелшмерца',pages:[
+const suitcaseScene={chapter:'Пролог · Неизвестное оборудование',type:'dialogue',title:'Чемоданчик доктора Фуфелшмерца',sceneId:'suitcase-device-intro',pages:[
  {lines:[
   D('Жасмина','Миледи, вместе с новым поручением нам доставили вот это. На чемоданчике написано: «Сверхсекретная разработка. Собственность доктора Фуфелшмерца».'),
   D('Каспер','Доктор кто? Фуфел… шмерц? Звучит как специалист по очень сложным вопросам. Или по очень вкусным шмерцам.','Kas zadumka'),
@@ -615,9 +615,9 @@ for(const section of orderedSections){
   const interlude=interludesAfter.get(scene.title);
   if(interlude){
    const personaId=interlude.persona||null;
-   if(personaId&&interlude.beforeTransform?.length)rebuiltStory.push({chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:'Чемоданчик: выбор режима',lines:interlude.beforeTransform,button:'АКТИВИРОВАТЬ УСТРОЙСТВО'});
+   if(personaId&&interlude.beforeTransform?.length)rebuiltStory.push({chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:'Чемоданчик: выбор режима',sceneId:'persona-activation-'+personaId+'-'+scene.title,lines:interlude.beforeTransform,button:'АКТИВИРОВАТЬ УСТРОЙСТВО'});
    if(personaId)rebuiltStory.push({chapter:chapterMeta[section.id].label,chapterId:section.id,type:'personaTransform',title:'Смена облика',sceneId:'persona-reveal-'+personaId+'-'+scene.title,personaId,returning:false,button:'ПРОДОЛЖИТЬ'});
-   const inserted={chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:interlude.title,persona:personaId,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'};
+   const inserted={chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:interlude.title,sceneId:personaId?'persona-story-'+personaId+'-'+scene.title:null,persona:personaId,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'};
    rebuiltStory.push(inserted);
    if(personaId)rebuiltStory.push({chapter:chapterMeta[section.id].label,chapterId:section.id,type:'personaTransform',title:'Возвращение к исходному облику',sceneId:'persona-return-'+personaId+'-'+scene.title,personaId,returning:true,button:'ВЕРНУТЬСЯ К ОПЕРАЦИИ'});
   }
