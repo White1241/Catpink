@@ -684,3 +684,24 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 @keyframes kasperCaptionIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(max-width:700px){.kasper-reveal-frame img{width:min(88vw,560px);height:min(68vh,620px)}.kasper-reveal-label{top:8%;font-size:9px}.kasper-reveal-caption{bottom:8%;font-size:17px}}
 @media(prefers-reduced-motion:reduce){.kasper-mask-cute,.kasper-mask-bandit,.kasper-reveal-label,.kasper-reveal-caption{animation-duration:.01ms;animation-delay:0ms}}
+
+
+/* v1.8.1 — Don Vasya's farewell: his portrait turns away and leaves the real empty chair. */
+.don-departure-overlay{position:fixed;inset:0;z-index:5300;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#563b49 0%,#21151d 68%,#0d0a0e 100%);color:#fff7fb;opacity:1;transition:opacity .42s ease,filter .42s ease}
+.don-departure-overlay:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fff2 50%,transparent 65%);opacity:.28;pointer-events:none}
+.don-departure-stage{position:relative;width:min(94vw,1500px);height:min(88vh,940px);display:grid;place-items:center;perspective:1500px}
+.don-departure-stage img{position:absolute;width:min(70vw,900px);height:min(76vh,800px);object-fit:contain;filter:drop-shadow(0 22px 55px #08050ab8)}
+.don-departure-chair{z-index:1;opacity:0;transform:scale(.94);animation:donChairReveal 3.15s ease forwards}
+.don-departure-portrait{z-index:2;backface-visibility:hidden;transform-origin:center center;animation:donPortraitTurn 3.15s cubic-bezier(.68,0,.24,1) forwards}
+.don-departure-title,.don-departure-caption{position:absolute;z-index:3;text-align:center;font-weight:1000;letter-spacing:.2em;color:#f5cadd;text-shadow:0 3px 20px #000b}
+.don-departure-title{top:5%;font-size:clamp(10px,1vw,17px);animation:donTitleFade .65s 2.15s forwards}
+.don-departure-caption{bottom:5%;font-size:clamp(14px,1.8vw,28px);opacity:0;animation:donCaptionShow .7s 2.1s forwards}
+.don-departure-skip{position:absolute;right:clamp(14px,3vw,42px);bottom:clamp(14px,2.5vh,32px);z-index:4;border:1px solid #f4c9dc88;border-radius:999px;background:#ffffff16;color:#fff;padding:11px 18px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.don-departure-skip:hover{background:#ffffff30}
+.don-departure-exit{opacity:0;filter:blur(7px);pointer-events:none}
+@keyframes donPortraitTurn{0%,30%{opacity:1;transform:rotateY(0) scale(1)}72%{opacity:1;transform:rotateY(78deg) scale(.96)}100%{opacity:0;transform:rotateY(92deg) scale(.9)}}
+@keyframes donChairReveal{0%,30%{opacity:0;transform:scale(.94);filter:blur(7px)}72%{opacity:.9;transform:scale(1.015);filter:blur(1px)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes donTitleFade{to{opacity:0;transform:translateY(-10px)}}
+@keyframes donCaptionShow{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.don-departure-stage img{width:min(90vw,620px);height:min(68vh,620px)}.don-departure-title{top:8%;font-size:9px}.don-departure-caption{bottom:8%;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.don-departure-chair{animation:none;opacity:1;transform:none}.don-departure-portrait{animation:none;opacity:0}.don-departure-title,.don-departure-caption{animation:none}.don-departure-title{opacity:0}.don-departure-caption{opacity:1}}
