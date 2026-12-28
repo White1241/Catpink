@@ -205,9 +205,11 @@ const suitcaseScene={chapter:'Пролог · Неизвестное обору�
   D('Каспер','Зелёная кнопка выглядит полезной. Запомнил. Красную тоже запомнил. Особенно красную.','Kas zadumka')
  ]},
 ],button:'ОТКРЫТЬ ЧЕМОДАНЧИК'};
+const doofActivationScene={chapter:'Пролог · Неизвестное оборудование',type:'dialogue',title:'Красная кнопка: запуск!',sceneId:'doof-perry-activation',lines:[
+ D('Каспер','Я только хотел проверить, светится ли красная кнопка… Ой. Кажется, чемоданчик сам себя включил!','Kas udivlen'),
+ D('Жасмина','Каспер! Что ты нажал?! Почему вокруг нас столько дыма?!')
+],button:'ЧТО ПРОИЗОШЛО?'};
 const doofPerryScene={chapter:'Пролог · Первое перевоплощение',type:'dialogue',title:'Первое срабатывание: Фуфелшмерц и Перри',persona:'doofperry',cinematicPersona:true,sceneId:'doof-perry-first-adventure',lines:[
-  D('Каспер','Я только хотел проверить, светится ли красная кнопка… Ой. Кажется, чемоданчик сам себя включил!','Kas udivlen'),
-  D('Жасмина','Каспер! Что ты нажал?! Почему вокруг нас столько дыма?!'),
   D('Каспер','Спокойствие! Я контролирую ситуацию. Хотя… почему у меня причёска безумного учёного? И где мой обычный хвостовой авторитет?!'),
   D('Жасмина','А я… почему я стала утконосом?! Каспер, выключи это немедленно!'),
   D('Каспер','Подожди. На табличке написано: «Фуфелшмерц — Инатор. Режим тематического перевоплощения». Кажется, теперь я доктор Фуфелшмерц, а ты — Перри-утконос!'),
@@ -366,7 +368,7 @@ const secrets=[
 const archive=takeScreen('Архив воспоминаний');
 screens.splice(0,screens.length,
  originalScreens[0],wakeScene,toonScene,rolesScene,banditScene,
- missionDeliveryScene,suitcaseScene,doofPerryScene,
+ missionDeliveryScene,suitcaseScene,doofActivationScene,doofPerryScene,
  sniffScene,briefing,...oldQuizzes,accessScene,
  ...story,archive,...secrets,together,togetherStep,memory25,
  proposalScreen,creditsScreen,epilogueDeparture,routeScene,donScene,toonClosureScene
@@ -403,10 +405,11 @@ const interludesAfter=new Map([
   D('Жасмина','То есть ты собираешься охранять холодильник от самого себя?'),
   D('Каспер','Самый опасный нарушитель всегда рядом. Я предусмотрел всё!','Kas zadumka')
  ]}],
- ['Парк «Лога»',{title:'Хороший доктор: случай с загадочной хромотой',persona:'doctor',lines:[
+ ['Парк «Лога»',{title:'Хороший доктор: случай с загадочной хромотой',persona:'doctor',beforeTransform:[
   D('Жасмина','Мы уже всё осмотрели, но не понимаем, что случилось с пациентом. Каспер, может, чемоданчик подскажет, как взглянуть на проблему иначе?'),
   D('Каспер','В инструкции есть режим «Клиническое мышление». Я нажму только одну кнопку. Наверное.','Kas zadumka'),
-  D('Жасмина','«Наверное» — не медицинский термин, Каспер! Ой… чемоданчик уже включился!'),
+  D('Жасмина','«Наверное» — не медицинский термин, Каспер! Ой… чемоданчик уже включился!')
+ ],lines:[
   D('Жасмина','Шон, пациент поступил с жалобой на внезапную хромоту после прогулки. Я побуду рядом и помогу собрать все наблюдения.','Jas udivlen'),
   D('Каспер','Леа, спасибо. Я заметил, что пациент бережёт заднюю лапу, но следов повреждения нет. Возможно, причина не в самой лапе.','Kas zadumka'),
   D('Жасмина','Ты заметил важную деталь, Шон. Давай не будем торопиться: проверим поверхность, походку и реакцию на прикосновение.'),
@@ -414,10 +417,11 @@ const interludesAfter=new Map([
   D('Жасмина','Вот теперь всё сходится. Иногда самое полезное — не готовый ответ, а спокойное внимание к мелочам.'),
   D('Каспер','И поддержка Леи! Командная работа — лучший диагноз. А теперь выпишем пациенту покой и дополнительную порцию паштета.','Kas smeh')
  ]}],
- ['Другие приключения',{title:'Хогвартс: распределение по факультетам',persona:'harryHermione',lines:[
+ ['Другие приключения',{title:'Хогвартс: распределение по факультетам',persona:'harryHermione',beforeTransform:[
   D('Жасмина','Мы уже перепробовали всё, но загадка не поддаётся. В чемоданчике есть переключатель «Магический режим». Рискнём?'),
   D('Каспер','Рискнём! Только если после этого я получу волшебную палочку, первым делом вызову себе гору паштета.','Kas zadumka'),
-  D('Жасмина','Каспер, не маши палочкой, пока я читаю инструкцию! Ой… поздно. Чемоданчик активировался!'),
+  D('Жасмина','Каспер, не маши палочкой, пока я читаю инструкцию! Ой… поздно. Чемоданчик активировался!')
+ ],lines:[
   D('Каспер','Так… очки, шарф, шрам-молния. Похоже, я Гарри Поттер! А ты, Жасмина, Гермиона!'),
   D('Жасмина','Тогда я проверю заклинания и правила, а ты, пожалуйста, не пытайся победить загадку одним взмахом палочки.'),
   D('Каспер','Я бы точно попал на факультет, где ценят смелость, хитрость и умение добывать еду.','Kas hitriy'),
@@ -426,11 +430,14 @@ const interludesAfter=new Map([
   D('Жасмина','Только не пытайся колдовать над моей миской.'),
   D('Каспер','Accio, паштет!','Kas zadumka')
  ]}],
- ['Милое фото… и маленький секрет',{title:'Шерлок и дело о пропавшей улике',persona:'sherlock',lines:[
+ ['Милое фото… и маленький секрет',{title:'Шерлок и дело о пропавшей улике',persona:'sherlock',beforeTransform:[
   D('Жасмина','Мы зашли в тупик: улики есть, а связать их воедино не получается. Может, пора попробовать чемоданчик?'),
-  D('Каспер','Согласен. Переключатель «Дедуктивный режим» выглядит подозрительно подходящим. Я — Шерлок Холмс, а ты, Жасмина, мой доктор Ватсон.','Kas zadumka'),
-  D('Жасмина','Доктор Ватсон к вашим услугам. Но сначала убедимся, что улики настоящие, а не следы от твоего завтрака.'),
-  D('Каспер','След на подоконнике, шерстинка у двери и пропавшая ленточка… Вывод: виновник не ушёл далеко.','Kas hitriy'),
+  D('Каспер','Согласен. Переключатель «Дедуктивный режим» выглядит подозрительно подходящим. Активирую!','Kas zadumka'),
+  D('Жасмина','Каспер, подожди, я ещё не дочитала инструкцию… Ой, поздно!')
+ ],lines:[
+  D('Каспер','Так, теперь я Шерлок Холмс. Жасмина, ты — мой доктор Ватсон. Начинаем расследование!','Kas hitriy'),
+  D('Жасмина','Доктор Ватсон к вашим услугам. Только сначала убедимся, что улики настоящие, а не следы от твоего завтрака.'),
+  D('Каспер','След на подоконнике, шерстинка у двери и пропавшая ленточка… Вывод: виновник не ушёл далеко.','Kas zadumka'),
   D('Жасмина','Хорошее наблюдение, Холмс. Но ты пропустил главное: следы ведут к коробке с игрушками.','Jas zadumka'),
   D('Каспер','Элементарно, Ватсон! Там и спрятана улика. Хотя я бы сначала проверил, нет ли рядом вкусняшек.','Kas smeh')
  ]}],
@@ -588,7 +595,7 @@ if(firstStoryIndex<0||firstSecretIndex<0)throw new Error('Не найдены г
 const preStoryScreens=screens.slice(0,firstStoryIndex);
 const prefixBeforeQuestions=preStoryScreens.slice(0,preStoryScreens.indexOf(briefing)+1);
 const homeBossScene=takeScreen('Кто в доме главный?');
-for(const scene of [missionDeliveryScene,suitcaseScene,doofPerryScene])setChapter(scene,'1');
+for(const scene of [missionDeliveryScene,suitcaseScene,doofActivationScene,doofPerryScene])setChapter(scene,'1');
 for(const scene of prefixBeforeQuestions.filter(item=>item.type==='personaTransform'))setChapter(scene,'1');
 const prefixStart=prefixBeforeQuestions.filter(scene=>scene!==homeBossScene);
 // Проверка связи остаётся в самом начале операции, перед биометрической проверкой.
@@ -608,6 +615,7 @@ for(const section of orderedSections){
   const interlude=interludesAfter.get(scene.title);
   if(interlude){
    const personaId=interlude.persona||null;
+   if(personaId&&interlude.beforeTransform?.length)rebuiltStory.push({chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:'Чемоданчик: выбор режима',lines:interlude.beforeTransform,button:'АКТИВИРОВАТЬ УСТРОЙСТВО'});
    if(personaId)rebuiltStory.push({chapter:chapterMeta[section.id].label,chapterId:section.id,type:'personaTransform',title:'Смена облика',sceneId:'persona-reveal-'+personaId+'-'+scene.title,personaId,returning:false,button:'ПРОДОЛЖИТЬ'});
    const inserted={chapter:chapterMeta[section.id].label,chapterId:section.id,type:'dialogue',title:interlude.title,persona:personaId,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'};
    rebuiltStory.push(inserted);
