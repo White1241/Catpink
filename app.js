@@ -359,6 +359,7 @@ screens.splice(0,screens.length,
  proposalScreen,creditsScreen,epilogueDeparture,routeScene,donScene,toonClosureScene
 );
 
+if(previousProgress.progressVersion==='1.8.3'&&step>=screens.indexOf(suitcaseScene))step++;
 const unpacedScreens=[...screens];
 const legacySequence=unpacedScreens.filter(scene=>scene!==creditsScreen&&scene!==routeScene);
 let resumeScene=legacySequence[Math.min(step,legacySequence.length-1)];
