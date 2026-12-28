@@ -53,10 +53,11 @@ let sniffPassed=!!(savedProgress.sniffPassed??legacyV3Progress.sniffPassed??lega
 let eggFinds=Array.isArray(savedProgress.eggFinds)?savedProgress.eggFinds:(Array.isArray(legacyV3Progress.eggFinds)?legacyV3Progress.eggFinds:(Array.isArray(legacyProgress.eggFinds)?legacyProgress.eggFinds:[]));
 let pageIndex=Number.isInteger(previousProgress.pageIndex)?Math.max(0,previousProgress.pageIndex):0;
 let kasperRevealDone=false;
+let donDepartureDone=false;
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.0',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.1',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
@@ -735,6 +736,8 @@ function cinematicContent(id){
  return '<div class="cinematic-art"><div class="cinematic-scan"></div>'+cats+'<div class="cinematic-copy"><span>CAT PINK INTELLIGENCE · CLASSIFIED</span><h1>'+title+'</h1><p>'+subtitle+'</p><div class="cinematic-lines">'+words.map((w,i)=>'<div style="--line:'+i+'">'+w+'</div>').join('')+'</div></div><div class="cinematic-stamp">ОПЕРАЦИЯ «МИЛЕДИ»</div></div>';
 }
 function playKasperReveal(){if(document.getElementById('kasperRevealOverlay'))return;const overlay=document.createElement('div');overlay.id='kasperRevealOverlay';overlay.className='kasper-reveal-overlay';overlay.innerHTML='<div class="kasper-reveal-frame"><div class="kasper-reveal-label">АГЕНТ КАСПЕР · ЛИЧНОСТЬ ПОДТВЕРЖДАЕТСЯ</div><img class="kasper-mask-cute" src="'+PHOTO_BASE+'alice_image_2f0d8ba55a70a1b2.jpg" alt="Милый Каспер"><img class="kasper-mask-bandit" src="'+PHOTO_BASE+'Kas%20hitriy.jpg" alt="Каспер-бандит"><div class="kasper-reveal-caption">МАСКИРОВКА СНЯТА</div></div><button class="kasper-reveal-skip" type="button" onclick="finishKasperReveal()">ПРОДОЛЖИТЬ</button>';document.body.appendChild(overlay);overlay._finish=setTimeout(()=>finishKasperReveal(),4700)}function finishKasperReveal(){const overlay=document.getElementById('kasperRevealOverlay');if(!overlay||kasperRevealDone)return;clearTimeout(overlay._finish);kasperRevealDone=true;overlay.classList.add('kasper-reveal-exit');setTimeout(()=>{overlay.remove();if(screens[step]?.type==='kasperReveal')next()},520)}
+function playDonDeparture(){if(document.getElementById('donDepartureOverlay'))return;const portrait=photos.donVasy||{},chair=photos.donChair||{};const portraitSrc=portrait.data||(PHOTO_BASE+(portrait.file||'Don_vasy.jpg'));const chairSrc=chair.data||'Kreslo.jpg';const overlay=document.createElement('div');overlay.id='donDepartureOverlay';overlay.className='don-departure-overlay';overlay.innerHTML='<div class="don-departure-stage"><div class="don-departure-title">ПОСЛЕДНЕЕ ПРОЩАНИЕ</div><img class="don-departure-chair" src="'+chairSrc+'" alt="Пустое кресло Дона Васи"><img class="don-departure-portrait" src="'+portraitSrc+'" alt="Дон Вася"><div class="don-departure-caption">ДОН ВАСЯ · МИССИЯ ВЫПОЛНЕНА</div></div><button class="don-departure-skip" type="button" onclick="finishDonDeparture()">ПРОДОЛЖИТЬ</button>';document.body.appendChild(overlay);overlay._finish=setTimeout(()=>finishDonDeparture(),3400)}
+function finishDonDeparture(){const overlay=document.getElementById('donDepartureOverlay');if(!overlay||donDepartureDone)return;clearTimeout(overlay._finish);donDepartureDone=true;overlay.classList.add('don-departure-exit');setTimeout(()=>{overlay.remove();if(screens[step]?.isDonEpilogue&&pageIndex===screens[step].pages.length-2){pageIndex++;saveProgress();render()}},420)}
 function replayCinematic(id){playCinematic(id,true)}
 function playCinematic(id,replay){if(!id||(!replay&&playedCinematics.has(id)))return;playedCinematics.add(id);const old=document.getElementById('cinematicOverlay');if(old)old.remove();const overlay=document.createElement('div');overlay.id='cinematicOverlay';overlay.className='cinematic-overlay '+(id==='don'?'cinematic-don':'');overlay.innerHTML=cinematicContent(id)+'<div class="cinematic-controls"><span>CAT PINK · КИНОСЦЕНА</span><button type="button" onclick="closeCinematic()">ПРОПУСТИТЬ</button></div>';document.body.appendChild(overlay);const duration=id==='don'?11200:(id==='wake'||id==='toon'||id==='roles'?7600:5800);if(id==='don')setTimeout(()=>overlay.classList.add('don-leaving'),6200);overlay._finish=setTimeout(()=>finishCinematic(id,overlay),duration)}
 function closeCinematic(){const overlay=document.getElementById('cinematicOverlay');if(overlay)finishCinematic(overlay.classList.contains('cinematic-don')?'don':'',overlay,true)}
@@ -807,6 +810,7 @@ function sniffIdentity(){if(sniffPassed)return;sniffPassed=true;saveProgress();r
 function next(){
  const current=screens[step];
  if(current?.type==='kasperReveal'&&!kasperRevealDone)return;
+ if(current?.isDonEpilogue&&pageIndex===current.pages.length-2&&!donDepartureDone){playDonDeparture();return;}
  if(current?.type==='sniff'&&!sniffPassed)return;
  if(current?.type==='quiz'&&answers[step]===undefined)return;
  if(gameNeedsCompletion(current))return;
@@ -815,11 +819,12 @@ function next(){
  if(step<screens.length-1){step++;pageIndex=0;if(screens[step]?.type==='kasperReveal')kasperRevealDone=false;saveProgress();render()}
 }
 function back(){
+ const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();donDepartureDone=false;}
  const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();kasperRevealDone=false;}
  if(pageIndex>0){pageIndex--;saveProgress();render();return;}
  if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);if(screens[step]?.type==='kasperReveal')kasperRevealDone=false;saveProgress();render()}
 }
-function goHome(){const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
+function goHome(){const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();}donDepartureDone=false;const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
@@ -844,7 +849,7 @@ function render(){
    html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ВОПРОС ОТ КОТИКОВ</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?'selected-good':''}" onclick="answer(${i})" aria-pressed="${chosen===i}">${esc(o)}</button>`).join('')}</div><p class="quiz-rechoose">Можно выбрать другой вариант, если передумала.</p></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Ну как думаешь, Миледи?</div>':`<div class="feedback">${linesHTML([...response,...(s.afterAnswerLines||[])])}</div>`}</div></div>`;
  }else{
   const pg=scenePages(s)[pageIndex]||{};
-  if(pg.photo){const donFadePage=s.isDonEpilogue&&pageIndex===s.pages.length-2;const images=donFadePage?`<div class="tv-photo-stack don-image-crossfade don-fade-trigger">${photoHTML('donVasy','don-before')}${photoHTML('donChair','don-after')}</div>`:`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}${s.isDonEpilogue&&pageIndex===0?'<img class="don-chair-preload" src="Kreslo.jpg" alt="">':''}</div>`;html+=`<div class="scene-pair tv-scene-pair ${s.isDonEpilogue?'don-epilogue-pair':''} ${s.isDonEpilogue&&pageIndex===s.pages.length-2?'don-chair-phase':''}">${images}<div class="tv-copy ${s.isDonEpilogue&&pageIndex===1?'don-chat-replace':''}">${linesHTML(pg.lines||[])}</div></div>`;}
+  if(pg.photo){const images=`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}${s.isDonEpilogue&&pageIndex===0?'<img class="don-chair-preload" src="Kreslo.jpg" alt="">':''}</div>`;html+=`<div class="scene-pair tv-scene-pair ${s.isDonEpilogue?'don-epilogue-pair':''}">${images}<div class="tv-copy ${s.isDonEpilogue&&pageIndex===1?'don-chat-replace':''}">${linesHTML(pg.lines||[])}</div></div>`;}
   else if(pg.lines){html+=`<div class="tv-dialogue-only">${linesHTML(pg.lines)}</div>`;}
   if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}
   if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}
