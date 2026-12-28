@@ -57,7 +57,7 @@ let donDepartureDone=false;
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.4',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.5',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
@@ -400,7 +400,12 @@ const interludesAfter=new Map([
   D('Жасмина','Значит, диагноз — не травма, а досадная травинка. Хорошо, что мы не стали делать поспешных выводов.'),
   D('Каспер','Элементарно… то есть медицински обоснованно! А теперь выпишем пациенту покой и дополнительную порцию паштета.','Kas smeh')
  ]}],
- ['Другие приключения',{title:'Хогвартс: распределение по факультетам',lines:[
+ ['Другие приключения',{title:'Хогвартс: распределение по факультетам',persona:'harryHermione',lines:[
+  D('Жасмина','Мы уже перепробовали всё, но загадка не поддаётся. В чемоданчике есть переключатель «Магический режим». Рискнём?'),
+  D('Каспер','Рискнём! Только если после этого я получу волшебную палочку, первым делом вызову себе гору паштета.','Kas zadumka'),
+  D('Жасмина','Каспер, не маши палочкой, пока я читаю инструкцию! Ой… поздно. Чемоданчик активировался!'),
+  D('Каспер','Так… очки, шарф, шрам-молния. Похоже, я Гарри Поттер! А ты, Жасмина, Гермиона!'),
+  D('Жасмина','Тогда я проверю заклинания и правила, а ты, пожалуйста, не пытайся победить загадку одним взмахом палочки.'),
   D('Каспер','Я бы точно попал на факультет, где ценят смелость, хитрость и умение добывать еду.','Kas hitriy'),
   D('Жасмина','Когтевран — за любознательность. Хотя, боюсь, Распределяющая шляпа отправила бы тебя туда, где хранятся запасы корма.'),
   D('Каспер','А тебе подошёл бы Когтевран. Ум, достоинство и безупречная шапочка!','Kas smeh'),
@@ -824,7 +829,7 @@ function linesHTML(lines=[]){
  const revealIndex=screens.findIndex(scene=>scene.title==='Проверка связи');
  const activePage=scenePages(screens[step])[pageIndex]||{};
  const persona=activePage.persona||screens[step]?.persona||null;
- const personaPortraits={doofperry:{casper:'Kasper fufel.jpg',jasmine:'Jas Perry.jpg'},sherlock:{casper:'Kas_sherlok.jpg',jasmine:'Jas_vatson.jpg'},doctor:{casper:'Kas doctor.jpg',jasmine:'Jas doctor.jpg'}};
+ const personaPortraits={doofperry:{casper:'Kasper fufel.jpg',jasmine:'Jas Perry.jpg'},sherlock:{casper:'Kas_sherlok.jpg',jasmine:'Jas_vatson.jpg'},doctor:{casper:'Kas doctor.jpg',jasmine:'Jas doctor.jpg'},harryHermione:{casper:'Kasper Garry.jpg',jasmine:'Jas germiona.jpg'}};
  return `<div class="comic-dialogue">${lines.map((x,i)=>{
   const isCasper=x.speaker==='Каспер',isDon=x.speaker==='Дон Вася';
   const revealed=isCasper&&(step>revealIndex||(step===revealIndex&&/^Эх, разоблачила!/.test(x.text)));
