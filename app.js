@@ -57,7 +57,7 @@ let donDepartureDone=false;
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.3',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.4',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
@@ -182,6 +182,25 @@ briefing.lines=[
  D('Каспер','Ладно. Но если что, я рядом. Буду поддерживать боевой дух и следить, чтобы никто не растерялся!','Kas zadumka')
 ];
 const accessScene={chapter:'Допуск подтверждён',type:'access',title:'ИДЕНТИФИКАЦИЯ ПРОЙДЕНА',subtitle:'ЛИЧНОСТЬ МИЛЕДИ ПОДТВЕРЖДЕНА · ДОСТУП К ОПЕРАЦИИ И СЕМЕЙНОМУ АРХИВУ ОТКРЫТ',button:'ОТКРЫТЬ СЕМЕЙНЫЙ АРХИВ'};
+const suitcaseScene={chapter:'Пролог · Неизвестное оборудование',type:'dialogue',title:'Чемоданчик доктора Фуфелшмерца',pages:[
+ {lines:[
+  D('Жасмина','Миледи, вместе с новым поручением нам доставили вот это. На чемоданчике написано: «Сверхсекретная разработка. Собственность доктора Фуфелшмерца».'),
+  D('Каспер','Доктор кто? Фуфел… шмерц? Звучит как специалист по очень сложным вопросам. Или по очень вкусным шмерцам.','Kas zadumka'),
+  D('Жасмина','Здесь ещё записка: «Внутри находится Мультиверсальный Персонажно-Перевоплощательный Чемодан-Инатор 3000. Не нажимать все кнопки одновременно. Особенно большую красную».'),
+  D('Каспер','То есть маленькие нажимать можно? Отлично. Я уже вижу, что инструкция составлена для людей без фантазии.','Kas hitriy'),
+  D('Жасмина','Каспер, не трогай рычаг. Я сначала изучу схему. Здесь целых три переключателя, шкала неизвестного назначения и… почему кнопка подписана «Ой, всё»?')
+ ]},
+ {persona:'doofperry',lines:[
+  D('Каспер','Я только хотел проверить, светится ли красная кнопка… Ой. Кажется, чемоданчик сам себя включил!','Kas udivlen'),
+  D('Жасмина','Каспер! Что ты нажал?! Почему вокруг нас столько дыма?!'),
+  D('Каспер','Спокойствие! Я контролирую ситуацию. Хотя… почему у меня причёска безумного учёного? И где мой обычный хвостовой авторитет?!'),
+  D('Жасмина','А я… почему я стала утконосом?! Каспер, выключи это немедленно!'),
+  D('Каспер','Подожди. На табличке написано: «Фуфелшмерц — Инатор. Режим тематического перевоплощения». Кажется, теперь я доктор Фуфелшмерц, а ты — Перри-утконос!'),
+  D('Жасмина','Прекрасно. Ты злой гений, а я должна молча спасать мир от твоих изобретений?'),
+  D('Каспер','Не обязательно молча. Можешь издавать утконосные звуки. А я тем временем разработаю… Инатор для превращения вкусняшек в бесконечные вкусняшки!','Kas hitriy'),
+  D('Жасмина','Вот теперь я точно поняла: чемоданчик опаснее, чем кажется. И нам придётся выяснить, как возвращать прежний облик.')
+ ]}
+],button:'ОТКРЫТЬ ЧЕМОДАНЧИК'};
 const birthdayAndrey={chapter:'Глава · Совместная жизнь',type:'photoDialogue',title:'День рождения Андрея',photo:'balloons',lines:[
  D('Жасмина','А вот и праздничный день Андрея! Такие моменты хочется сохранять в семейном архиве.'),
  D('Каспер','Праздник — это отлично. Особенно если после него остаётся что-нибудь вкусное. Я всегда готов к торжественной дегустации!','Kas zadumka'),
@@ -335,7 +354,7 @@ const archive=takeScreen('Архив воспоминаний');
 screens.splice(0,screens.length,
  originalScreens[0],wakeScene,toonScene,rolesScene,banditScene,
  takeScreen('Кто в доме главный?'),
- sniffScene,briefing,...oldQuizzes,accessScene,
+ sniffScene,briefing,...oldQuizzes,accessScene,suitcaseScene,
  ...story,archive,...secrets,together,togetherStep,memory25,
  proposalScreen,creditsScreen,epilogueDeparture,routeScene,donScene,toonClosureScene
 );
@@ -369,6 +388,14 @@ const interludesAfter=new Map([
   D('Жасмина','То есть ты собираешься охранять холодильник от самого себя?'),
   D('Каспер','Самый опасный нарушитель всегда рядом. Я предусмотрел всё!','Kas zadumka')
  ]}],
+ ['Парк «Лога»',{title:'Хороший доктор: случай с загадочной хромотой',persona:'doctor',lines:[
+  D('Жасмина','Доктор Шон, пациент поступил с жалобой на внезапную хромоту после прогулки. Нужно внимательно изучить симптомы.','Jas udivlen'),
+  D('Каспер','Я заметил, что он бережёт заднюю лапу, но следов повреждения нет. Возможно, причина не в самой лапе.','Kas zadumka'),
+  D('Жасмина','Ты сделал вывод слишком быстро. Сначала проверим поверхность, походку и реакцию на прикосновение.'),
+  D('Каспер','Я уже проверил. На лапе прилипла маленькая липкая травинка. Она тянула шерсть при каждом шаге.','Kas udivlen'),
+  D('Жасмина','Значит, диагноз — не травма, а досадная травинка. Хорошо, что мы не стали делать поспешных выводов.'),
+  D('Каспер','Элементарно… то есть медицински обоснованно! А теперь выпишем пациенту покой и дополнительную порцию паштета.','Kas smeh')
+ ]}],
  ['Другие приключения',{title:'Хогвартс: распределение по факультетам',lines:[
   D('Каспер','Я бы точно попал на факультет, где ценят смелость, хитрость и умение добывать еду.','Kas hitriy'),
   D('Жасмина','Когтевран — за любознательность. Хотя, боюсь, Распределяющая шляпа отправила бы тебя туда, где хранятся запасы корма.'),
@@ -376,7 +403,7 @@ const interludesAfter=new Map([
   D('Жасмина','Только не пытайся колдовать над моей миской.'),
   D('Каспер','Accio, паштет!','Kas zadumka')
  ]}],
- ['Второй секрет',{title:'Шерлок и дело о пропавшей улике',lines:[
+ ['Второй секрет',{title:'Шерлок и дело о пропавшей улике',persona:'sherlock',lines:[
   D('Жасмина','Элементарно, Каспер. Нужно сопоставить детали, а не хватать первую попавшуюся версию.','Jas zadumka'),
   D('Каспер','Шерлок бы мной гордился. Я тоже умею замечать важные следы. Например, крошки, ведущие к кухне.'),
   D('Жасмина','Это следы от твоего завтрака.'),
@@ -408,7 +435,7 @@ for(let i=0;i<screens.length;i++){
  const scene=screens[i];
  pacedScreens.push(scene);
  const interlude=interludesAfter.get(scene.title);
- if(interlude)pacedScreens.push({chapter:'Кошачий совет · Между делом',type:'dialogue',title:interlude.title,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'});
+ if(interlude)pacedScreens.push({chapter:'Кошачий совет · Между делом',type:'dialogue',title:interlude.title,persona:interlude.persona||null,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'});
 }
 screens.splice(0,screens.length,...pacedScreens);
 
@@ -788,11 +815,15 @@ function emotionCaption(file,speaker,mode){
 }
 function linesHTML(lines=[]){
  const revealIndex=screens.findIndex(scene=>scene.title==='Проверка связи');
+ const activePage=scenePages(screens[step])[pageIndex]||{};
+ const persona=activePage.persona||screens[step]?.persona||null;
+ const personaPortraits={doofperry:{casper:'Kasper fufel.jpg',jasmine:'Jas Perry.jpg'},sherlock:{casper:'Kas_sherlok.jpg',jasmine:'Jas_vatson.jpg'},doctor:{casper:'Kas doctor.jpg',jasmine:'Jas doctor.jpg'}};
  return `<div class="comic-dialogue">${lines.map((x,i)=>{
   const isCasper=x.speaker==='Каспер',isDon=x.speaker==='Дон Вася';
   const revealed=isCasper&&(step>revealIndex||(step===revealIndex&&/^Эх, разоблачила!/.test(x.text)));
   const mode=revealed?'bandit':'cute';
-  const portrait=isDon?'Don_vasy.jpg':(isCasper?(!revealed?'alice_image_2f0d8ba55a70a1b2.jpg':(x.emotion?x.emotion+'.jpg':'Kas hitriy')):(x.emotion?x.emotion+'.jpg':'alice_image_fbed2718991226de.jpg'));
+  const themed=persona?personaPortraits[persona]:null;
+  const portrait=isDon?'Don_vasy.jpg':(isCasper?(themed?.casper||(!revealed?'alice_image_2f0d8ba55a70a1b2.jpg':(x.emotion?x.emotion+'.jpg':'Kas hitriy'))):(themed?.jasmine||(x.emotion?x.emotion+'.jpg':'alice_image_fbed2718991226de.jpg')));
   const caption=emotionCaption(isCasper&&!revealed?null:x.emotion,x.speaker,mode),src=PHOTO_BASE+encodeURIComponent(portrait),laughClass=(!isCasper||revealed)&&/smeh/.test(x.emotion||'')?' is-laughing':'';
   return `<div class="comic-line ${isDon?'don':(isCasper?'casper':'jasmine')}" style="--line-i:${i}">
    <button class="cat-avatar secret-trigger" type="button" onclick="openPortrait('${src}','${esc(x.speaker)}','${esc(caption)}')" title="Открыть портрет в полном размере" aria-label="Увеличить портрет: ${esc(x.speaker)}"><img src="${src}" alt=""><span class="avatar-caption${laughClass}">${esc(caption)}</span></button>
