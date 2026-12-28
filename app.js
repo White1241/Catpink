@@ -459,7 +459,6 @@ else{
 const pacedScreens=[];
 for(let i=0;i<screens.length;i++){
  const scene=screens[i];
- pacedScreens.push(scene);
  if(scene.cinematicPersona)pacedScreens.push({chapter:'Чемоданчик · Перевоплощение',type:'personaTransform',title:'Первое перевоплощение',sceneId:'persona-reveal-opening-'+i,personaId:scene.persona,returning:false,button:'ПРОДОЛЖИТЬ'});
  pacedScreens.push(scene);
  if(scene.cinematicPersona)pacedScreens.push({chapter:'Чемоданчик · Возвращение',type:'personaTransform',title:'Возвращение к исходному облику',sceneId:'persona-return-opening-'+i,personaId:scene.persona,returning:true,button:'ВЕРНУТЬСЯ К ОПЕРАЦИИ'});
