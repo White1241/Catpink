@@ -57,7 +57,7 @@ let donDepartureDone=false;
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.2',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.3',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
@@ -502,7 +502,7 @@ const promiseScene={chapter:chapterMeta['3.4'].label,chapterId:'3.4',sceneId:'pr
  D('Жасмина','Каспер, за окном собирается гроза. Ты уверен, что выдержишь пост?'),
  D('Каспер','Гроза — не повод нарушать слово. Я обещал беречь наш дом и не оставлять тебя одну.','Kas nedoumeet'),
  D('Жасмина','Ты ведь можешь испугаться.'),
- D('Каспер','Могу. Но смелость не в том, чтобы ничего не бояться. А в том, чтобы не отступить, когда дал слово. И тебя я не брошу.','Kas zadumka'),
+ D('Каспер','Кот может быть маленьким, но его слово должно быть большим. И если уж ты пообещал защитить свой дом — не отступай, даже когда за дверью гроза.','Kas zadumka'),
  D('Жасмина','Тогда я останусь рядом. Дом — это не только стены. Это наша семья.'),
  D('Каспер','И пока мы вместе, наш дом под защитой. Пост не покидаем. Слово дано.','Kas hitriy')
 ],button:'ДАЛЬШЕ'};
