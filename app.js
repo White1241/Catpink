@@ -56,10 +56,11 @@ let activePersona=typeof savedProgress.activePersona==='string'?savedProgress.ac
 let returnUnlocked=!!savedProgress.returnUnlocked;
 let kasperRevealDone=false;
 let donDepartureDone=false;
+const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.6',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.7',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;activePersona=null;returnUnlocked=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
@@ -166,11 +167,11 @@ const banditScene={chapter:'Пролог · Пробуждение руково�
  D('Жасмина','Миледи, простите наш внеплановый подъём. С ним иначе нельзя.','Jas smushena'),
  D('Каспер','Правило номер один: не паниковать. Правило номер два: если паника началась — сделать вид, что так и задумано.','Kas smeh'),
  D('Жасмина','Кажется, операция в надёжных лапах. По крайней мере, лапы у него есть.'),
- D('Жасмина','Но сначала — само задание. Заказчик неизвестен даже нам.'),
- D('Каспер','Нам поручили особую операцию. Кто заказчик — засекречено. А цель… тоже секрет. Точнее, два секрета!','Kas hitriy'),
- D('Жасмина','Мы пока не знаем, что они означают и почему поручение передали именно нам.'),
- D('Каспер','Поэтому действуем по протоколу: сначала проверим Миледи по запаху, потом зададим вопросы.'),
- D('Жасмина','Только после успешной идентификации откроем семейный архив и получим полный доступ к операции.'),
+ D('Жасмина','Похоже, для нас оставили запечатанное поручение. Но сначала нужно подтвердить личность Миледи и открыть доступ к архиву.'),
+ D('Каспер','А потом узнаем, что за секретный груз нам прислали. Надеюсь, там есть что-нибудь съедобное.','Kas hitriy'),
+ D('Жасмина','Заказчик пока не представился. Остальное выясним после проверки.'),
+ D('Каспер','Сначала нюхаем, потом думаем. Хотя я обычно совмещаю оба процесса.'),
+ D('Жасмина','Только после успешной идентификации откроем семейный архив и продолжим операцию.'),
  D('Каспер','А я пока возьму всё под свой контроль. Ну, насколько это возможно.','Kas zadumka')
 ],button:'НАЧАТЬ ПРОВЕРКУ'};
 const sniffScene={chapter:'Этап 1 · Идентификация',type:'sniff',title:'Проверка по запаху',subtitle:'Прежде чем открыть архив, агенты должны убедиться, что перед ними действительно Миледи.',button:'ПОДТВЕРДИТЬ ЛИЧНОСТЬ'};
@@ -184,6 +185,16 @@ briefing.lines=[
  D('Каспер','Ладно. Но если что, я рядом. Буду поддерживать боевой дух и следить, чтобы никто не растерялся!','Kas zadumka')
 ];
 const accessScene={chapter:'Допуск подтверждён',type:'access',title:'ИДЕНТИФИКАЦИЯ ПРОЙДЕНА',subtitle:'ЛИЧНОСТЬ МИЛЕДИ ПОДТВЕРЖДЕНА · ДОСТУП К ОПЕРАЦИИ И СЕМЕЙНОМУ АРХИВУ ОТКРЫТ',button:'ОТКРЫТЬ СЕМЕЙНЫЙ АРХИВ'};
+const missionDeliveryScene={chapter:'Глава 1 · Необычное поручение',type:'dialogue',title:'Поручение от неизвестного нанимателя',sceneId:'anonymous-mission-delivery',lines:[
+ D('Жасмина','На связь вышел неизвестный заказчик. Ни имени, ни фотографии, ни обратного адреса. Только зашифрованный канал и запечатанный конверт.'),
+ D('Каспер','Обожаю секретность! Особенно когда вместе с ней выдают что-нибудь полезное. Надеюсь, там карта с маршрутом к самой большой миске в округе.','Kas zadumka'),
+ D('Жасмина','В поручении сказано: нам предстоит выполнить несколько отдельных заданий и найти две скрытые находки. Подробности будут открываться постепенно.'),
+ D('Каспер','Две находки? Значит, две улики, две победы и, возможно, две премии в паштете!','Kas smeh'),
+ D('Жасмина','Заказчик просит не пытаться выяснить его личность до завершения операции. Подпись заменена печатью: «НАНИМАТЕЛЬ ЗАСЕКРЕЧЕН».'),
+ D('Каспер','Очень скромно. Даже не написал, кому отправить счёт за переработки.'),
+ D('Жасмина','И это ещё не всё. Вместе с конвертом доставили отдельный чемоданчик. В сопроводительной записке сказано, что он может пригодиться во время заданий.'),
+ D('Каспер','Вот это уже похоже на нормальное снабжение! Сначала поручение, потом оборудование. Порядок люблю. Особенно если оборудование не кусается.','Kas hitriy')
+],button:'ОТКРЫТЬ ДОСТАВКУ'};
 const suitcaseScene={chapter:'Пролог · Неизвестное оборудование',type:'dialogue',title:'Чемоданчик доктора Фуфелшмерца',pages:[
  {lines:[
   D('Жасмина','Миледи, вместе с новым поручением нам доставили вот это. На чемоданчике написано: «Сверхсекретная разработка. Собственность доктора Фуфелшмерца».'),
@@ -193,7 +204,8 @@ const suitcaseScene={chapter:'Пролог · Неизвестное обору�
   D('Жасмина','Каспер, не трогай рычаг. Я сначала изучу схему. Здесь целых три переключателя, шкала неизвестного назначения, зелёная кнопка «Возврат к исходному состоянию»… и почему ещё одна подписана «Ой, всё»?'),
   D('Каспер','Зелёная кнопка выглядит полезной. Запомнил. Красную тоже запомнил. Особенно красную.','Kas zadumka')
  ]},
- {persona:'doofperry',lines:[
+],button:'ОТКРЫТЬ ЧЕМОДАНЧИК'};
+const doofPerryScene={chapter:'Пролог · Первое перевоплощение',type:'dialogue',title:'Первое срабатывание: Фуфелшмерц и Перри',persona:'doofperry',cinematicPersona:true,sceneId:'doof-perry-first-adventure',lines:[
   D('Каспер','Я только хотел проверить, светится ли красная кнопка… Ой. Кажется, чемоданчик сам себя включил!','Kas udivlen'),
   D('Жасмина','Каспер! Что ты нажал?! Почему вокруг нас столько дыма?!'),
   D('Каспер','Спокойствие! Я контролирую ситуацию. Хотя… почему у меня причёска безумного учёного? И где мой обычный хвостовой авторитет?!'),
@@ -201,9 +213,7 @@ const suitcaseScene={chapter:'Пролог · Неизвестное обору�
   D('Каспер','Подожди. На табличке написано: «Фуфелшмерц — Инатор. Режим тематического перевоплощения». Кажется, теперь я доктор Фуфелшмерц, а ты — Перри-утконос!'),
   D('Жасмина','Прекрасно. Ты злой гений, а я должна молча спасать мир от твоих изобретений?'),
   D('Каспер','Не обязательно молча. Можешь издавать утконосные звуки. А я тем временем разработаю… Инатор для превращения вкусняшек в бесконечные вкусняшки!','Kas hitriy'),
-  D('Жасмина','Вот теперь я точно поняла: чемоданчик опаснее, чем кажется. Зелёная кнопка должна вернуть прежний облик, но индикатор показывает: механизм возврата заклинило. Пока придётся оставаться в этих образах. И выяснить, как его разблокировать.')
- ]}
-],button:'ОТКРЫТЬ ЧЕМОДАНЧИК'};
+  D('Жасмина','Вот теперь я точно поняла: чемоданчик опаснее, чем кажется. Зелёная кнопка должна вернуть прежний облик, но индикатор показывает: механизм возврата заклинило. Пока придётся оставаться в этих образах. И выяснить, как его разблокировать.')],button:'РАЗОБРАТЬСЯ С ЧЕМОДАНЧИКОМ'};
 const birthdayAndrey={chapter:'Глава · Совместная жизнь',type:'photoDialogue',title:'День рождения Андрея',photo:'balloons',lines:[
  D('Жасмина','А вот и праздничный день Андрея! Такие моменты хочется сохранять в семейном архиве.'),
  D('Каспер','Праздник — это отлично. Особенно если после него остаётся что-нибудь вкусное. Я всегда готов к торжественной дегустации!','Kas zadumka'),
@@ -356,12 +366,13 @@ const secrets=[
 const archive=takeScreen('Архив воспоминаний');
 screens.splice(0,screens.length,
  originalScreens[0],wakeScene,toonScene,rolesScene,banditScene,
- takeScreen('Кто в доме главный?'),
- sniffScene,briefing,...oldQuizzes,accessScene,suitcaseScene,
+ missionDeliveryScene,suitcaseScene,doofPerryScene,
+ sniffScene,briefing,...oldQuizzes,accessScene,
  ...story,archive,...secrets,together,togetherStep,memory25,
  proposalScreen,creditsScreen,epilogueDeparture,routeScene,donScene,toonClosureScene
 );
 
+if(previousProgress.sceneId){const resumed=screens.findIndex(scene=>scene.sceneId===previousProgress.sceneId);if(resumed>=0)step=resumed;}
 if(previousProgress.progressVersion==='1.8.3'&&step>=screens.indexOf(suitcaseScene))step++;
 const unpacedScreens=[...screens];
 const legacySequence=unpacedScreens.filter(scene=>scene!==creditsScreen&&scene!==routeScene);
@@ -415,7 +426,7 @@ const interludesAfter=new Map([
   D('Жасмина','Только не пытайся колдовать над моей миской.'),
   D('Каспер','Accio, паштет!','Kas zadumka')
  ]}],
- ['Второй секрет',{title:'Шерлок и дело о пропавшей улике',persona:'sherlock',lines:[
+ ['Милое фото… и маленький секрет',{title:'Шерлок и дело о пропавшей улике',persona:'sherlock',lines:[
   D('Жасмина','Мы зашли в тупик: улики есть, а связать их воедино не получается. Может, пора попробовать чемоданчик?'),
   D('Каспер','Согласен. Переключатель «Дедуктивный режим» выглядит подозрительно подходящим. Только держись за усы!','Kas zadumka'),
   D('Жасмина','Каспер, ты опять нажал кнопку до того, как я закончила читать инструкцию…'),
@@ -449,8 +460,16 @@ const pacedScreens=[];
 for(let i=0;i<screens.length;i++){
  const scene=screens[i];
  pacedScreens.push(scene);
+ if(scene.cinematicPersona)pacedScreens.push({chapter:'Чемоданчик · Перевоплощение',type:'personaTransform',title:'Первое перевоплощение',sceneId:'persona-reveal-opening-'+i,personaId:scene.persona,returning:false,button:'ПРОДОЛЖИТЬ'});
+ pacedScreens.push(scene);
+ if(scene.cinematicPersona)pacedScreens.push({chapter:'Чемоданчик · Возвращение',type:'personaTransform',title:'Возвращение к исходному облику',sceneId:'persona-return-opening-'+i,personaId:scene.persona,returning:true,button:'ВЕРНУТЬСЯ К ОПЕРАЦИИ'});
  const interlude=interludesAfter.get(scene.title);
- if(interlude)pacedScreens.push({chapter:'Кошачий совет · Между делом',type:'dialogue',title:interlude.title,persona:interlude.persona||null,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'});
+ if(interlude){
+  const personaId=interlude.persona||null;
+  if(personaId)pacedScreens.push({chapter:'Чемоданчик · Перевоплощение',type:'personaTransform',title:'Смена облика',sceneId:'persona-reveal-'+personaId+'-'+i,personaId,returning:false,button:'ПРОДОЛЖИТЬ'});
+  pacedScreens.push({chapter:'Кошачий совет · Между делом',type:'dialogue',title:interlude.title,persona:personaId,lines:interlude.lines,button:'ПРОДОЛЖИТЬ'});
+  if(personaId)pacedScreens.push({chapter:'Чемоданчик · Возвращение',type:'personaTransform',title:'Возвращение к исходному облику',sceneId:'persona-return-'+personaId+'-'+i,personaId,returning:true,button:'ВЕРНУТЬСЯ К ОПЕРАЦИИ'});
+ }
 }
 screens.splice(0,screens.length,...pacedScreens);
 
@@ -792,6 +811,23 @@ function cinematicContent(id){
  return '<div class="cinematic-art"><div class="cinematic-scan"></div>'+cats+'<div class="cinematic-copy"><span>CAT PINK INTELLIGENCE · CLASSIFIED</span><h1>'+title+'</h1><p>'+subtitle+'</p><div class="cinematic-lines">'+words.map((w,i)=>'<div style="--line:'+i+'">'+w+'</div>').join('')+'</div></div><div class="cinematic-stamp">ОПЕРАЦИЯ «МИЛЕДИ»</div></div>';
 }
 function playKasperReveal(){if(document.getElementById('kasperRevealOverlay'))return;const overlay=document.createElement('div');overlay.id='kasperRevealOverlay';overlay.className='kasper-reveal-overlay';overlay.innerHTML='<div class="kasper-reveal-frame"><div class="kasper-reveal-label">АГЕНТ КАСПЕР · ЛИЧНОСТЬ ПОДТВЕРЖДАЕТСЯ</div><img class="kasper-mask-cute" src="'+PHOTO_BASE+'alice_image_2f0d8ba55a70a1b2.jpg" alt="Милый Каспер"><img class="kasper-mask-bandit" src="'+PHOTO_BASE+'Kas%20hitriy.jpg" alt="Каспер-бандит"><div class="kasper-reveal-caption">МАСКИРОВКА СНЯТА</div></div><button class="kasper-reveal-skip" type="button" onclick="finishKasperReveal()">ПРОДОЛЖИТЬ</button>';document.body.appendChild(overlay);overlay._finish=setTimeout(()=>finishKasperReveal(),4700)}function finishKasperReveal(){const overlay=document.getElementById('kasperRevealOverlay');if(!overlay||kasperRevealDone)return;clearTimeout(overlay._finish);kasperRevealDone=true;overlay.classList.add('kasper-reveal-exit');setTimeout(()=>{overlay.remove();if(screens[step]?.type==='kasperReveal')next()},520)}
+function playPersonaTransition(personaId,returning,sceneId){
+ if(completedPersonaTransitions.has(sceneId)||document.getElementById('personaTransitionOverlay'))return;
+ const pair=PERSONA_PORTRAITS[personaId];if(!pair)return;
+ const standard={casper:'Kas hitriy.jpg',jasmine:'IMG_20261224_003753_960.jpg'};
+ const from=returning?pair:standard,to=returning?standard:pair;
+ const overlay=document.createElement('div');overlay.id='personaTransitionOverlay';overlay.className='persona-cinematic-overlay'+(returning?' is-returning':'');
+ const cat=(key,label)=>'<div class="persona-cinematic-cat"><div class="persona-cinematic-flip"><img class="persona-cinematic-from" src="'+PHOTO_BASE+encodeURIComponent(from[key])+'" alt="'+label+' до превращения"><img class="persona-cinematic-to" src="'+PHOTO_BASE+encodeURIComponent(to[key])+'" alt="'+label+' после превращения"></div><span>'+label+'</span></div>';
+ overlay.innerHTML='<div class="persona-cinematic-kicker">МУЛЬТИВЕРСАЛЬНЫЙ ПЕРСОНАЖНО-ПЕРЕВОПЛОЩАТЕЛЬНЫЙ ЧЕМОДАН-ИНАТОР 3000</div><div class="persona-cinematic-pair">'+cat('casper','КАСПЕР')+cat('jasmine','ЖАСМИНА')+'</div><div class="persona-cinematic-caption">'+(returning?'ВОЗВРАТ К ИСХОДНОМУ ОБЛИКУ':'ПЕРЕВОПЛОЩЕНИЕ')+'</div><button class="persona-cinematic-skip" type="button" onclick="finishPersonaTransition()">ПРОДОЛЖИТЬ</button>';
+ document.body.appendChild(overlay);overlay._sceneId=sceneId;overlay._finish=setTimeout(finishPersonaTransition,5200);
+}
+function finishPersonaTransition(){
+ const overlay=document.getElementById('personaTransitionOverlay');if(!overlay)return;
+ clearTimeout(overlay._finish);const current=screens[step];completedPersonaTransitions.add(overlay._sceneId);
+ if(current?.type==='personaTransform'&&current.returning)activePersona=null;
+ overlay.classList.add('persona-cinematic-exit');
+ setTimeout(()=>{overlay.remove();saveProgress();if(screens[step]?.type==='personaTransform')next();},420);
+}
 function playDonDeparture(){if(document.getElementById('donDepartureOverlay'))return;const portrait=photos.donVasy||{},chair=photos.donChair||{};const portraitSrc=portrait.data||(PHOTO_BASE+(portrait.file||'Don_vasy.jpg'));const chairSrc=chair.data||'Kreslo.jpg';const overlay=document.createElement('div');overlay.id='donDepartureOverlay';overlay.className='don-departure-overlay';overlay.innerHTML='<div class="don-departure-stage"><div class="don-departure-title">ПОСЛЕДНЕЕ ПРОЩАНИЕ</div><img class="don-departure-chair" src="'+chairSrc+'" alt="Пустое кресло Дона Васи"><img class="don-departure-portrait" src="'+portraitSrc+'" alt="Дон Вася"><div class="don-departure-caption">ДОН ВАСЯ · МИССИЯ ВЫПОЛНЕНА</div></div><button class="don-departure-skip" type="button" onclick="finishDonDeparture()">ПРОДОЛЖИТЬ</button>';document.body.appendChild(overlay);overlay._finish=setTimeout(()=>finishDonDeparture(),3400)}
 function finishDonDeparture(){const overlay=document.getElementById('donDepartureOverlay');if(!overlay||donDepartureDone)return;clearTimeout(overlay._finish);donDepartureDone=true;overlay.classList.add('don-departure-exit');setTimeout(()=>{overlay.remove();if(screens[step]?.isDonEpilogue&&pageIndex===screens[step].pages.length-2){pageIndex++;saveProgress();render()}},420)}
 function replayCinematic(id){playCinematic(id,true)}
@@ -828,16 +864,16 @@ function emotionCaption(file,speaker,mode){
  if(file&&labels[file.replace('.jpg','')])return labels[file.replace('.jpg','')];
  return speaker==='Дон Вася'?'Дон Василий':(speaker==='Каспер'?(mode==='bandit'?'Каспер-бандит':'Милый Каспер'):'Жасмина');
 }
+const PERSONA_PORTRAITS={doofperry:{casper:'Kasper fufel.jpg',jasmine:'Jas Perry.jpg'},sherlock:{casper:'Kas_sherlok.jpg',jasmine:'Jas_vatson.jpg'},doctor:{casper:'Kas doctor.jpg',jasmine:'Jas doctor.jpg'},harryHermione:{casper:'Kasper Garry.jpg',jasmine:'Jas germiona.jpg'}};
 function linesHTML(lines=[]){
  const revealIndex=screens.findIndex(scene=>scene.title==='Проверка связи');
  const activePage=scenePages(screens[step])[pageIndex]||{};
  const persona=activePage.persona||screens[step]?.persona||activePersona||null;
- const personaPortraits={doofperry:{casper:'Kasper fufel.jpg',jasmine:'Jas Perry.jpg'},sherlock:{casper:'Kas_sherlok.jpg',jasmine:'Jas_vatson.jpg'},doctor:{casper:'Kas doctor.jpg',jasmine:'Jas doctor.jpg'},harryHermione:{casper:'Kasper Garry.jpg',jasmine:'Jas germiona.jpg'}};
  return `<div class="comic-dialogue">${lines.map((x,i)=>{
   const isCasper=x.speaker==='Каспер',isDon=x.speaker==='Дон Вася';
   const revealed=isCasper&&(step>revealIndex||(step===revealIndex&&/^Эх, разоблачила!/.test(x.text)));
   const mode=revealed?'bandit':'cute';
-  const themed=persona?personaPortraits[persona]:null;
+  const themed=persona?PERSONA_PORTRAITS[persona]:null;
   const portrait=isDon?'Don_vasy.jpg':(isCasper?(themed?.casper||(!revealed?'alice_image_2f0d8ba55a70a1b2.jpg':(x.emotion?x.emotion+'.jpg':'Kas hitriy'))):(themed?.jasmine||(x.emotion?x.emotion+'.jpg':'alice_image_fbed2718991226de.jpg')));
   const caption=emotionCaption(isCasper&&!revealed?null:x.emotion,x.speaker,mode),src=PHOTO_BASE+encodeURIComponent(portrait),laughClass=(!isCasper||revealed)&&/smeh/.test(x.emotion||'')?' is-laughing':'';
   return `<div class="comic-line ${isDon?'don':(isCasper?'casper':'jasmine')}" style="--line-i:${i}">
@@ -869,6 +905,7 @@ function currentPageCount(s){return Array.isArray(s.pages)||s.type==='photoDialo
 function sniffIdentity(){if(sniffPassed)return;sniffPassed=true;saveProgress();render()}
 function next(){
  const current=screens[step];
+ if(current?.type==='personaTransform'&&!completedPersonaTransitions.has(current.sceneId)){finishPersonaTransition();return;}
  if(current?.type==='kasperReveal'&&!kasperRevealDone)return;
  if(current?.isDonEpilogue&&pageIndex===current.pages.length-2&&!donDepartureDone){playDonDeparture();return;}
  if(current?.type==='sniff'&&!sniffPassed)return;
@@ -880,22 +917,23 @@ function next(){
 }
 function back(){
  const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();donDepartureDone=false;}
- const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();kasperRevealDone=false;}
+ const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();kasperRevealDone=false;}const personaOverlay=document.getElementById('personaTransitionOverlay');if(personaOverlay){clearTimeout(personaOverlay._finish);personaOverlay.remove();}
  if(pageIndex>0){if(screens[step]?.isDonEpilogue&&pageIndex===screens[step].pages.length-1)donDepartureDone=false;pageIndex--;saveProgress();render();return;}
  if(step>0){step--;pageIndex=Math.max(0,currentPageCount(screens[step])-1);if(screens[step]?.type==='kasperReveal')kasperRevealDone=false;saveProgress();render()}
 }
-function goHome(){const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();}donDepartureDone=false;const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
+function goHome(){const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();}donDepartureDone=false;const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}const personaOverlay=document.getElementById('personaTransitionOverlay');if(personaOverlay){clearTimeout(personaOverlay._finish);personaOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
 function personaLabel(id){return ({doofperry:'Фуфелшмерц и Перри',sherlock:'Шерлок и Ватсон',doctor:'Шон и Леа',harryHermione:'Гарри и Гермиона'})[id]||'Тематический образ'};
-function returnToOriginal(){if(!activePersona||!returnUnlocked)return;activePersona=null;saveProgress();render()}
+function returnToOriginal(){return false;}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
  const canNext=step<screens.length-1&&!(s.type==='kasperReveal'&&!kasperRevealDone)&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined)&&!gameNeedsCompletion(s);
- const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex<s.pages.length-1?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
- return `${activePersona&&returnUnlocked?`<div class="persona-return-wrap"><span>АКТИВНЫЙ ОБРАЗ · ${esc(personaLabel(activePersona))}</span><button type="button" class="persona-return" onclick="returnToOriginal()">↩ ВЕРНУТЬ ОБЫЧНЫЙ ОБЛИК</button></div>`:''}<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
+ const nextLabel=s.type==='personaTransform'?(s.returning?'ЗАВЕРШИТЬ ВОЗВРАТ':'ПРОДОЛЖИТЬ ПРЕВРАЩЕНИЕ'):s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex<s.pages.length-1?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
+ return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
 function render(){
  const s=screens[step];pageIndex=Math.min(pageIndex,currentPageCount(s)-1);
+ if(s.type==='personaTransform'&&!s.returning)activePersona=s.personaId;
  const pagePersona=scenePages(s)[pageIndex]?.persona||s.persona||null;if(pagePersona)activePersona=pagePersona;
  if(s.title==='Появление Жасмины'&&activePersona)returnUnlocked=true;
  label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;
@@ -904,6 +942,7 @@ function render(){
  if(s.type==='hero')html+=`<div class="hero-content"><div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · НЕОБЫЧНЫЙ КВЕСТ</div><p class="fullscreen-home-reminder">Перед началом нажми ⛶ вверху справа — так все элементы точно поместятся на экране.</p><div class="home-actions"><button class="home-games-button" type="button" onclick="openGameHub()">🎮 ИГРОВОЙ УГОЛОК · МИНИ-ИГРЫ</button><div class="quick-chapters"><span>БЫСТРЫЙ ПЕРЕХОД ПО ГЛАВАМ</span><div>${quickChapterTargets.map(x=>`<button type="button" onclick="jumpToChapter(${x.index})">${esc(x.label)}</button>`).join('')}</div></div></div></div>`;
  else if(s.type==='sniff')html+=`<div class="identity-stage"><div class="identity-cats"><div><img src="${PHOTO_BASE}alice_image_2f0d8ba55a70a1b2.jpg" alt="Каспер"><b>АГЕНТ КАСПЕР</b></div><div><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><b>АГЕНТ ЖАСМИНА</b></div></div><div class="identity-copy"><span class="eyebrow">БИОМЕТРИЧЕСКИЙ ПРОТОКОЛ · НОСОВОЙ СКАНЕР</span><h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p><p class="sniff-dialogue">${sniffPassed?'Каспер: Запах подтверждён! Это наша Миледи. Пропускаем в архив!':'Жасмина: Миледи, не двигайтесь… Каспер, работай носом! Каспер: Проверяю… знакомый запах, знакомая Миледи. Похоже, это она!'}</p>${sniffPassed?'<div class="identity-stamp">✓ ЛИЧНОСТЬ ПОДТВЕРЖДЕНА</div>':'<button class="identity-action" type="button" onclick="sniffIdentity()">🐾 ПРОЙТИ ОБНЮХИВАНИЕ</button>'}</div></div>`;
  else if(s.type==='access')html+=`<div class="access-stage"><div class="access-radar">🐾</div><div class="access-kicker">CAT PINK INTELLIGENCE · CLASSIFIED</div><h1>${esc(s.title)}</h1><div class="access-lines"><span>ЛИЧНОСТЬ: МИЛЕДИ — ПОДТВЕРЖДЕНА</span><span>БИОМЕТРИЯ: НОСОВОЙ СКАНЕР — OK</span><span>ТЕСТ ЗНАНИЙ: ПРОЙДЕН</span><span>УРОВЕНЬ ДОСТУПА: СЕКРЕТНЫЙ</span></div><p>${esc(s.subtitle)}</p><div class="access-final">МИССИЯ НАЧИНАЕТСЯ</div><div class="access-signature">РУКОВОДИТЕЛЬ ОПЕРАЦИИ: КАСПЕР-БАНДИТ · АНАЛИТИК: ЖАСМИНА</div></div>`;
+ else if(s.type==='personaTransform')html+=`<div class="persona-transition-stage"><div class="eyebrow">МУЛЬТИВЕРСАЛЬНЫЙ ЧЕМОДАН-ИНАТОР 3000</div><h2>${esc(s.returning?'ВОЗВРАТ К ИСХОДНОМУ ОБЛИКУ':'ПЕРЕВОПЛОЩЕНИЕ АКТИВИРОВАНО')}</h2><p>${esc(s.returning?'Механизм разворачивает изменения. Каспер и Жасмина снова становятся собой.':'Два исходных образа меняются на новых персонажей. Кто же выйдет из дыма?')}</p><span>⏳ Кинематографическая смена образа</span></div>`;
  else if(s.type==='gameMemory')html+=gameHTML(s);
  else if(s.type==='kasperReveal')html+=`<div class="kasper-reveal-stage"><span class="eyebrow">СЕКРЕТНАЯ ЛИЧНОСТЬ АГЕНТА</span><p>Маскировка нестабильна…</p><div class="kasper-reveal-hint">Сейчас всё станет ясно.</div></div>`;
  else if(s.type==='final')html+=`<div class="hero-content final-hero"><div class="final-agents"><div class="final-agent"><img src="${PHOTO_BASE}Kas%20hitriy.jpg" alt="Каспер"><span>КАСПЕР</span></div><div class="final-seal">🐾<small>ОПЕРАЦИЯ</small><b>МИЛЕДИ</b><small>ДОКЛАД ПРИНЯТ</small></div><div class="final-agent"><img src="${PHOTO_BASE}alice_image_fbed2718991226de.jpg" alt="Жасмина"><span>ЖАСМИНА</span></div></div><div class="final-text">${esc(s.title)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДЕЛО ЗАКРЫТО · СЕКРЕТОВ НАЙДЕНО ${eggFinds.length} ИЗ ${Object.keys(EASTER_EGGS).length}</div><p class="final-thanks">Спасибо, что прошли эту историю вместе с нами.</p></div>`;
@@ -923,6 +962,7 @@ function render(){
  if(s.animationId)html+=`<button class="replay-cinematic" type="button" onclick="replayCinematic('${s.animationId}')">↻ ПОВТОРИТЬ АНИМАЦИЮ</button>`;
  html+=`</div>`;app.innerHTML=html;saveProgress();if(s.animationId&&!playedCinematics.has(s.animationId))playCinematic(s.animationId);
  if(s.type==='kasperReveal'&&!kasperRevealDone)playKasperReveal();
+ if(s.type==='personaTransform')playPersonaTransition(s.personaId,!!s.returning,s.sceneId);
 }
 document.getElementById('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 // Hidden editor: open with ?admin=1, #admin, or tap the brand five times.
