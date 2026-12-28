@@ -738,3 +738,12 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 @keyframes personaFlipIn{0%{opacity:0;transform:rotateY(-90deg) scale(.88)}65%{opacity:1;transform:rotateY(0) scale(1.04)}100%{opacity:1;transform:rotateY(0) scale(1)}}
 @media(max-width:700px){.persona-cinematic-overlay{padding:14px;gap:12px}.persona-cinematic-pair{width:96vw;height:58vh;gap:6px}.persona-cinematic-flip img{max-width:48vw;max-height:48vh}.persona-cinematic-kicker{font-size:8px;line-height:1.4}.persona-cinematic-caption{font-size:16px}.persona-cinematic-cat>span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.persona-cinematic-from,.persona-cinematic-to{animation-duration:.01ms;animation-delay:0ms}.persona-cinematic-to{opacity:1;transform:none}.persona-cinematic-from{opacity:0}}
+
+
+/* v1.8.8 — clean restart and a distinct reserve-agent avatar. */
+.home-new-story-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;padding:13px 22px;border:1px solid #b66b88;border-radius:999px;background:linear-gradient(135deg,#a95678,#7f3c5a);color:#fff;font-weight:950;letter-spacing:.07em;box-shadow:0 8px 22px #9c59751c;cursor:pointer}
+.home-new-story-button:hover,.home-new-story-button:focus-visible{transform:translateY(-2px);outline:3px solid #d88daa66;outline-offset:3px}
+.agent-avatar{display:grid;place-items:center;font-size:clamp(22px,2.4vw,36px);background:linear-gradient(145deg,#293847,#101820);color:#f5d6e2;border-color:#d6a0b7}
+.comic-line.andrey{grid-template-columns:clamp(48px,5.5vw,76px) minmax(0,1fr)}
+.comic-line.andrey .bubble{border-left:5px solid #5b7387;background:linear-gradient(145deg,#f8fbff,#edf2f7)}
+@media(max-width:700px){.home-new-story-button{width:100%;max-width:340px;padding:12px 14px;font-size:12px}.agent-avatar{font-size:22px}.comic-line.andrey{grid-template-columns:42px minmax(0,1fr)}}
