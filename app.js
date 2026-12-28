@@ -590,6 +590,7 @@ const preStoryScreens=screens.slice(0,firstStoryIndex);
 const prefixBeforeQuestions=preStoryScreens.slice(0,preStoryScreens.indexOf(briefing)+1);
 const homeBossScene=takeScreen('Кто в доме главный?');
 for(const scene of [missionDeliveryScene,suitcaseScene,doofPerryScene])setChapter(scene,'1');
+for(const scene of prefixBeforeQuestions.filter(item=>item.type==='personaTransform'))setChapter(scene,'1');
 const prefixStart=prefixBeforeQuestions.filter(scene=>scene!==homeBossScene);
 // Проверка связи остаётся в самом начале операции, перед биометрической проверкой.
 prefixStart.splice(prefixStart.indexOf(banditScene)+1,0,takeScreen('Проверка связи'));
