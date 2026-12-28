@@ -52,13 +52,15 @@ let foundBoxes=Array.isArray(savedProgress.foundBoxes)?savedProgress.foundBoxes.
 let sniffPassed=!!(savedProgress.sniffPassed??legacyV3Progress.sniffPassed??legacyProgress.sniffPassed);
 let eggFinds=Array.isArray(savedProgress.eggFinds)?savedProgress.eggFinds:(Array.isArray(legacyV3Progress.eggFinds)?legacyV3Progress.eggFinds:(Array.isArray(legacyProgress.eggFinds)?legacyProgress.eggFinds:[]));
 let pageIndex=Number.isInteger(previousProgress.pageIndex)?Math.max(0,previousProgress.pageIndex):0;
+let activePersona=typeof savedProgress.activePersona==='string'?savedProgress.activePersona:null;
+let returnUnlocked=!!savedProgress.returnUnlocked;
 let kasperRevealDone=false;
 let donDepartureDone=false;
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.5',gameProgress}))}catch(e){console.warn('Progress could not be saved',e)}}
-function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;saveProgress();render()}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.6',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];sniffPassed=false;activePersona=null;returnUnlocked=false;saveProgress();render()}
 const D=(speaker,text,emotion=null)=>({speaker,text,emotion});
 const P=(id)=>({photo:id});
 const Q=(question,options,after)=>({question,options,after});
@@ -188,7 +190,8 @@ const suitcaseScene={chapter:'Пролог · Неизвестное обору�
   D('Каспер','Доктор кто? Фуфел… шмерц? Звучит как специалист по очень сложным вопросам. Или по очень вкусным шмерцам.','Kas zadumka'),
   D('Жасмина','Здесь ещё записка: «Внутри находится Мультиверсальный Персонажно-Перевоплощательный Чемодан-Инатор 3000. Не нажимать все кнопки одновременно. Особенно большую красную».'),
   D('Каспер','То есть маленькие нажимать можно? Отлично. Я уже вижу, что инструкция составлена для людей без фантазии.','Kas hitriy'),
-  D('Жасмина','Каспер, не трогай рычаг. Я сначала изучу схему. Здесь целых три переключателя, шкала неизвестного назначения и… почему кнопка подписана «Ой, всё»?')
+  D('Жасмина','Каспер, не трогай рычаг. Я сначала изучу схему. Здесь целых три переключателя, шкала неизвестного назначения, зелёная кнопка «Возврат к исходному состоянию»… и почему ещё одна подписана «Ой, всё»?'),
+  D('Каспер','Зелёная кнопка выглядит полезной. Запомнил. Красную тоже запомнил. Особенно красную.','Kas zadumka')
  ]},
  {persona:'doofperry',lines:[
   D('Каспер','Я только хотел проверить, светится ли красная кнопка… Ой. Кажется, чемоданчик сам себя включил!','Kas udivlen'),
@@ -198,7 +201,7 @@ const suitcaseScene={chapter:'Пролог · Неизвестное обору�
   D('Каспер','Подожди. На табличке написано: «Фуфелшмерц — Инатор. Режим тематического перевоплощения». Кажется, теперь я доктор Фуфелшмерц, а ты — Перри-утконос!'),
   D('Жасмина','Прекрасно. Ты злой гений, а я должна молча спасать мир от твоих изобретений?'),
   D('Каспер','Не обязательно молча. Можешь издавать утконосные звуки. А я тем временем разработаю… Инатор для превращения вкусняшек в бесконечные вкусняшки!','Kas hitriy'),
-  D('Жасмина','Вот теперь я точно поняла: чемоданчик опаснее, чем кажется. И нам придётся выяснить, как возвращать прежний облик.')
+  D('Жасмина','Вот теперь я точно поняла: чемоданчик опаснее, чем кажется. Зелёная кнопка должна вернуть прежний облик, но индикатор показывает: механизм возврата заклинило. Пока придётся оставаться в этих образах. И выяснить, как его разблокировать.')
  ]}
 ],button:'ОТКРЫТЬ ЧЕМОДАНЧИК'};
 const birthdayAndrey={chapter:'Глава · Совместная жизнь',type:'photoDialogue',title:'День рождения Андрея',photo:'balloons',lines:[
@@ -463,7 +466,7 @@ function appendStoryBridge(title, lines){
  ['Начало вашей истории',[['Жасмина','И с этого маленького начала всё постепенно стало нашей общей историей. А потом в доме появился один очень деятельный котёнок.']]],
  ['Появление Каспера',[['Каспер','А помнишь, Миледи, я ведь с самого начала хотел всё исследовать. Особенно то, что шевелится, шуршит или подозрительно лежит без присмотра.','Kas zadumka'],['Жасмина','И однажды под твой пристальный контроль попала обычная перчатка.']]],
  ['Битва с перчаткой',[['Каспер','Эх, вот бы все мои противники были такими же безобидными. Хотя тогда было бы не так интересно!','Kas smeh'],['Жасмина','Но одной паре лап в доме стало скучновато. И вскоре у нас появилась я.']]],
- ['Появление Жасмины',[['Жасмина','С тех пор мы учились жить вместе. Правда, наши представления о знакомстве с окружающим миром так и остались разными.'],['Каспер','А я до сих пор считаю: в гостях надо обязательно проверить все миски. Вдруг там вкуснее!','Kas zadumka']]],
+ ['Появление Жасмины',[['Жасмина','С тех пор мы учились жить вместе. Правда, наши представления о знакомстве с окружающим миром так и остались разными.'],['Каспер','А я до сих пор считаю: в гостях надо обязательно проверить все миски. Вдруг там вкуснее!','Kas zadumka'],['Жасмина','Кстати, я наконец разобралась со схемой чемоданчика. Нашла фиксатор возвратного механизма и сняла блокировку. Зелёная кнопка теперь должна работать.'],['Каспер','То есть мы можем вернуться в обычный облик? Жаль, я уже привык к этой причёске.','Kas smeh'],['Жасмина','Можем. Когда захотим. Только, пожалуйста, больше не нажимай ничего без меня.']]],
  ['День рождения Жасмины',[['Жасмина','А вот помнишь, Миледи, как мы отмечали мой день рождения? Всё было так уютно. Но следующий праздник кое-кто уже ждал с особым размахом.']]],
  ['Домашние посиделки',[['Жасмина','Эх, как же хорошо иногда просто посидеть всем вместе. Хотелось бы, чтобы таких спокойных вечеров было побольше.'],['Каспер','Спокойных — это пока я не решил, что твоя подушка выглядит удобнее моей!','Kas smeh']]],
  ['Личное пространство',[['Жасмина','В наше время каждый в доме считал себя главным по-своему. И кое-кто даже проводил собственные выборы.','Jas zadumka']]],
@@ -828,7 +831,7 @@ function emotionCaption(file,speaker,mode){
 function linesHTML(lines=[]){
  const revealIndex=screens.findIndex(scene=>scene.title==='Проверка связи');
  const activePage=scenePages(screens[step])[pageIndex]||{};
- const persona=activePage.persona||screens[step]?.persona||null;
+ const persona=activePage.persona||screens[step]?.persona||activePersona||null;
  const personaPortraits={doofperry:{casper:'Kasper fufel.jpg',jasmine:'Jas Perry.jpg'},sherlock:{casper:'Kas_sherlok.jpg',jasmine:'Jas_vatson.jpg'},doctor:{casper:'Kas doctor.jpg',jasmine:'Jas doctor.jpg'},harryHermione:{casper:'Kasper Garry.jpg',jasmine:'Jas germiona.jpg'}};
  return `<div class="comic-dialogue">${lines.map((x,i)=>{
   const isCasper=x.speaker==='Каспер',isDon=x.speaker==='Дон Вася';
@@ -883,14 +886,18 @@ function back(){
 }
 function goHome(){const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();}donDepartureDone=false;const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
+function personaLabel(id){return ({doofperry:'Фуфелшмерц и Перри',sherlock:'Шерлок и Ватсон',doctor:'Шон и Леа',harryHermione:'Гарри и Гермиона'})[id]||'Тематический образ'};
+function returnToOriginal(){if(!activePersona||!returnUnlocked)return;activePersona=null;saveProgress();render()}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
  const canNext=step<screens.length-1&&!(s.type==='kasperReveal'&&!kasperRevealDone)&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined)&&!gameNeedsCompletion(s);
  const nextLabel=s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex<s.pages.length-1?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
- return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
+ return `${activePersona&&returnUnlocked?`<div class="persona-return-wrap"><span>АКТИВНЫЙ ОБРАЗ · ${esc(personaLabel(activePersona))}</span><button type="button" class="persona-return" onclick="returnToOriginal()">↩ ВЕРНУТЬ ОБЫЧНЫЙ ОБЛИК</button></div>`:''}<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
 function render(){
  const s=screens[step];pageIndex=Math.min(pageIndex,currentPageCount(s)-1);
+ const pagePersona=scenePages(s)[pageIndex]?.persona||s.persona||null;if(pagePersona)activePersona=pagePersona;
+ if(s.title==='Появление Жасмины'&&activePersona)returnUnlocked=true;
  label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;
  
  let html=`<div class="screen tv-screen ${s.type==='hero'||s.type==='final'?'center':''} ${s.type==='final'?'final-screen':''}"><div class="tv-heading"><div class="eyebrow">${esc(s.chapter||'CAT PINK')}</div><div class="screen-index"><span>ДЕЛО № 0807</span><span>${String(step+1).padStart(2,'0')} / ${String(screens.length).padStart(2,'0')}${currentPageCount(s)>1&&!s.isDonEpilogue?' · '+(pageIndex+1)+'/'+currentPageCount(s):''}</span></div>${s.title&&s.type!=='hero'&&s.type!=='final'?'<h1 class="scene-title">'+esc(s.title)+'</h1>':''}</div>`;
