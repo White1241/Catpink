@@ -35,7 +35,8 @@ const initialPhotos={
   fastSpyJasmine:{title:'Жасмина — агент 007',file:'5.jpg',caption:'Новый образ Жасмины'},
   pursuitChase:{title:'Погоня синдиката',file:'6.jpg',caption:'Каспер за рулём, Жасмина отбивается'},
   pursuitTrap:{title:'Ловушка для синдиката',file:'7.jpg',caption:'Роботы втягиваются в клубки пряжи'},
-  baronCaptured:{title:'Барон Шипун обезврежен',file:'8.jpg',caption:'Барон и его помощники связаны пряжей'}
+  baronCaptured:{title:'Барон Шипун обезврежен',file:'8.jpg',caption:'Барон и его помощники связаны пряжей'},
+  baronCaughtAftermath:{title:'Барон пытается выбраться из ниток',file:'Konec.jpg',caption:'После титров: Барон всё ещё пытается распутаться'}
 };
 let photos=loadPhotos();
 const defaultGallery=['coupleStart','coupleWalk','beach','balloons','newYear','parkLoga','horses','catsTogether','coupleFinal'];
@@ -68,7 +69,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.0',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.1',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -643,7 +644,10 @@ const pursuitScenes=[
  {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'photoDialogue',title:'Засада синдиката «Тихий Пшик»',sceneId:'syndicate-first-appearance',photo:'syndicateBaron',lines:[
   D('Жасмина','Похоже, предупреждение заказчика было не напрасным. Это синдикат «Тихий Пшик»!'),
   D('Каспер','А рыжий господин с моноклем — Барон Шипун. И у него целая бригада бытовой техники!','Kas udivlen'),
-  D('Барон Шипун','Вот они! Не упустите агентов! За мной, команда!'),
+  D('Барон Шипун','Вот вы где! Наконец-то я вас нашёл!'),
+  D('Барон Шипун','Мне нужны сведения о семейных ценностях. Где их искать? Где находятся тайники? Говорите — и, возможно, я проявлю великодушие.'),
+  D('Каспер','А мы-то думали, вы просто хотели познакомиться. Но семейные секреты мы не выдаём!','Kas hitriy'),
+  D('Барон Шипун','Тогда придётся выяснить всё другим способом. За мной, команда!'),
   D('Жасмина','Барон охотится за семейными ценностями и тайниками. Нельзя позволить им опередить нас.'),
   D('Каспер','Тогда пора делать ноги. Или лапы. В общем, уходим!')
  ],button:'БЕЖАТЬ!'},
@@ -689,7 +693,7 @@ const pursuitScenes=[
  {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'personaTransform',title:'Возвращение к исходному облику',sceneId:'persona-return-fastspy',personaId:'fastspy',returning:true,button:'ВЕРНУТЬСЯ К ОПЕРАЦИИ'}
 ];
 pursuitScenes.forEach(scene=>setChapter(scene,'3.5'));
-const postCreditsScene={chapter:chapterMeta['6'].label,chapterId:'6',type:'photoDialogue',title:'После титров: план Б Барона',sceneId:'bonus-after-credits-tihiy-pshik',photo:'baronCaptured',lines:[
+const postCreditsScene={chapter:chapterMeta['6'].label,chapterId:'6',type:'photoDialogue',title:'После титров: план Б Барона',sceneId:'bonus-after-credits-tihiy-pshik',photo:'baronCaughtAftermath',lines:[
  D('Барон Шипун','Они думают, что победили? Синдикат «Тихий Пшик» ещё вернётся!'),
  D('Барон Шипун','Робот, подай резервную газировку. Запускаем план Б!'),
  D('Робот-пылесос','Пиип-пиип!'),
@@ -982,15 +986,15 @@ function linesHTML(lines=[]){
  const activePage=scenePages(screens[step])[pageIndex]||{};
  const persona=activePage.persona||screens[step]?.persona||activePersona||null;
  return `<div class="comic-dialogue">${lines.map((x,i)=>{
-  const isCasper=x.speaker==='Каспер',isDon=x.speaker==='Дон Вася',isAndrey=x.speaker==='Андрей';
+  const isCasper=x.speaker==='Каспер',isDon=x.speaker==='Дон Вася',isAndrey=x.speaker==='Андрей',isBaron=x.speaker==='Барон Шипун';
   const revealed=isCasper&&(step>revealIndex||(step===revealIndex&&/^Эх, разоблачила!/.test(x.text)));
   const mode=revealed?'bandit':'cute';
   const themed=persona?PERSONA_PORTRAITS[persona]:null;
   const expression=persona?PERSONA_EMOTION_PORTRAITS[persona]?.[isCasper?'casper':'jasmine']?.[x.emotion]:null;
-  const portrait=isDon?'Don_vasy.jpg':(isAndrey?null:(isCasper?(expression||themed?.casper||(!revealed?'alice_image_2f0d8ba55a70a1b2.jpg':(CASPER_EMOTION_PORTRAITS[x.emotion]||STANDARD_PORTRAITS.casper))):(expression||themed?.jasmine||JASMINE_EMOTION_PORTRAITS[x.emotion]||STANDARD_PORTRAITS.jasmine)));
-  const caption=emotionCaption(isCasper&&!revealed?null:x.emotion,x.speaker,mode),src=portrait?PHOTO_BASE+encodeURIComponent(portrait):'',fallback=PHOTO_BASE+encodeURIComponent(isCasper?STANDARD_PORTRAITS.casper:STANDARD_PORTRAITS.jasmine),laughClass=(!isCasper||revealed)&&/smeh/.test(x.emotion||'')?' is-laughing':'';
+  const portrait=isDon?'Don_vasy.jpg':(isAndrey?null:(isBaron?'1.jpg':(isCasper?(expression||themed?.casper||(!revealed?'alice_image_2f0d8ba55a70a1b2.jpg':(CASPER_EMOTION_PORTRAITS[x.emotion]||STANDARD_PORTRAITS.casper))):(expression||themed?.jasmine||JASMINE_EMOTION_PORTRAITS[x.emotion]||STANDARD_PORTRAITS.jasmine))));
+  const caption=isBaron?'Барон Шипун':emotionCaption(isCasper&&!revealed?null:x.emotion,x.speaker,mode),src=portrait?PHOTO_BASE+encodeURIComponent(portrait):'',fallback=PHOTO_BASE+encodeURIComponent(isBaron?'1.jpg':(isCasper?STANDARD_PORTRAITS.casper:STANDARD_PORTRAITS.jasmine)),laughClass=(!isCasper||revealed)&&/smeh/.test(x.emotion||'')?' is-laughing':'';
   const avatar=isAndrey?'<div class="cat-avatar agent-avatar" aria-label="Секретный агент Андрей">🕶️</div>':`<button class="cat-avatar secret-trigger" type="button" onclick="openPortrait('${src}','${esc(x.speaker)}','${esc(caption)}')" title="Открыть портрет в полном размере" aria-label="Увеличить портрет: ${esc(x.speaker)}"><img src="${src}" alt="" onerror="this.onerror=null;this.src='${fallback}'"><span class="avatar-caption${laughClass}">${esc(caption)}</span></button>`;
-  return `<div class="comic-line ${isDon?'don':(isAndrey?'andrey':(isCasper?'casper':'jasmine'))}" style="--line-i:${i}">
+  return `<div class="comic-line ${isDon?'don':(isAndrey?'andrey':(isCasper?'casper':'jasmine'))}${isBaron?' baron':''}" style="--line-i:${i}">
    ${avatar}
    <div class="bubble"><span class="speaker">${esc(x.speaker)}<button class="egg-tap" type="button" onclick="findEasterEgg('${esc(x.speaker)}')" aria-label="Проверить секрет от ${esc(x.speaker)}">🐾</button></span>${esc(x.text)}</div>
   </div>`;
