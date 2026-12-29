@@ -747,3 +747,10 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .comic-line.andrey{grid-template-columns:clamp(48px,5.5vw,76px) minmax(0,1fr)}
 .comic-line.andrey .bubble{border-left:5px solid #5b7387;background:linear-gradient(145deg,#f8fbff,#edf2f7)}
 @media(max-width:700px){.home-new-story-button{width:100%;max-width:340px;padding:12px 14px;font-size:12px}.agent-avatar{font-size:22px}.comic-line.andrey{grid-template-columns:42px minmax(0,1fr)}}
+
+/* v1.9.2 — dedicated robot-vacuum dialogue avatar. */
+.robot-vacuum-avatar{display:grid;place-items:center;align-content:center;gap:2px;background:linear-gradient(145deg,#e7edf0,#c6d1d6);border-color:#71838d;color:#263640;overflow:hidden}
+.robot-vacuum-avatar svg{display:block;width:82%;height:72%;max-height:58px}
+.robot-vacuum-avatar .avatar-caption{position:static;display:block;font-size:clamp(7px,.65vw,10px);line-height:1.1;color:#263640;background:transparent;text-shadow:none;padding:0 2px}
+.robot-vacuum-line .bubble{border-left:5px solid #71838d;background:linear-gradient(145deg,#f5f8f9,#e8eef0)}
+@media(max-width:700px){.robot-vacuum-avatar svg{width:78%;height:68%}.robot-vacuum-avatar .avatar-caption{font-size:7px}}
