@@ -27,7 +27,15 @@ const initialPhotos={
   repair:{title:'Ремонт: старые обои и проделки Каспера',file:'',caption:'Каспер проводит свою экспертизу интерьера'},
   cityWalk:{title:'Прогулка в ЦПКиО после ремонта',file:'IMG_20240907_192809.jpg',caption:'Прогулка после поклейки новых обоев'},
   birthdayJasmine:{title:'День рождения Жасмины',file:'Jasmine_1god.jpg',caption:'Первый день рождения Жасмины — одна свечка на тортике'},
-  birthdayKasper:{title:'День рождения Каспера',file:'Kasper_2goda.jpg',caption:'День рождения Каспера — две свечки на тортике'}
+  birthdayKasper:{title:'День рождения Каспера',file:'Kasper_2goda.jpg',caption:'День рождения Каспера — две свечки на тортике'},
+  syndicateBaron:{title:'Барон Шипун и синдикат «Тихий Пшик»',file:'1.jpg',caption:'Первое появление Барона Шипуна'},
+  escapeCar:{title:'Побег на спортивной машинке',file:'2.jpg',caption:'Каспер и Жасмина уходят от преследователей'},
+  deviceSwitches:{title:'Два режима чемоданчика',file:'3.jpg',caption:'Выбор навыков для миссии'},
+  fastSpyCasper:{title:'Каспер — герой боевика',file:'4.jpg',caption:'Новый образ Каспера'},
+  fastSpyJasmine:{title:'Жасмина — агент 007',file:'5.jpg',caption:'Новый образ Жасмины'},
+  pursuitChase:{title:'Погоня синдиката',file:'6.jpg',caption:'Каспер за рулём, Жасмина отбивается'},
+  pursuitTrap:{title:'Ловушка для синдиката',file:'7.jpg',caption:'Роботы втягиваются в клубки пряжи'},
+  baronCaptured:{title:'Барон Шипун обезврежен',file:'8.jpg',caption:'Барон и его помощники связаны пряжей'}
 };
 let photos=loadPhotos();
 const defaultGallery=['coupleStart','coupleWalk','beach','balloons','newYear','parkLoga','horses','catsTogether','coupleFinal'];
@@ -60,7 +68,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.8.9',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.0',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -197,19 +205,21 @@ const missionDeliveryScene={chapter:'Глава 1 · Необычное пору
  D('Каспер','Обожаю секретность! Особенно когда вместе с ней выдают что-нибудь полезное. Надеюсь, там карта с маршрутом к самой большой миске в округе.','Kas zadumka'),
  D('Жасмина','В поручении сказано: нам предстоит выполнить несколько отдельных заданий и найти две скрытые находки. Подробности будут открываться постепенно.'),
  D('Каспер','Две находки? Значит, две улики, две победы и, возможно, две премии в паштете!','Kas smeh'),
- D('Жасмина','Заказчик просит не пытаться выяснить его личность до завершения операции. Подпись заменена печатью: «НАНИМАТЕЛЬ ЗАСЕКРЕЧЕН».'),
+ D('Жасмина','В конце письма заказчик оставил предупреждение: «Остерегайтесь синдиката „Тихий Пшик“. Они охотятся за семейными ценностями и тайниками. Не позволяйте им опередить вас».'),
+ D('Каспер','Синдикат? Звучит серьёзно. Будем держать уши торчком. И хвост тоже.','Kas zadumka'),
+ D('Жасмина','Пока это всё, что нам известно. Заказчик просит не пытаться выяснить его личность до завершения операции. Подпись заменена печатью: «НАНИМАТЕЛЬ ЗАСЕКРЕЧЕН».'),
  D('Каспер','Очень скромно. Даже не написал, кому отправить счёт за переработки.'),
  D('Жасмина','И это ещё не всё. Вместе с конвертом доставили отдельный чемоданчик. В сопроводительной записке сказано, что он может пригодиться во время заданий.'),
  D('Каспер','Вот это уже похоже на нормальное снабжение! Сначала поручение, потом оборудование. Порядок люблю. Особенно если оборудование не кусается.','Kas hitriy')
 ],button:'ОТКРЫТЬ ДОСТАВКУ'};
 const suitcaseScene={chapter:'Пролог · Неизвестное оборудование',type:'dialogue',title:'Чемоданчик доктора Фуфелшмерца',sceneId:'suitcase-device-intro',pages:[
  {lines:[
-  D('Жасмина','Миледи, вместе с новым поручением нам доставили вот это. На чемоданчике написано: «Сверхсекретная разработка. Собственность доктора Фуфелшмерца».'),
-  D('Каспер','Доктор кто? Фуфел… шмерц? Звучит как специалист по очень сложным вопросам. Или по очень вкусным шмерцам.','Kas zadumka'),
-  D('Жасмина','Здесь ещё записка: «Внутри находится Мультиверсальный Персонажно-Перевоплощательный Чемодан-Инатор 3000. Не нажимать все кнопки одновременно. Особенно большую красную».'),
-  D('Каспер','То есть маленькие нажимать можно? Отлично. Я уже вижу, что инструкция составлена для людей без фантазии.','Kas hitriy'),
-  D('Жасмина','Каспер, не трогай рычаг. Я сначала изучу схему. Здесь целых три переключателя, шкала неизвестного назначения, зелёная кнопка «Возврат к исходному состоянию»… и почему ещё одна подписана «Ой, всё»?'),
-  D('Каспер','Зелёная кнопка выглядит полезной. Запомнил. Красную тоже запомнил. Особенно красную.','Kas zadumka')
+  D('Жасмина','Миледи, вместе с поручением нам доставили вот это. На чемоданчике написано: «Сверхсекретная разработка. Собственность доктора Фуфелшмерца».'),
+  D('Каспер','Доктор Фуфел… шмерц? Звучит как специалист по очень сложным вопросам. Или по очень вкусным шмерцам.','Kas zadumka'),
+  D('Жасмина','В записке сказано только, что устройство поможет применять навыки, которые могут понадобиться нам во время миссий.'),
+  D('Каспер','То есть полезные навыки — внутри, а подробная инструкция, видимо, осталась у доктора. Очень удобно!','Kas hitriy'),
+  D('Жасмина','И всё же предупреждение оставили чёткое: «Не нажимать все кнопки подряд. Сначала думать, потом действовать».'),
+  D('Каспер','Понял. Сначала думаем. Потом нажимаем. Ну… постараемся.','Kas zadumka')
  ]},
 ],button:'ОТКРЫТЬ ЧЕМОДАНЧИК'};
 const doofActivationScene={chapter:'Пролог · Неизвестное оборудование',type:'dialogue',title:'Красная кнопка: запуск!',sceneId:'doof-perry-activation',lines:[
@@ -544,6 +554,7 @@ const chapterMeta={
  '3.2':{label:'Глава 3.2 · Наша пушистая команда',short:'Глава 3.2 · Наша пушистая команда'},
  '3.3':{label:'Глава 3.3 · Приключения и путешествия',short:'Глава 3.3 · Приключения и путешествия'},
  '3.4':{label:'Глава 3.4 · Домашние дела и ремонт',short:'Глава 3.4 · Домашние дела и ремонт'},
+ '3.5':{label:'Глава 3.5 · Погоня: Форсаж и секретные агенты',short:'Глава 3.5 · Погоня'},
  '4.1':{label:'Глава 4.1 · Первая находка',short:'Глава 4.1 · Первая находка'},
  '4.2':{label:'Глава 4.2 · Вторая находка',short:'Глава 4.2 · Вторая находка'},
  '5':{label:'Глава 5 · Финал операции',short:'Глава 5 · Финал операции'},
@@ -628,7 +639,66 @@ const banditIndex=prefixStart.indexOf(banditScene);
 if(deliveryIndex>banditIndex){const [deliveryScene]=prefixStart.splice(deliveryIndex,1);prefixStart.splice(banditIndex,0,deliveryScene);}
 // Сцену о домашнем лидерстве переносим в главу «Наша пушистая команда».
 const prefixTail=preStoryScreens.filter(scene=>scene!==accessScene&&scene!==briefing&&!oldQuizzes.includes(scene)&&!prefixBeforeQuestions.includes(scene)&&!['Кошачья дипломатия','Кухонный радар','Генеральная инспекция мисок','Пшик! Отступление!','Личное пространство','Жасмина на модном показе'].includes(scene.title));
-const postStoryScreens=screens.slice(firstSecretIndex).filter(scene=>scene!==archive);
+const pursuitScenes=[
+ {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'photoDialogue',title:'Засада синдиката «Тихий Пшик»',sceneId:'syndicate-first-appearance',photo:'syndicateBaron',lines:[
+  D('Жасмина','Похоже, предупреждение заказчика было не напрасным. Это синдикат «Тихий Пшик»!'),
+  D('Каспер','А рыжий господин с моноклем — Барон Шипун. И у него целая бригада бытовой техники!','Kas udivlen'),
+  D('Барон Шипун','Вот они! Не упустите агентов! За мной, команда!'),
+  D('Жасмина','Барон охотится за семейными ценностями и тайниками. Нельзя позволить им опередить нас.'),
+  D('Каспер','Тогда пора делать ноги. Или лапы. В общем, уходим!')
+ ],button:'БЕЖАТЬ!'},
+ {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'photoDialogue',title:'Побег на спортивной машинке',sceneId:'syndicate-escape-car',photo:'escapeCar',lines:[
+  D('Жасмина','Они нас заметили! Скорее, в машину!'),
+  D('Каспер','Я за руль!'),
+  D('Жасмина','Каспер, ты умеешь водить?'),
+  D('Каспер','Сейчас выясним. Держись крепче!','Kas hitriy'),
+  D('Жасмина','Вот только не говори, что собираешься учиться прямо на ходу!')
+ ],button:'ИСКАТЬ ВЫХОД'},
+ {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'photoDialogue',title:'Чемоданчик: два нужных режима',sceneId:'syndicate-device-switches',photo:'deviceSwitches',lines:[
+  D('Жасмина','Стой! Чемоданчик! Заказчик говорил, что он поможет применять навыки, которые могут понадобиться в миссиях.'),
+  D('Каспер','А нам как раз не помешали бы навыки вождения. И ещё какие-нибудь полезные агентские штучки.','Kas zadumka'),
+  D('Жасмина','Здесь два подходящих переключателя: «Школа вождения» и «Школа спецагентов».'),
+  D('Каспер','Но нам же велели не нажимать все кнопки подряд.'),
+  D('Жасмина','Мы и не будем. Выберем только эти два режима и нажмём их одновременно. Это не случайное нажатие, а обдуманное решение.'),
+  D('Каспер','А если сработает не так?'),
+  D('Жасмина','Тогда хотя бы будем выглядеть эффектно.','Jas zadumka')
+ ],button:'АКТИВИРОВАТЬ ДВА РЕЖИМА'},
+ {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'personaTransform',title:'Перевоплощение: Форсаж и агент 007',sceneId:'persona-reveal-fastspy',personaId:'fastspy',returning:false,button:'ПРОДОЛЖИТЬ'},
+ {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'photoDialogue',title:'Погоня: Форсаж и секретные агенты',sceneId:'syndicate-car-chase',photo:'pursuitChase',lines:[
+  D('Каспер','Майка, суровый взгляд, идеальная посадка за рулём… Кажется, я теперь главный герой боевика! Главное — семья, команда и полная миска!','Kas hitriy'),
+  D('Жасмина','А я беру на себя преследователей. Ты только держи курс!'),
+  D('Барон Шипун','Газировочный залп! Сейчас мы вас остановим!'),
+  D('Каспер','Только не открывай её! Не сейчас!'),
+  D('Барон Шипун','ПШ-Ш-Ш!'),
+  D('Каспер','Ой! Я всё контролирую! Просто руль на секунду решил повернуть сам!','Kas nedoumeet'),
+  D('Жасмина','Роботы реагируют на лазерную указку. Уведу их в сторону — а ты не сбавляй скорость!')
+ ],button:'ЗАМАНИТЬ ИХ В ЛОВУШКУ'},
+ {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'photoDialogue',title:'Начало ловушки',sceneId:'syndicate-trap-begins',photo:'pursuitTrap',lines:[
+  D('Жасмина','Каспер, веди их к клубкам! Роботы сами затянут нитки в свои щётки.'),
+  D('Каспер','Понял! Главное — вовремя затормозить. Я уже почти освоил эту машинку!','Kas hitriy'),
+  D('Барон Шипун','Не отставайте! Прорываемся! Не дайте им уйти!'),
+  D('Жасмина','Ещё немного… Сейчас они попадутся.')
+ ],button:'ЗАВЕРШИТЬ ПОГОНЮ'},
+ {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'photoDialogue',title:'Барон Шипун обезврежен',sceneId:'syndicate-baron-captured',photo:'baronCaptured',lines:[
+  D('Жасмина','Готово! Роботы запутались, а Барон больше не может продолжать погоню.'),
+  D('Каспер','Командная работа! Я был за рулём, Жасмина отвечала за тактику, а пряжа — за финальный захват!','Kas smeh'),
+  D('Барон Шипун','Это ещё не конец! Синдикат «Тихий Пшик» вернётся!'),
+  D('Жасмина','Возможно. Но сейчас мы можем спокойно продолжить наше поручение.'),
+  D('Каспер','А я предлагаю выдать пряже отдельную награду. Она сегодня отлично поработала!')
+ ],button:'ВЕРНУТЬСЯ К ОПЕРАЦИИ'},
+ {chapter:chapterMeta['3.5'].label,chapterId:'3.5',type:'personaTransform',title:'Возвращение к исходному облику',sceneId:'persona-return-fastspy',personaId:'fastspy',returning:true,button:'ВЕРНУТЬСЯ К ОПЕРАЦИИ'}
+];
+pursuitScenes.forEach(scene=>setChapter(scene,'3.5'));
+const postCreditsScene={chapter:chapterMeta['6'].label,chapterId:'6',type:'photoDialogue',title:'После титров: план Б Барона',sceneId:'bonus-after-credits-tihiy-pshik',photo:'baronCaptured',lines:[
+ D('Барон Шипун','Они думают, что победили? Синдикат «Тихий Пшик» ещё вернётся!'),
+ D('Барон Шипун','Робот, подай резервную газировку. Запускаем план Б!'),
+ D('Робот-пылесос','Пиип-пиип!'),
+ D('Барон Шипун','Осторожнее! Я просил боевой залп, а не газированный душ!'),
+ D('Робот-пылесос','Пиип!'),
+ D('Барон Шипун','Ладно. План В: сначала распутаемся, потом вернёмся за реваншем.')
+],button:'ЗАВЕРШИТЬ ИСТОРИЮ'};
+toonClosureScene.button='ПОСМОТРЕТЬ БОНУСНЫЙ КАДР';
+const postStoryScreens=[...pursuitScenes,...screens.slice(firstSecretIndex).filter(scene=>scene!==archive),postCreditsScene];
 const rebuiltStory=[];
 const memoryGameScene={chapter:chapterMeta['3.2'].label,chapterId:'3.2',type:'gameMemory',gameId:'memory',title:'Кошачья память — восстановить архив'};
 const gameInterludesAfter=new Map([
@@ -902,7 +972,7 @@ function emotionCaption(file,speaker,mode){
  if(file&&labels[file.replace('.jpg','')])return labels[file.replace('.jpg','')];
  return speaker==='Дон Вася'?'Дон Василий':(speaker==='Каспер'?(mode==='bandit'?'Каспер-бандит':'Милый Каспер'):'Жасмина');
 }
-const PERSONA_PORTRAITS={doofperry:{casper:'Kasper fufel.jpg',jasmine:'Jas Perry.jpg'},sherlock:{casper:'Kas_sherlok.jpg',jasmine:'Jas_vatson.jpg'},doctor:{casper:'Kas doctor.jpg',jasmine:'Jas doctor.jpg'},harryHermione:{casper:'Kasper Garry.jpg',jasmine:'Jas germiona.jpg'}};
+const PERSONA_PORTRAITS={doofperry:{casper:'Kasper fufel.jpg',jasmine:'Jas Perry.jpg'},sherlock:{casper:'Kas_sherlok.jpg',jasmine:'Jas_vatson.jpg'},doctor:{casper:'Kas doctor.jpg',jasmine:'Jas doctor.jpg'},harryHermione:{casper:'Kasper Garry.jpg',jasmine:'Jas germiona.jpg'},fastspy:{casper:'4.jpg',jasmine:'5.jpg'}};
 const STANDARD_PORTRAITS={casper:'Kas hitriy.jpg',jasmine:'alice_image_fbed2718991226de.jpg'};
 const CASPER_EMOTION_PORTRAITS={'Kas hitriy':'Kas hitriy.jpg','Kas zadumka':'Kas zadumka.jpg','Kas smeh':'Kas smeh.jpg','Kas udivlen':'Kas udivlen.jpg','Kas nedoumeet':'Kas nedoumeet.jpg','Kas zloy':'Kas zloy.jpg'};
 const JASMINE_EMOTION_PORTRAITS={'Jas grustno':'Jas grustno.jpg','Jas smeh':'Jas smeh.jpg','Jas smushena':'Jas smushena.jpg','Jas son':'Jas son.jpg','Jas strah':'Jas strah.jpg','Jas udivlen':'Jas udivlen.jpg','Jas zloy':'Jas zloy.jpg'};
