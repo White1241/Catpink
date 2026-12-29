@@ -69,7 +69,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.6',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.7',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -1063,8 +1063,31 @@ function navHTML(s){
  const nextLabel=s.type==='personaTransform'?(s.returning?'ЗАВЕРШИТЬ ВОЗВРАТ':'ПРОДОЛЖИТЬ ПРЕВРАЩЕНИЕ'):s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex<s.pages.length-1?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
  return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
+let donArcAudio=null;
+function syncDonArcMusic(){
+ const donStart=screens.indexOf(donScene);
+ const planB=screens.indexOf(postCreditsScene);
+ const inDonArc=donStart>=0&&planB>donStart&&step>=donStart&&step<planB;
+ if(inDonArc){
+  if(!donArcAudio){
+   donArcAudio=new Audio('assets/08_-nino-rota-remember-vito-andolini.mp3');
+   donArcAudio.preload='auto';
+   donArcAudio.loop=true;
+   donArcAudio.volume=.82;
+  }
+  if(donArcAudio.paused){
+   const playback=donArcAudio.play();
+   if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+  }
+ }else if(donArcAudio){
+  donArcAudio.pause();
+  donArcAudio.currentTime=0;
+  donArcAudio=null;
+ }
+}
 function render(){
  const s=screens[step];pageIndex=Math.min(pageIndex,currentPageCount(s)-1);
+ syncDonArcMusic();
  const identityPair=activePersona?PERSONA_PORTRAITS[activePersona]:null;
  const identityCasperSrc=identityPair?PHOTO_BASE+encodeURIComponent(identityPair.casper):PHOTO_BASE+'Kas%20hitriy.jpg';
  const identityJasmineSrc=identityPair?PHOTO_BASE+encodeURIComponent(identityPair.jasmine):PHOTO_BASE+'alice_image_fbed2718991226de.jpg';
