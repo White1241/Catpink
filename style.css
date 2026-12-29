@@ -339,8 +339,8 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .cat-avatar.secret-trigger{padding:0;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
 .cat-avatar.secret-trigger:hover,.cat-avatar.secret-trigger:focus-visible{transform:translateY(-3px) rotate(-2deg) scale(1.045);box-shadow:0 12px 28px #bd6d8d45}
 .cat-avatar.secret-trigger:focus-visible{outline:3px solid var(--rose);outline-offset:4px}
-.egg-tap{border:0;background:transparent;color:#bd6d8d;opacity:.22;padding:0 3px;margin-left:5px;font:inherit;cursor:pointer;transition:opacity .2s,transform .2s}
-.egg-tap:hover,.egg-tap:focus-visible{opacity:1;transform:scale(1.18);outline:0}
+.egg-tap{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;border:1px solid #e8a9c1;border-radius:999px;background:linear-gradient(135deg,#fff1f7,#f8d7e5);color:#934c6b;opacity:1;padding:3px 9px;margin-left:9px;font:900 9px/1.2 Manrope;letter-spacing:.08em;cursor:pointer;box-shadow:0 2px 7px #bd6d8d20;transition:transform .2s,box-shadow .2s,background .2s}
+.egg-tap:hover,.egg-tap:focus-visible{background:#f4c6d9;transform:translateY(-1px) scale(1.06);box-shadow:0 4px 12px #bd6d8d38;outline:2px solid #bd6d8d66;outline-offset:2px}
 .egg-toast{position:absolute;z-index:8;left:50%;bottom:clamp(70px,8vh,130px);transform:translateX(-50%);width:min(88%,620px);padding:16px 20px;border:1px solid #edc9d8;border-radius:18px;background:#fffafcf5;box-shadow:0 16px 50px #75465a30;text-align:left;display:grid;gap:5px;animation:eggToastIn .35s ease both;pointer-events:none}
 .egg-toast-mark{font-size:10px;font-weight:900;letter-spacing:.16em;color:var(--rose)}
 .egg-toast strong{font:800 12px Manrope;letter-spacing:.1em;color:var(--deep)}
