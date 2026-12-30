@@ -1081,14 +1081,18 @@ function updateMusicPlayer(){
  if(slider)slider.value=String(musicVolume);
 }
 function setCurrentMusic(audio,name,volume){
+ if(currentMusicAudio!==audio&&typeof volume==='number')musicVolume=volume;
  currentMusicAudio=audio;currentMusicName=name;audio.volume=musicMuted?0:Math.min(1,musicVolume);
- if(typeof volume==='number'&&musicVolume===0.78)musicVolume=volume;
  updateMusicPlayer();
 }
 function toggleMusicPlayback(){
- musicUserPaused=!musicUserPaused;
- const audios=[donArcAudio,personaArcAudio].filter(Boolean);
- for(const audio of audios){if(musicUserPaused)audio.pause();else if(audio===currentMusicAudio){const p=audio.play();if(p&&p.catch)p.catch(()=>{});}}
+ if(musicAudioPlaying()){
+  musicUserPaused=true;
+  for(const audio of [donArcAudio,personaArcAudio].filter(Boolean))audio.pause();
+ }else{
+  musicUserPaused=false;
+  if(currentMusicAudio){const p=currentMusicAudio.play();if(p&&p.catch)p.catch(()=>{});}
+ }
  updateMusicPlayer();
 }
 function toggleMusicMute(){musicMuted=!musicMuted;for(const audio of [donArcAudio,personaArcAudio].filter(Boolean))audio.volume=musicMuted?0:musicVolume;updateMusicPlayer();}
@@ -1110,10 +1114,11 @@ function syncDonArcMusic(){
    if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
   }
  }else if(donArcAudio){
-  donArcAudio.pause();
-  donArcAudio.currentTime=0;
+  const endedAudio=donArcAudio;
+  endedAudio.pause();
+  endedAudio.currentTime=0;
   donArcAudio=null;
-  if(currentMusicAudio===donArcAudio){currentMusicAudio=null;currentMusicName='Музыка CAT PINK';}
+  if(currentMusicAudio===endedAudio){currentMusicAudio=null;currentMusicName='Музыка CAT PINK';}
  }
 }
 let personaArcAudio=null;
