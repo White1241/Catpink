@@ -69,7 +69,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.8',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.9',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -1088,17 +1088,24 @@ function syncDonArcMusic(){
 let personaArcAudio=null;
 let personaArcKey=null;
 function syncPersonaArcMusic(){
+ const indexOfScene=id=>screens.findIndex(x=>x.sceneId===id);
+ const indexOfTransform=(id,returning)=>screens.findIndex(x=>x.type==='personaTransform'&&x.personaId===id&&!!x.returning===returning);
  const ranges=[
-  {key:'doofperry',file:'assets/Phineas%20and%20Ferb.mp3',start:screens.findIndex(x=>x.sceneId==='doof-perry-activation'),end:screens.findIndex(x=>x.sceneId==='persona-return-doofperry-unlocked')},
-  {key:'harryHermione',file:'assets/Harry%20potter.mp3',start:screens.findIndex(x=>x.type==='personaTransform'&&x.personaId==='harryHermione'&&!x.returning),end:screens.findIndex(x=>x.type==='personaTransform'&&x.personaId==='harryHermione'&&x.returning)},
-  {key:'sherlock',file:'assets/saundtreki-sherlok-holms-i-doktor-vatson.mp3',start:screens.findIndex(x=>x.type==='personaTransform'&&x.personaId==='sherlock'&&!x.returning),end:screens.findIndex(x=>x.type==='personaTransform'&&x.personaId==='sherlock'&&x.returning)},
-  {key:'fastspy',file:'assets/monty-norman-dr_-no.mp3',start:screens.findIndex(x=>x.sceneId==='persona-reveal-fastspy'),end:screens.findIndex(x=>x.sceneId==='persona-return-fastspy')}
+  {key:'main',file:'assets/Henry%20Mancini%20-%20The%20Pink%20Panther%20Theme%20(From%20The%20Pink%20Panther).mp3',start:0,end:1},
+  {key:'doofperry',file:'assets/Phineas%20and%20Ferb.mp3',start:indexOfScene('doof-perry-activation'),end:indexOfScene('persona-return-doofperry-unlocked')+1},
+  {key:'harryHermione',file:'assets/Harry%20potter.mp3',start:indexOfTransform('harryHermione',false),end:indexOfTransform('harryHermione',true)+1},
+  {key:'sherlock',file:'assets/saundtreki-sherlok-holms-i-doktor-vatson.mp3',start:indexOfTransform('sherlock',false),end:indexOfTransform('sherlock',true)+1},
+  {key:'baron',file:'assets/John%20Williams%20-%20Имперский%20марш%20(OST%20Звездные%20войны).mp3',start:indexOfScene('syndicate-first-appearance'),end:indexOfScene('persona-reveal-fastspy')},
+  {key:'fastspy',file:'assets/monty-norman-dr_-no.mp3',start:indexOfScene('persona-reveal-fastspy'),end:indexOfScene('persona-return-fastspy')+1},
+  {key:'romance',file:'assets/Yiruma%20-%20River%20Flows%20In%20You.mp3',start:screens.indexOf(proposalScreen),end:screens.indexOf(proposalScreen)+1},
+  {key:'baron-bonus',file:'assets/John%20Williams%20-%20Имперский%20марш%20(OST%20Звездные%20войны).mp3',start:indexOfScene('bonus-after-credits-tihiy-pshik'),end:indexOfScene('bonus-after-credits-tihiy-pshik')+1}
  ];
- const active=ranges.find(x=>x.start>=0&&x.end>x.start&&step>=x.start&&step<=x.end);
+ const active=ranges.find(x=>x.start>=0&&x.end>x.start&&step>=x.start&&step<x.end);
  if(active){
   if(personaArcKey!==active.key){
    if(personaArcAudio){personaArcAudio.pause();personaArcAudio.currentTime=0;}
-   personaArcAudio=new Audio(active.file);personaArcAudio.preload='auto';personaArcAudio.loop=true;personaArcAudio.volume=.78;personaArcKey=active.key;
+   personaArcAudio=new Audio(active.file);personaArcAudio.preload='auto';personaArcAudio.loop=true;
+   personaArcAudio.volume=active.key==='romance'?.42:.78;personaArcKey=active.key;
   }
   if(personaArcAudio.paused){const playback=personaArcAudio.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});}
  }else if(personaArcAudio){
