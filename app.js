@@ -69,7 +69,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.9',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.0',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -1064,6 +1064,35 @@ function navHTML(s){
  return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
 let donArcAudio=null;
+let musicUserPaused=false;
+let musicMuted=false;
+let musicVolume=0.78;
+let currentMusicAudio=null;
+let currentMusicName='Музыка CAT PINK';
+function musicAudioPlaying(){return !!currentMusicAudio&&!currentMusicAudio.paused;}
+function updateMusicPlayer(){
+ const play=document.getElementById('musicPlayPause');
+ const name=document.getElementById('musicTrackName');
+ const mute=document.getElementById('musicMute');
+ const slider=document.getElementById('musicVolume');
+ if(play){play.textContent=musicUserPaused?'▶':'Ⅱ';play.setAttribute('aria-label',musicUserPaused?'Продолжить музыку':'Поставить музыку на паузу');}
+ if(name)name.textContent=currentMusicName;
+ if(mute){mute.textContent=musicMuted?'🔇':'🔊';mute.setAttribute('aria-label',musicMuted?'Включить звук':'Выключить звук');}
+ if(slider)slider.value=String(musicVolume);
+}
+function setCurrentMusic(audio,name,volume){
+ currentMusicAudio=audio;currentMusicName=name;audio.volume=musicMuted?0:Math.min(1,musicVolume);
+ if(typeof volume==='number'&&musicVolume===0.78)musicVolume=volume;
+ updateMusicPlayer();
+}
+function toggleMusicPlayback(){
+ musicUserPaused=!musicUserPaused;
+ const audios=[donArcAudio,personaArcAudio].filter(Boolean);
+ for(const audio of audios){if(musicUserPaused)audio.pause();else if(audio===currentMusicAudio){const p=audio.play();if(p&&p.catch)p.catch(()=>{});}}
+ updateMusicPlayer();
+}
+function toggleMusicMute(){musicMuted=!musicMuted;for(const audio of [donArcAudio,personaArcAudio].filter(Boolean))audio.volume=musicMuted?0:musicVolume;updateMusicPlayer();}
+function changeMusicVolume(value){musicVolume=Math.max(0,Math.min(1,Number(value)||0));for(const audio of [donArcAudio,personaArcAudio].filter(Boolean))audio.volume=musicMuted?0:musicVolume;updateMusicPlayer();}
 function syncDonArcMusic(){
  const donStart=screens.indexOf(donScene);
  const planB=screens.indexOf(postCreditsScene);
@@ -1073,9 +1102,10 @@ function syncDonArcMusic(){
    donArcAudio=new Audio('assets/08_-nino-rota-remember-vito-andolini.mp3');
    donArcAudio.preload='auto';
    donArcAudio.loop=true;
-   donArcAudio.volume=.82;
+   donArcAudio.volume=musicMuted?0:musicVolume;
   }
-  if(donArcAudio.paused){
+  setCurrentMusic(donArcAudio,'Remember Vito Andolini',.82);
+  if(donArcAudio.paused&&!musicUserPaused){
    const playback=donArcAudio.play();
    if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
   }
@@ -1083,6 +1113,7 @@ function syncDonArcMusic(){
   donArcAudio.pause();
   donArcAudio.currentTime=0;
   donArcAudio=null;
+  if(currentMusicAudio===donArcAudio){currentMusicAudio=null;currentMusicName='Музыка CAT PINK';}
  }
 }
 let personaArcAudio=null;
@@ -1105,9 +1136,11 @@ function syncPersonaArcMusic(){
   if(personaArcKey!==active.key){
    if(personaArcAudio){personaArcAudio.pause();personaArcAudio.currentTime=0;}
    personaArcAudio=new Audio(active.file);personaArcAudio.preload='auto';personaArcAudio.loop=true;
-   personaArcAudio.volume=active.key==='romance'?.42:.78;personaArcKey=active.key;
+   personaArcAudio.volume=musicMuted?0:musicVolume;personaArcKey=active.key;
   }
-  if(personaArcAudio.paused){const playback=personaArcAudio.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});}
+  const trackNames={main:'The Pink Panther Theme',doofperry:'Phineas and Ferb',harryHermione:'Harry Potter',sherlock:'Sherlock Holmes',baron:'Имперский марш',fastspy:'James Bond · Dr. No',romance:'River Flows in You', 'baron-bonus':'Имперский марш'};
+  setCurrentMusic(personaArcAudio,trackNames[active.key]||'Музыка CAT PINK',active.key==='romance'?.42:.78);
+  if(personaArcAudio.paused&&!musicUserPaused){const playback=personaArcAudio.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});}
  }else if(personaArcAudio){
   personaArcAudio.pause();personaArcAudio.currentTime=0;personaArcAudio=null;personaArcKey=null;
  }
