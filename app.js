@@ -1031,7 +1031,7 @@ function back(){
 }
 function goHome(){const donOverlay=document.getElementById('donDepartureOverlay');if(donOverlay){clearTimeout(donOverlay._finish);donOverlay.remove();}donDepartureDone=false;const revealOverlay=document.getElementById('kasperRevealOverlay');if(revealOverlay){clearTimeout(revealOverlay._finish);revealOverlay.remove();}const personaOverlay=document.getElementById('personaTransitionOverlay');if(personaOverlay){clearTimeout(personaOverlay._finish);clearTimeout(personaOverlay._advance);personaOverlay.remove();}kasperRevealDone=false;step=0;pageIndex=0;answers={};saveProgress();render()}
 function answer(i){const s=screens[step];if(!s||s.type!=='quiz'||!Number.isInteger(i)||i<0||i>=s.options.length)return;answers[step]=i;saveProgress();render()}
-function personaLabel(id){return ({doofperry:'Фуфелшмерц и Перри',sherlock:'Шерлок и Ватсон',doctor:'Шон и Леа',harryHermione:'Гарри и Гермиона'})[id]||'Тематический образ'};
+function personaLabel(id){return ({doofperry:'Фуфелшмерц и Перри',sherlock:'Шерлок и Ватсон',doctor:'Шон и Леа',harryHermione:'Гарри и Гермиона',fastspy:'Доминик Торретто и агент 007'})[id]||'Тематический образ'};
 function returnToOriginal(){return false;}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
