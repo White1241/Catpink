@@ -756,7 +756,14 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 @media(max-width:700px){.robot-vacuum-avatar svg{width:78%;height:68%}.robot-vacuum-avatar .avatar-caption{font-size:7px}}
 
 
-/* v1.10.0 — persistent CAT PINK soundtrack controls. */
-.music-player{position:fixed;right:clamp(10px,2vw,28px);bottom:clamp(10px,1.5vh,20px);z-index:4500;display:flex;align-items:center;gap:9px;max-width:min(94vw,440px);padding:9px 12px;border:1px solid #d9a1b7;border-radius:999px;background:#fffafdeF;color:#75465a;box-shadow:0 8px 28px #75465a2b;backdrop-filter:blur(12px)}
-.music-player-icon{font-size:19px;color:#b96385;font-weight:900}.music-track-name{min-width:0;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:850;letter-spacing:.02em}.music-control{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #e5bfd0;border-radius:50%;background:#fff;color:#824c65;font-size:15px;cursor:pointer}.music-control:hover,.music-control:focus-visible{background:#f8e5ee;outline:2px solid #d88daa;outline-offset:2px}.music-volume{width:78px;accent-color:#b96385;cursor:pointer}
-@media(max-width:600px){.music-player{right:8px;bottom:8px;gap:6px;padding:7px 9px;max-width:calc(100vw - 16px)}.music-track-name{max-width:104px;font-size:10px}.music-control{width:31px;height:31px;flex-basis:31px}.music-volume{width:54px}}
+/* v1.10.1 — collapsed music controls, kept clear of story navigation. */
+.music-player{position:fixed;top:clamp(58px,8vh,92px);right:clamp(8px,1.5vw,22px);z-index:4500;display:flex;align-items:center;gap:9px;max-width:min(94vw,440px);padding:7px;border:1px solid #d9a1b7;border-radius:22px;background:#fffafdef;color:#75465a;box-shadow:0 8px 28px #75465a2b;backdrop-filter:blur(12px)}
+.music-toggle{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #d9a1b7;border-radius:50%;background:#fff;color:#a65378;font-size:21px;font-weight:900;cursor:pointer}
+.music-toggle:hover,.music-toggle:focus-visible{background:#f8e5ee;outline:2px solid #d88daa;outline-offset:2px}
+.music-player:not(.expanded)>.music-track-name,.music-player:not(.expanded)>.music-control,.music-player:not(.expanded)>.music-volume{display:none}
+.music-track-name{min-width:0;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:850;letter-spacing:.02em}
+.music-control{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #e5bfd0;border-radius:50%;background:#fff;color:#824c65;font-size:15px;cursor:pointer}
+.music-control:hover,.music-control:focus-visible{background:#f8e5ee;outline:2px solid #d88daa;outline-offset:2px}
+.music-volume{width:78px;accent-color:#b96385;cursor:pointer}
+@media(max-width:700px){.music-player{top:64px;right:8px;gap:6px;padding:6px;max-width:calc(100vw - 16px);border-radius:18px}.music-toggle{width:34px;height:34px;flex-basis:34px}.music-track-name{max-width:112px;font-size:10px}.music-control{width:31px;height:31px;flex-basis:31px}.music-volume{width:58px}}
+@media(max-width:380px){.music-track-name{max-width:82px}.music-player{gap:4px}}
