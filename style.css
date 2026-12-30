@@ -773,3 +773,9 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .music-player.expanded{max-width:min(44vw,440px)}
 @media(max-width:700px){.top-right{gap:7px}.music-player{max-width:48px;gap:4px;padding:3px}.music-player.expanded{max-width:min(46vw,260px)}.music-toggle{width:34px;height:34px;flex-basis:34px}.music-player.expanded .music-volume{width:42px}}
 @media(max-width:380px){.music-player.expanded{max-width:44vw}.music-player.expanded .music-track-name{max-width:64px}.music-player.expanded .music-volume{width:34px}}
+
+/* Keep the music toggle and fullscreen control visually separate */
+.top-right{gap:14px;flex-shrink:0}
+.music-player{margin-right:8px}
+#fullscreenBtn{position:relative;z-index:6;margin-left:4px}
+@media(max-width:700px){.top-right{gap:12px}.music-player{margin-right:8px}#fullscreenBtn{width:36px;height:36px;flex:0 0 36px;margin-left:2px}}
