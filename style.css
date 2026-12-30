@@ -754,3 +754,9 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .robot-vacuum-avatar .avatar-caption{position:static;display:block;font-size:clamp(7px,.65vw,10px);line-height:1.1;color:#263640;background:transparent;text-shadow:none;padding:0 2px}
 .robot-vacuum-line .bubble{border-left:5px solid #71838d;background:linear-gradient(145deg,#f5f8f9,#e8eef0)}
 @media(max-width:700px){.robot-vacuum-avatar svg{width:78%;height:68%}.robot-vacuum-avatar .avatar-caption{font-size:7px}}
+
+
+/* v1.10.0 — persistent CAT PINK soundtrack controls. */
+.music-player{position:fixed;right:clamp(10px,2vw,28px);bottom:clamp(10px,1.5vh,20px);z-index:4500;display:flex;align-items:center;gap:9px;max-width:min(94vw,440px);padding:9px 12px;border:1px solid #d9a1b7;border-radius:999px;background:#fffafdeF;color:#75465a;box-shadow:0 8px 28px #75465a2b;backdrop-filter:blur(12px)}
+.music-player-icon{font-size:19px;color:#b96385;font-weight:900}.music-track-name{min-width:0;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:850;letter-spacing:.02em}.music-control{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #e5bfd0;border-radius:50%;background:#fff;color:#824c65;font-size:15px;cursor:pointer}.music-control:hover,.music-control:focus-visible{background:#f8e5ee;outline:2px solid #d88daa;outline-offset:2px}.music-volume{width:78px;accent-color:#b96385;cursor:pointer}
+@media(max-width:600px){.music-player{right:8px;bottom:8px;gap:6px;padding:7px 9px;max-width:calc(100vw - 16px)}.music-track-name{max-width:104px;font-size:10px}.music-control{width:31px;height:31px;flex-basis:31px}.music-volume{width:54px}}
