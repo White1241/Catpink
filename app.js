@@ -69,7 +69,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.7',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.9.8',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -1085,9 +1085,30 @@ function syncDonArcMusic(){
   donArcAudio=null;
  }
 }
+let personaArcAudio=null;
+let personaArcKey=null;
+function syncPersonaArcMusic(){
+ const ranges=[
+  {key:'doofperry',file:'assets/Phineas%20and%20Ferb.mp3',start:screens.findIndex(x=>x.sceneId==='doof-perry-activation'),end:screens.findIndex(x=>x.sceneId==='persona-return-doofperry-unlocked')},
+  {key:'harryHermione',file:'assets/Harry%20potter.mp3',start:screens.findIndex(x=>x.type==='personaTransform'&&x.personaId==='harryHermione'&&!x.returning),end:screens.findIndex(x=>x.type==='personaTransform'&&x.personaId==='harryHermione'&&x.returning)},
+  {key:'sherlock',file:'assets/saundtreki-sherlok-holms-i-doktor-vatson.mp3',start:screens.findIndex(x=>x.type==='personaTransform'&&x.personaId==='sherlock'&&!x.returning),end:screens.findIndex(x=>x.type==='personaTransform'&&x.personaId==='sherlock'&&x.returning)},
+  {key:'fastspy',file:'assets/monty-norman-dr_-no.mp3',start:screens.findIndex(x=>x.sceneId==='persona-reveal-fastspy'),end:screens.findIndex(x=>x.sceneId==='persona-return-fastspy')}
+ ];
+ const active=ranges.find(x=>x.start>=0&&x.end>x.start&&step>=x.start&&step<=x.end);
+ if(active){
+  if(personaArcKey!==active.key){
+   if(personaArcAudio){personaArcAudio.pause();personaArcAudio.currentTime=0;}
+   personaArcAudio=new Audio(active.file);personaArcAudio.preload='auto';personaArcAudio.loop=true;personaArcAudio.volume=.78;personaArcKey=active.key;
+  }
+  if(personaArcAudio.paused){const playback=personaArcAudio.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});}
+ }else if(personaArcAudio){
+  personaArcAudio.pause();personaArcAudio.currentTime=0;personaArcAudio=null;personaArcKey=null;
+ }
+}
 function render(){
  const s=screens[step];pageIndex=Math.min(pageIndex,currentPageCount(s)-1);
  syncDonArcMusic();
+ syncPersonaArcMusic();
  const identityPair=activePersona?PERSONA_PORTRAITS[activePersona]:null;
  const identityCasperSrc=identityPair?PHOTO_BASE+encodeURIComponent(identityPair.casper):PHOTO_BASE+'Kas%20hitriy.jpg';
  const identityJasmineSrc=identityPair?PHOTO_BASE+encodeURIComponent(identityPair.jasmine):PHOTO_BASE+'alice_image_fbed2718991226de.jpg';
