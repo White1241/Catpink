@@ -38,7 +38,11 @@ const initialPhotos={
   pursuitTrap:{title:'Ловушка для синдиката',file:'7.jpg',caption:'Роботы втягиваются в клубки пряжи'},
   baronCaptured:{title:'Барон Шипун обезврежен',file:'8.jpg',caption:'Барон и его помощники связаны пряжей'},
   postChaseCare:{title:'После погони — проверка состояния',file:'Zabota.jpg',caption:'Каспер заботится о Жасмине после погони'},
-  baronCaughtAftermath:{title:'Барон пытается выбраться из ниток',file:'Konec.jpg',caption:'После титров: Барон всё ещё пытается распутаться'}
+  baronCaughtAftermath:{title:'Барон пытается выбраться из ниток',file:'Konec.jpg',caption:'После титров: Барон всё ещё пытается распутаться'},
+  missionLetter:{title:'Письмо от неизвестного нанимателя',file:'Pismo.jpg',caption:'Запечатанное поручение для агентов'},
+  deviceFirstUse:{title:'Первое использование чемоданчика',file:'Pervoe ispolz.jpg',deviceLabel:true},
+  donArrival:{title:'Прибытие к Дону Васе',file:'Prishli k donu.jpg',caption:'Котики добрались до адреса, зашифрованного в титрах'},
+  deviceFinal:{title:'Каспер и Жасмина с чемоданчиком',file:'Final.jpg',caption:'Операция завершена. Но у чемоданчика ещё остались секреты.'}
 };
 let photos=loadPhotos();
 const defaultGallery=['coupleStart','coupleWalk','beach','balloons','newYear','parkLoga','horses','catsTogether','coupleFinal'];
@@ -71,7 +75,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.6',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.7',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -217,7 +221,7 @@ briefing.lines=[
  D('Каспер','Ладно. Но если что, я рядом. Буду поддерживать боевой дух и следить, чтобы никто не растерялся!','Kas zadumka')
 ];
 const accessScene={chapter:'Допуск подтверждён',type:'access',title:'ИДЕНТИФИКАЦИЯ ПРОЙДЕНА',subtitle:'ЛИЧНОСТЬ МИЛЕДИ ПОДТВЕРЖДЕНА · ДОСТУП К ОПЕРАЦИИ И СЕМЕЙНОМУ АРХИВУ ОТКРЫТ',button:'ОТКРЫТЬ СЕМЕЙНЫЙ АРХИВ'};
-const missionDeliveryScene={chapter:'Глава 1 · Необычное поручение',type:'dialogue',title:'Поручение от неизвестного нанимателя',sceneId:'anonymous-mission-delivery',lines:[
+const missionDeliveryScene={chapter:'Глава 1 · Необычное поручение',type:'photoDialogue',title:'Поручение от неизвестного нанимателя',photo:'missionLetter',sceneId:'anonymous-mission-delivery',lines:[
  D('Жасмина','На связь вышел неизвестный заказчик. Ни имени, ни фотографии, ни обратного адреса. Только зашифрованный канал и запечатанный конверт.'),
  D('Каспер','Обожаю секретность! Особенно когда вместе с ней выдают что-нибудь полезное. Надеюсь, там карта с маршрутом к самой большой миске в округе.','Kas zadumka'),
  D('Жасмина','В поручении сказано: нам предстоит выполнить несколько отдельных заданий и найти две скрытые находки. Подробности будут открываться постепенно.'),
@@ -236,10 +240,13 @@ const suitcaseScene={chapter:'Пролог · Неизвестное обору�
   D('Жасмина','В записке сказано только, что устройство поможет применять навыки, которые могут понадобиться нам во время миссий.'),
   D('Каспер','То есть полезные навыки — внутри, а подробная инструкция, видимо, осталась у доктора. Очень удобно!','Kas hitriy'),
   D('Жасмина','И всё же предупреждение оставили чёткое: «Не нажимать все кнопки подряд. Сначала думать, потом действовать».'),
-  D('Каспер','Понял. Сначала думаем. Потом нажимаем. Ну… постараемся.','Kas zadumka')
+  D('Каспер','Понял. Сначала думаем. Потом нажимаем. Ну… постараемся.','Kas zadumka'),
+  D('Каспер','Хотя… он размером почти с нас двоих! Его вообще можно будет таскать на каждое задание?','Kas udivlen'),
+  D('Жасмина','В записке есть ещё одна строчка: чемоданчик умеет менять размер под текущую ситуацию. Так что не переживай — поместится и в лапах, и в багажнике.'),
+  D('Каспер','Отлично! Главное, чтобы он не решил однажды стать размером с целый дом. Я тогда даже кнопку не найду!','Kas zadumka')
  ]},
 ],button:'ОТКРЫТЬ ЧЕМОДАНЧИК'};
-const doofActivationScene={chapter:'Пролог · Неизвестное оборудование',type:'dialogue',title:'Красная кнопка: запуск!',sceneId:'doof-perry-activation',lines:[
+const doofActivationScene={chapter:'Пролог · Неизвестное оборудование',type:'photoDialogue',title:'Красная кнопка: запуск!',photo:'deviceFirstUse',sceneId:'doof-perry-activation',lines:[
  D('Каспер','Я только хотел проверить, светится ли красная кнопка… Ой. Кажется, чемоданчик сам себя включил!','Kas udivlen'),
  D('Жасмина','Каспер! Что ты нажал?! Почему вокруг нас столько дыма?!')
 ],button:'ЧТО ПРОИЗОШЛО?'};
@@ -307,7 +314,7 @@ const routeScene={chapter:'Эпилог · Последние координат
  D('Жасмина','Тогда идём вместе. Как и всю эту миссию.')
 ],button:'ОТПРАВИТЬСЯ ПО КООРДИНАТАМ'};
 const donScene={chapter:'Эпилог · Встреча с нанимателем',type:'photoDialogue',title:'Тот, кто доверил нам миссию',isDonEpilogue:true,animationId:'don',pages:[
- {photo:'donVasy',lines:[
+ {photo:'donArrival',lines:[
   D('Каспер','Дон Вася… Значит, именно вы были нашим нанимателем.','Kas nedoumeet'),
   D('Жасмина','Но почему мы? И почему вы всё это время оставались в тени?'),
   D('Каспер','Мы получали ваши поручения, но ни разу не видели отправителя. Как вы вообще смогли с нами связаться?','Kas udivlen'),
@@ -354,7 +361,7 @@ const donScene={chapter:'Эпилог · Встреча с нанимателе�
   D('Каспер','И слава кошачьим усам! А то я боялся, что после этой операции у меня больше не будет приключений. Только в следующий раз инструкцию читаем до нажатия кнопок. Почти всю.','Kas smeh')
  ]}
 ],button:'ПРОДОЛЖИТЬ'};
-const toonClosureScene={chapter:'Эпилог · Маскировка раскрыта',type:'dialogue',title:'А что, если это была маскировка?',animationId:'toon-closure',lines:[
+const toonClosureScene={chapter:'Эпилог · Маскировка раскрыта',type:'photoDialogue',title:'А что, если это была маскировка?',photo:'deviceFinal',animationId:'toon-closure',lines:[
  D('Жасмина','Подожди… Значит, мы всё это время пытались разобраться, почему стали мультяшками, а это могло быть отвлекающим манёвром?','Jas udivlen'),
  D('Каспер','Именно! Пока мы разглядывали новые мордочки, настоящая цель миссии оставалась в тени. Вот это я называю хитрый план!','Kas hitriy'),
  D('Жасмина','Но мы ведь так и не вернёмся к прежнему облику?'),
@@ -962,7 +969,7 @@ function findEasterEgg(speaker){
  document.querySelector('.tv-screen')?.appendChild(toast);
  setTimeout(()=>toast.remove(),4600);
 }
-function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)return `<div class="photo-placeholder ${extraClass}"><div><div style="font-size:34px">♡ 🐾 ♡</div><strong>${esc(p.title||id)}</strong><span>Фотографию можно добавить в админ-панели</span></div></div>`;const src=p.data||(id==='donChair'?'Kreslo.jpg':PHOTO_BASE+p.file);return `<div class="photo-wrap ${extraClass}"><img src="${src}" alt="${esc(p.title||'Фото')}"><div class="photo-caption">${esc(p.caption||p.title||'')}</div></div>`}
+function photoHTML(id,extraClass=''){const p=photos[id]||{};if(!p.file&&!p.data)return `<div class="photo-placeholder ${extraClass}"><div><div style="font-size:34px">♡ 🐾 ♡</div><strong>${esc(p.title||id)}</strong><span>Фотографию можно добавить в админ-панели</span></div></div>`;const src=p.data||(id==='donChair'?'Kreslo.jpg':PHOTO_BASE+p.file);const caption=p.deviceLabel?`<div class="photo-caption device-caption"><strong>МПППЧ-Инатор 3000</strong><span>Мультиверсальный Персонажно-Перевоплощательный Чемодан-Инатор 3000</span></div>`:`<div class="photo-caption">${esc(p.caption||p.title||'')}</div>`;return `<div class="photo-wrap ${extraClass}"><img src="${src}" alt="${esc(p.title||'Фото')}">${caption}</div>`}
 function emotionCaption(file,speaker,mode){
  const labels={'Kas hitriy':'Хитрый план!','Kas zadumka':'Есть задумка…','Kas smeh':'Ха-ха-ха!','Kas udivlen':'Ого!','Kas nedoumeet':'Что происходит?!','Kas zloy':'Возмущён!','Jas grustno':'Немного грустно','Jas smeh':'Мяу-ха-ха!','Jas smushena':'Ой, как неловко…','Jas son':'Мур-р…','Jas strah':'Ой! Страшно!','Jas udivlen':'Вот это да!','Jas zloy':'Ну Каспер…'};
  if(file&&labels[file.replace('.jpg','')])return labels[file.replace('.jpg','')];
