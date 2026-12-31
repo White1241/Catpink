@@ -53,6 +53,15 @@ const initialPhotos={
   harryArcNew:{title:'Гарри Поттер и Гермиона',file:'Harry potter.jpg',caption:'Особое перевоплощение для магической миссии.'},
   sherlockArcNew:{title:'Шерлок и Ватсон',file:'Sherlock.jpg',caption:'Детективное перевоплощение команды.'},
   oathInterface:{title:'Голографическая клятва агентов',file:'Klytva.jpg',caption:'Зашифрованный протокол клятвы, полученный Жасминой на шпионское устройство.'},
+  housewivesNew:{title:'Отчаянные домохозяйки',file:'1.1.jpg',caption:'У каждой комнаты свои тайны, а у Каспера — особенно.'},
+  boundariesNew1:{title:'Личное пространство — кадр 1',file:'1.2.1.jpg',caption:'Жасмина отстаивает личные границы.'},
+  boundariesNew2:{title:'Личное пространство — кадр 2',file:'1.2.2.jpg',caption:'Но спать клубочком рядом с Каспером — совсем другое дело.'},
+  homeBossNew:{title:'Кто в доме главный?',file:'1.3.jpg',caption:'Домашнее лидерство по версии Каспера.'},
+  kitchenRadarNew:{title:'Кухонный радар',file:'1.4.jpg',caption:'Каспер уже засёк движение в сторону кухни.'},
+  pshikRetreatNew:{title:'Пшик! Отступление!',file:'1.5.jpg',caption:'Резкий ПШИК — и тактическое отступление.'},
+  runwayJasminaNew:{title:'Жасмина на модном показе',file:'1.6.jpg',caption:'Выход Жасмины на подиум в зелёной шапочке.'},
+  aloneHomeNew:{title:'Один дома',file:'1.7.jpg',caption:'Каспер отвечает за безопасность и запасы.'},
+  residentsCouncilNew:{title:'Совет жильцов',file:'1.8.jpg',caption:'Важное семейное собрание пушистых жильцов.'},
   baronSodaBonus:{title:'Барон Шипун после газированного залпа',file:'Barona oblili.jpg',caption:'Бонусный кадр: Барон сам попал под газированный душ.'},
   firstCachePhoto:{title:'Первая коробочка',file:'1tainik.jpg',caption:'Первый тайник найден.'},
   secondCachePhoto:{title:'Вторая коробочка',file:'2tainik.jpg',caption:'Второй тайник найден.'},
@@ -88,7 +97,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.10',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.11',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -1028,6 +1037,22 @@ function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 
 // Распределение новых иллюстраций: исходные кадры не заменяются.
 for(const scene of screens){
+ const newTeamPhotos={
+  'Отчаянные домохозяйки: тайны нашего дома':{photo:'housewivesNew'},
+  'Личное пространство':{photo:'boundariesNew1',extraPhoto:'boundariesNew2'},
+  'Кто в доме главный?':{photo:'homeBossNew'},
+  'Кухонный радар':{photo:'kitchenRadarNew'},
+  'Пшик! Отступление!':{photo:'pshikRetreatNew'},
+  'Жасмина на модном показе':{extraPhoto:'runwayJasminaNew'},
+  'Один дома: план защиты территории':{photo:'aloneHomeNew'},
+  'Совет жильцов':{photo:'residentsCouncilNew'}
+ };
+ const teamPhoto=newTeamPhotos[scene.title];
+ if(teamPhoto){
+  scene.type='photoDialogue';
+  if(teamPhoto.photo)scene.photo=teamPhoto.photo;
+  if(teamPhoto.extraPhoto)scene.extraPhoto=teamPhoto.extraPhoto;
+ }
  if(scene.title==='Мы проспали операцию?!'){scene.type='photoDialogue';scene.photo='kasWake';}
  if(scene.title==='Генеральная инспекция мисок'){scene.type='photoDialogue';scene.photo='bowlInspectorNew';}
  if(scene.title==='Первый секрет'){scene.photo='firstCachePhoto';}
