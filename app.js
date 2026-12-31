@@ -1026,31 +1026,40 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePortrait()});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 
-// Распределение новых иллюстраций по уже существующим сценам.
+// Распределение новых иллюстраций: исходные кадры не заменяются.
 for(const scene of screens){
  if(scene.title==='Мы проспали операцию?!'){scene.type='photoDialogue';scene.photo='kasWake';}
- if(scene.title==='Домашние посиделки'){scene.photo='homeEveningNew';scene.extraPhoto='homeGathering2';}
  if(scene.title==='Генеральная инспекция мисок'){scene.type='photoDialogue';scene.photo='bowlInspectorNew';}
  if(scene.title==='Первый секрет'){scene.photo='firstCachePhoto';}
  if(scene.title==='Второй секрет'){scene.photo='secondCachePhoto';}
- if(scene.title==='Битва с перчаткой'){scene.photo='gloveFight1';scene.extraPhoto='gloveFight2';}
- if(scene.title==='День рождения Жасмины'){scene.photo='jasBirthdayNew';}
- if(scene.title==='День рождения Каспера'){scene.photo='kasBirthdayNew';}
- if(scene.persona==='sherlock'||scene.personaId==='sherlock'||scene.sceneId?.includes('sherlock'))scene.photo='sherlockArcNew';
- if(scene.persona==='harryHermione'||scene.personaId==='harryHermione'||scene.sceneId?.includes('harry'))scene.photo='harryArcNew';
+ // Новые кадры добавляются отдельными страницами после исходных фотографий.
+ const additions={
+  'Домашние посиделки':['homeEveningNew'],
+  'Битва с перчаткой':['gloveFight1','gloveFight2'],
+  'День рождения Жасмины':['jasBirthdayNew'],
+  'День рождения Каспера':['kasBirthdayNew']
+ };
+ if(additions[scene.title])scene.additionalPhotos=additions[scene.title];
 }
+const harryScene=screens.find(scene=>scene.title==='Хогвартс: распределение по факультетам');
+if(harryScene){harryScene.type='photoDialogue';harryScene.photo='harryArcNew';}
+const sherlockScene=screens.find(scene=>scene.title==='Шерлок и дело о пропавшей улике');
+if(sherlockScene){sherlockScene.type='photoDialogue';sherlockScene.photo='sherlockArcNew';}
 promiseScene.photo='oathInterface';
-if(typeof postCreditsScene!=='undefined'){postCreditsScene.photo='baronSodaBonus';}
+// План Б: исходный сухой Барон остаётся первым кадром, залитый газировкой — следующим.
+postCreditsScene.additionalPhotos=['baronSodaBonus'];
 
 function scenePages(s){
- if(Array.isArray(s.pages))return s.pages;
- if(s.type==='photoDialogue'){
+ let pages;
+ if(Array.isArray(s.pages))pages=s.pages;
+ else if(s.type==='photoDialogue'){
   const lines=[...(s.lines||[]),...(s.extraLines||[])];
-  return [{photo:s.extraPhoto||s.photo,lines,primaryPhoto:s.photo,secondaryPhoto:s.extraPhoto||null}];
- }
- if(s.type==='clue'&&s.photo)return [{photo:s.photo,primaryPhoto:s.photo,lines:s.lines||[]}];
- if(['dialogue','clue','found'].includes(s.type))return [{lines:s.lines||[]}];
- return [{}];
+  pages=[{photo:s.extraPhoto||s.photo,lines,primaryPhoto:s.photo,secondaryPhoto:s.extraPhoto||null}];
+ }else if(s.type==='clue'&&s.photo)pages=[{photo:s.photo,primaryPhoto:s.photo,lines:s.lines||[]}];
+ else if(['dialogue','clue','found'].includes(s.type))pages=[{lines:s.lines||[]}];
+ else pages=[{}];
+ if(Array.isArray(s.additionalPhotos))pages=[...pages,...s.additionalPhotos.map(photo=>({photo,lines:[]}))];
+ return pages;
 }
 function currentPageCount(s){return Array.isArray(s.pages)||s.type==='photoDialogue'||s.type==='dialogue'?scenePages(s).length:1}
 function sniffIdentity(){if(sniffPassed)return;sniffPassed=true;saveProgress();render()}
