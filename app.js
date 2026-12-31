@@ -1116,8 +1116,9 @@ function personaLabel(id){return ({doofperry:'Фуфелшмерц и Перри
 function returnToOriginal(){return false;}
 function navHTML(s){
  const canBack=step>0||pageIndex>0;
- const canNext=step<screens.length-1&&!(s.type==='kasperReveal'&&!kasperRevealDone)&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined)&&!gameNeedsCompletion(s);
- const nextLabel=s.type==='personaTransform'?(s.returning?'ЗАВЕРШИТЬ ВОЗВРАТ':'ПРОДОЛЖИТЬ ПРЕВРАЩЕНИЕ'):s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex<s.pages.length-1?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ')));
+ const hasNextPage=pageIndex+1<currentPageCount(s);
+ const canNext=(hasNextPage||step<screens.length-1)&&!(s.type==='kasperReveal'&&!kasperRevealDone)&&!(s.type==='sniff'&&!sniffPassed)&&!(s.type==='quiz'&&answers[step]===undefined)&&!gameNeedsCompletion(s);
+ const nextLabel=hasNextPage?'ДАЛЕЕ':(s.type==='personaTransform'?(s.returning?'ЗАВЕРШИТЬ ВОЗВРАТ':'ПРОДОЛЖИТЬ ПРЕВРАЩЕНИЕ'):s.type==='hero'?'ПРОСНУТЬСЯ':s.type==='sniff'?'К ВОПРОСАМ':s.type==='access'?'ОТКРЫТЬ АРХИВ':s.type==='quiz'?'ДАЛЬШЕ':(s.isDonEpilogue&&pageIndex<s.pages.length-1?'ПРОДОЛЖИТЬ':(s.isDonEpilogue?'ЗАВЕРШИТЬ ЭПИЛОГ':(s.button||'ДАЛЬШЕ'))));
  return `<nav class="tv-nav" aria-label="Навигация"><button class="nav-key" onclick="back()" ${canBack?'':'disabled'} aria-label="Назад">← <span>НАЗАД</span></button><button class="nav-home" onclick="goHome()" aria-label="На главную">⌂ <span>ГЛАВНАЯ</span></button><button class="nav-key primary" onclick="next()" ${canNext?'':'disabled'} aria-label="Вперёд"><span>${esc(nextLabel)}</span> →</button></nav>`;
 }
 let donArcAudio=null;
