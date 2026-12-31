@@ -42,7 +42,20 @@ const initialPhotos={
   missionLetter:{title:'Письмо от неизвестного нанимателя',file:'Pismo.jpg',caption:'Запечатанное поручение для агентов'},
   deviceFirstUse:{title:'Первое использование чемоданчика',file:'Pervoe ispolz.jpg',deviceLabel:true},
   donArrival:{title:'Прибытие к Дону Васе',file:'Prishli k donu.jpg',caption:'Котики добрались до адреса, зашифрованного в титрах'},
-  deviceFinal:{title:'Каспер и Жасмина с чемоданчиком',file:'Final.jpg',caption:'Операция завершена. Но у чемоданчика ещё остались секреты.'}
+  deviceFinal:{title:'Каспер и Жасмина с чемоданчиком',file:'Final.jpg',caption:'Операция завершена. Но у чемоданчика ещё остались секреты.'},
+  kasWake:{title:'Каспер просыпается',file:'Kas budit.jpg',caption:'Начало истории: Каспер ещё изображает самого милого и безобидного кота.'},
+  homeEveningNew:{title:'Домашний вечер',file:'Vechera doma.jpg',caption:'Каспер уже не скрывает свой настоящий характер.'},
+  bowlInspectorNew:{title:'Инспекция мисок',file:'Inspector misok.jpg',caption:'Каспер проверяет обе миски — вдруг у Жасмины вкуснее.'},
+  gloveFight1:{title:'Битва с перчаткой — кадр 1',file:'Borba perchatkoy.jpg',caption:'Первый раунд знаменитого противостояния.'},
+  gloveFight2:{title:'Битва с перчаткой — кадр 2',file:'Borba perchatkoy2.jpg',caption:'Продолжение легендарной битвы.'},
+  jasBirthdayNew:{title:'День рождения Жасмины',file:'Jas 1god.jpg',caption:'Первый день рождения Жасмины.'},
+  kasBirthdayNew:{title:'День рождения Каспера',file:'Kas 2goda.jpg',caption:'Каспер отмечает два года.'},
+  harryArcNew:{title:'Гарри Поттер и Гермиона',file:'Harry potter.jpg',caption:'Особое перевоплощение для магической миссии.'},
+  sherlockArcNew:{title:'Шерлок и Ватсон',file:'Sherlock.jpg',caption:'Детективное перевоплощение команды.'},
+  oathInterface:{title:'Голографическая клятва агентов',file:'Klytva.jpg',caption:'Зашифрованный протокол клятвы, полученный Жасминой на шпионское устройство.'},
+  baronSodaBonus:{title:'Барон Шипун после газированного залпа',file:'Barona oblili.jpg',caption:'Бонусный кадр: Барон сам попал под газированный душ.'},
+  firstCachePhoto:{title:'Первая коробочка',file:'1tainik.jpg',caption:'Первый тайник найден.'},
+  secondCachePhoto:{title:'Вторая коробочка',file:'2tainik.jpg',caption:'Второй тайник найден.'},
 };
 let photos=loadPhotos();
 const defaultGallery=['coupleStart','coupleWalk','beach','balloons','newYear','parkLoga','horses','catsTogether','coupleFinal'];
@@ -75,7 +88,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.7',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.8',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -617,8 +630,11 @@ const section33=[
  takeScreen('Парк «Лога»'),
  takeScreen('Другие приключения')
 ];
-const promiseScene={chapter:chapterMeta['3.4'].label,chapterId:'3.4',sceneId:'promise-home-word',type:'dialogue',title:'Клятва двух агентов',lines:[
- D('Жасмина','В конверте с очередным распоряжением лежит отдельный лист. На нём печать неизвестного нанимателя и пометка: «Прочитать вслух обоим агентам. До этого миссия не продолжается».','Jas udivlen'),
+const promiseScene={chapter:chapterMeta['3.4'].label,chapterId:'3.4',sceneId:'promise-home-word',type:'photoDialogue',title:'Клятва двух агентов',photo:'oathInterface',lines:[
+ D('Жасмина','Погоди… На шпионское устройство пришло зашифрованное сообщение. Отправитель скрыт, но цифровая подпись совпадает с печатью нашего нанимателя.','Jas udivlen'),
+ D('Жасмина','Открываю вложение… Здесь написано: «Агентам Касперу и Жасмине. Для подтверждения командного протокола выведите голографический текст и произнесите клятву вслух. До подтверждения доступ к следующему этапу закрыт».','Jas zadumka'),
+ D('Каспер','То есть это не просто торжественная бумажка — это пропуск на следующий уровень? Люблю, когда бюрократия хотя бы светится!','Kas hitriy'),
+ D('Жасмина','Именно. Устройство связалось с чемоданчиком и вывело текст на голографический экран. Теперь читаем по очереди.'),
  D('Каспер','Ого. Даже клятву приложили! Надеюсь, мелким шрифтом там не написано, что нам запрещено проверять вкусняшки.','Kas zadumka'),
  D('Жасмина','Здесь заголовок: «Клятва двух агентов». Читаем по очереди. И внимательно, Каспер.'),
  D('Каспер','Клянусь не бросать напарницу, даже если путь окажется долгим, задание — странным, а чемоданчик снова начнёт дымиться.','Kas hitriy'),
@@ -626,7 +642,7 @@ const promiseScene={chapter:chapterMeta['3.4'].label,chapterId:'3.4',sceneId:'pr
  D('Каспер','Клянусь держать данное слово, доводить поручение до конца и не подвергать команду опасности ради собственной прихоти.','Kas zadumka'),
  D('Жасмина','Клянусь думать, прежде чем нажимать кнопки, проверять улики и говорить правду, даже если она не понравится моему напарнику.'),
  D('Каспер','А вместе мы клянёмся оставаться командой — в любой передряге. И не бросать друг друга на полпути.','Kas hitriy'),
- D('Жасмина','Внизу только печать: «Клятва принята. Продолжайте операцию». Значит, наниматель получил наше обещание.','Jas udivlen'),
+ D('Жасмина','Готово. Устройство передало подтверждение, а на голограмме появилась надпись: «Клятва принята. Доступ разрешён». Значит, наниматель получил наше обещание.','Jas udivlen'),
  D('Каспер','Вот теперь всё официально. Клятва дана — работаем дальше. А после миссии я всё-таки потребую премию в паштете!','Kas smeh')
 ],button:'ПРОДОЛЖИТЬ МИССИЮ'};
 const section34=[
@@ -1008,6 +1024,21 @@ function openPortrait(src,speaker,caption){
 function closePortrait(){document.getElementById('portraitModal')?.classList.remove('open')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePortrait()});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+
+// Распределение новых иллюстраций по уже существующим сценам.
+for(const scene of screens){
+ if(scene.title==='Появление Каспера'){scene.photo='kasWake';}
+ if(scene.title==='Домашние посиделки'){scene.photo='homeEveningNew';scene.extraPhoto='homeGathering2';}
+ if(scene.title==='Генеральная инспекция мисок'){scene.type='photoDialogue';scene.photo='bowlInspectorNew';}
+ if(scene.title==='Битва с перчаткой'){scene.photo='gloveFight1';scene.extraPhoto='gloveFight2';}
+ if(scene.title==='День рождения Жасмины'){scene.photo='jasBirthdayNew';}
+ if(scene.title==='День рождения Каспера'){scene.photo='kasBirthdayNew';}
+ if(scene.persona==='sherlock'||scene.personaId==='sherlock'||scene.sceneId?.includes('sherlock'))scene.photo='sherlockArcNew';
+ if(scene.persona==='harry'||scene.personaId==='harry'||scene.sceneId?.includes('harry'))scene.photo='harryArcNew';
+}
+promiseScene.photo='oathInterface';
+if(typeof postCreditsScene!=='undefined'){postCreditsScene.photo='baronSodaBonus';}
 
 function scenePages(s){
  if(Array.isArray(s.pages))return s.pages;
