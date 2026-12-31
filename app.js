@@ -1058,7 +1058,7 @@ function scenePages(s){
  }else if(s.type==='clue'&&s.photo)pages=[{photo:s.photo,primaryPhoto:s.photo,lines:s.lines||[]}];
  else if(['dialogue','clue','found'].includes(s.type))pages=[{lines:s.lines||[]}];
  else pages=[{}];
- if(Array.isArray(s.additionalPhotos))pages=[...pages,...s.additionalPhotos.map(photo=>({photo,lines:[]}))];
+ if(Array.isArray(s.additionalPhotos))pages=[...pages,...s.additionalPhotos.map(photo=>({photo,imageOnly:true,lines:[]}))];
  return pages;
 }
 function currentPageCount(s){return Array.isArray(s.pages)||s.type==='photoDialogue'||s.type==='dialogue'?scenePages(s).length:1}
@@ -1215,7 +1215,7 @@ function render(){
    html+=`<div class="quiz-layout"><div class="quiz-copy"><span class="eyebrow">ВОПРОС ОТ КОТИКОВ</span><h2 class="question">${esc(s.question)}</h2><div class="answers">${s.options.map((o,i)=>`<button class="answer ${chosen===i?'selected-good':''}" onclick="answer(${i})" aria-pressed="${chosen===i}">${esc(o)}</button>`).join('')}</div><p class="quiz-rechoose">Можно выбрать другой вариант, если передумала.</p></div><div class="quiz-reaction ${chosen===undefined?'waiting':''}">${chosen===undefined?'<div class="reaction-placeholder">🐾<br>Ну как думаешь, Миледи?</div>':`<div class="feedback">${linesHTML([...response,...(s.afterAnswerLines||[])])}</div>`}</div></div>`;
  }else{
   const pg=scenePages(s)[pageIndex]||{};
-  if(pg.photo){const images=`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}${s.isDonEpilogue&&pageIndex===0?'<img class="don-chair-preload" src="Kreslo.jpg" alt="">':''}</div>`;html+=`<div class="scene-pair tv-scene-pair ${s.isDonEpilogue?'don-epilogue-pair':''}">${images}<div class="tv-copy ${s.isDonEpilogue&&pageIndex===1?'don-chat-replace':''}">${linesHTML(pg.lines||[])}</div></div>`;}
+  if(pg.photo){const images=`<div class="tv-photo-stack">${photoHTML(pg.primaryPhoto||pg.photo)}${pg.secondaryPhoto?photoHTML(pg.secondaryPhoto):''}${s.isDonEpilogue&&pageIndex===0?'<img class="don-chair-preload" src="Kreslo.jpg" alt="">':''}</div>`;const right=pg.imageOnly?`<div class="tv-photo-reveal">${photoHTML(pg.photo,'revealed-photo')}</div>`:`<div class="tv-copy ${s.isDonEpilogue&&pageIndex===1?'don-chat-replace':''}">${linesHTML(pg.lines||[])}</div>`;html+=`<div class="scene-pair tv-scene-pair ${pg.imageOnly?'photo-reveal-state':''} ${s.isDonEpilogue?'don-epilogue-pair':''}">${images}${right}</div>`;}
   else if(pg.lines){html+=`<div class="tv-dialogue-only">${linesHTML(pg.lines)}</div>`;}
   if(s.type==='clue'){const n=boxIndexAtStep(step);html+=`<div class="clue-card"><span class="eyebrow">КООРДИНАТЫ ОБЪЕКТА ${n+1}</span><div class="clue">${esc(s.clue)}</div><p class="subtitle">Подсказка: ${esc(s.hint)}</p><div class="clue-progress">${foundBoxes.map((v,i)=>`<span class="${v?'done':''}">${v?'✓':'○'} СЕКРЕТ ${i+1}</span>`).join('')}</div></div>`;}
   if(s.type==='found'){const count=foundBoxes.filter(Boolean).length;html+=`<div class="count">${count} из 2</div>`;}
