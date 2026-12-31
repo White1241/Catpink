@@ -1048,6 +1048,7 @@ function scenePages(s){
   const lines=[...(s.lines||[]),...(s.extraLines||[])];
   return [{photo:s.extraPhoto||s.photo,lines,primaryPhoto:s.photo,secondaryPhoto:s.extraPhoto||null}];
  }
+ if(s.type==='clue'&&s.photo)return [{photo:s.photo,primaryPhoto:s.photo,lines:s.lines||[]}];
  if(['dialogue','clue','found'].includes(s.type))return [{lines:s.lines||[]}];
  return [{}];
 }
