@@ -1028,7 +1028,7 @@ function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 
 // Распределение новых иллюстраций по уже существующим сценам.
 for(const scene of screens){
- if(scene.title==='Появление Каспера'){scene.photo='kasWake';}
+ if(scene.title==='Мы проспали операцию?!'){scene.type='photoDialogue';scene.photo='kasWake';}
  if(scene.title==='Домашние посиделки'){scene.photo='homeEveningNew';scene.extraPhoto='homeGathering2';}
  if(scene.title==='Генеральная инспекция мисок'){scene.type='photoDialogue';scene.photo='bowlInspectorNew';}
  if(scene.title==='Первый секрет'){scene.photo='firstCachePhoto';}
