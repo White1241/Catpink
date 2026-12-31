@@ -1058,7 +1058,7 @@ function scenePages(s){
  }else if(s.type==='clue'&&s.photo)pages=[{photo:s.photo,primaryPhoto:s.photo,lines:s.lines||[]}];
  else if(['dialogue','clue','found'].includes(s.type))pages=[{lines:s.lines||[]}];
  else pages=[{}];
- if(Array.isArray(s.additionalPhotos))pages=[...pages,...s.additionalPhotos.map(photo=>({photo,imageOnly:true,lines:[]}))];
+ if(Array.isArray(s.additionalPhotos)){const basePhoto=s.photo||pages.find(page=>page.primaryPhoto||page.photo)?.primaryPhoto||pages.find(page=>page.photo)?.photo;pages=[...pages,...s.additionalPhotos.map(photo=>({photo,primaryPhoto:basePhoto,imageOnly:true,lines:[]}))];}
  return pages;
 }
 function currentPageCount(s){return Array.isArray(s.pages)||s.type==='photoDialogue'||s.type==='dialogue'?scenePages(s).length:1}
