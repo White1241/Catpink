@@ -1031,11 +1031,13 @@ for(const scene of screens){
  if(scene.title==='Появление Каспера'){scene.photo='kasWake';}
  if(scene.title==='Домашние посиделки'){scene.photo='homeEveningNew';scene.extraPhoto='homeGathering2';}
  if(scene.title==='Генеральная инспекция мисок'){scene.type='photoDialogue';scene.photo='bowlInspectorNew';}
+ if(scene.title==='Первый секрет'){scene.photo='firstCachePhoto';}
+ if(scene.title==='Второй секрет'){scene.photo='secondCachePhoto';}
  if(scene.title==='Битва с перчаткой'){scene.photo='gloveFight1';scene.extraPhoto='gloveFight2';}
  if(scene.title==='День рождения Жасмины'){scene.photo='jasBirthdayNew';}
  if(scene.title==='День рождения Каспера'){scene.photo='kasBirthdayNew';}
  if(scene.persona==='sherlock'||scene.personaId==='sherlock'||scene.sceneId?.includes('sherlock'))scene.photo='sherlockArcNew';
- if(scene.persona==='harry'||scene.personaId==='harry'||scene.sceneId?.includes('harry'))scene.photo='harryArcNew';
+ if(scene.persona==='harryHermione'||scene.personaId==='harryHermione'||scene.sceneId?.includes('harry'))scene.photo='harryArcNew';
 }
 promiseScene.photo='oathInterface';
 if(typeof postCreditsScene!=='undefined'){postCreditsScene.photo='baronSodaBonus';}
