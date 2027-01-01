@@ -1296,7 +1296,7 @@ function openProjectHistory(){
  viewport.addEventListener('pointercancel',resume);
  viewport.addEventListener('lostpointercapture',resume);
  viewport.addEventListener('pointerleave',e=>{if(e.buttons===0)resume()});
- root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeProjectHistory()}});
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeProjectHistory()}});
  document.body.appendChild(root);
  if(personaArcAudio&&!musicUserPaused&&!musicMuted){personaArcAudio.volume=musicVolume;const p=personaArcAudio.play();if(p&&typeof p.catch==='function')p.catch(()=>{});}
  root.querySelector('.project-history-close').focus();
