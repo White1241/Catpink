@@ -98,7 +98,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.12',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.13',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -1232,7 +1232,7 @@ function render(){
  label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;
  
  let html=`<div class="screen tv-screen ${s.type==='hero'||s.type==='final'?'center':''} ${s.type==='final'?'final-screen':''}"><div class="tv-heading"><div class="eyebrow">${esc(s.chapter||'CAT PINK')}</div><div class="screen-index"><span>ДЕЛО № 0807</span><span>${String(step+1).padStart(2,'0')} / ${String(screens.length).padStart(2,'0')}${currentPageCount(s)>1&&!s.isDonEpilogue?' · '+(pageIndex+1)+'/'+currentPageCount(s):''}</span></div>${s.title&&s.type!=='hero'&&s.type!=='final'?'<h1 class="scene-title">'+esc(s.title)+'</h1>':''}</div>`;
- if(s.type==='hero')html+=`<div class="hero-content"><div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · НЕОБЫЧНЫЙ КВЕСТ</div><p class="fullscreen-home-reminder">Перед началом нажми ⛶ вверху справа — так все элементы точно поместятся на экране.</p><div class="home-actions"><button class="home-new-story-button" type="button" onclick="startNewStory()">↻ НАЧАТЬ НОВУЮ ИСТОРИЮ</button><button class="home-games-button" type="button" onclick="openGameHub()">🎮 ИГРОВОЙ УГОЛОК · МИНИ-ИГРЫ</button><div class="quick-chapters"><span>БЫСТРЫЙ ПЕРЕХОД ПО ГЛАВАМ</span><div>${quickChapterTargets.map(x=>`<button type="button" onclick="jumpToChapter(${x.index})">${esc(x.label)}</button>`).join('')}</div></div></div></div>`;
+ if(s.type==='hero')html+=`<div class="hero-content"><div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · НЕОБЫЧНЫЙ КВЕСТ</div><p class="fullscreen-home-reminder">Перед началом нажми ⛶ вверху справа — так все элементы точно поместятся на экране.</p><div class="home-actions"><button class="home-new-story-button" type="button" onclick="startNewStory()">↻ НАЧАТЬ НОВУЮ ИСТОРИЮ</button><button class="home-games-button" type="button" onclick="openGameHub()">🎮 ИГРОВОЙ УГОЛОК · МИНИ-ИГРЫ</button><button class="home-history-button" type="button" onclick="openProjectHistory()">📜 ИСТОРИЯ ПРОЕКТА</button><div class="quick-chapters"><span>БЫСТРЫЙ ПЕРЕХОД ПО ГЛАВАМ</span><div>${quickChapterTargets.map(x=>`<button type="button" onclick="jumpToChapter(${x.index})">${esc(x.label)}</button>`).join('')}</div></div></div></div>`;
  else if(s.type==='sniff')html+=`<div class="identity-stage"><div class="identity-cats"><div><img src="${identityCasperSrc}" alt="Каспер"><b>АГЕНТ КАСПЕР</b></div><div><img src="${identityJasmineSrc}" alt="Жасмина"><b>АГЕНТ ЖАСМИНА</b></div></div><div class="identity-copy"><span class="eyebrow">БИОМЕТРИЧЕСКИЙ ПРОТОКОЛ · НОСОВОЙ СКАНЕР</span><h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p><p class="sniff-dialogue">${sniffPassed?'Каспер: Запах подтверждён! Это наша Миледи. Пропускаем в архив!':'Жасмина: Миледи, не двигайтесь… Каспер, работай носом! Каспер: Проверяю… знакомый запах, знакомая Миледи. Похоже, это она!'}</p>${sniffPassed?'<div class="identity-stamp">✓ ЛИЧНОСТЬ ПОДТВЕРЖДЕНА</div>':'<button class="identity-action" type="button" onclick="sniffIdentity()">🐾 ПРОЙТИ ОБНЮХИВАНИЕ</button>'}</div></div>`;
  else if(s.type==='access')html+=`<div class="access-stage"><div class="access-radar">🐾</div><div class="access-kicker">CAT PINK INTELLIGENCE · CLASSIFIED</div><h1>${esc(s.title)}</h1><div class="access-lines"><span>ЛИЧНОСТЬ: МИЛЕДИ — ПОДТВЕРЖДЕНА</span><span>БИОМЕТРИЯ: НОСОВОЙ СКАНЕР — OK</span><span>ТЕСТ ЗНАНИЙ: ПРОЙДЕН</span><span>УРОВЕНЬ ДОСТУПА: СЕКРЕТНЫЙ</span></div><p>${esc(s.subtitle)}</p><div class="access-final">МИССИЯ НАЧИНАЕТСЯ</div><div class="access-signature">РУКОВОДИТЕЛЬ ОПЕРАЦИИ: КАСПЕР-БАНДИТ · АНАЛИТИК: ЖАСМИНА</div></div>`;
  else if(s.type==='personaTransform')html+=`<div class="persona-transition-stage"><div class="eyebrow">МУЛЬТИВЕРСАЛЬНЫЙ ЧЕМОДАН-ИНАТОР 3000</div><h2>${esc(s.returning?'ВОЗВРАТ К ИСХОДНОМУ ОБЛИКУ':'ПЕРЕВОПЛОЩЕНИЕ АКТИВИРОВАНО')}</h2><p>${esc(s.returning?'Механизм разворачивает изменения. Каспер и Жасмина снова становятся собой.':'Два исходных образа меняются на новых персонажей. Кто же выйдет из дыма?')}</p><span>⏳ Кинематографическая смена образа</span></div>`;
@@ -1257,6 +1257,52 @@ function render(){
  if(s.type==='kasperReveal'&&!kasperRevealDone)playKasperReveal();
  if(s.type==='personaTransform')playPersonaTransition(s.personaId,!!s.returning,s.sceneId);
 }
+
+function openProjectHistory(){
+ if(step!==0||screens[step]?.type!=='hero')return;
+ if(document.getElementById('projectHistoryOverlay'))return;
+ const root=document.createElement('section');
+ root.id='projectHistoryOverlay';
+ root.className='project-history-overlay';
+ root.setAttribute('role','dialog');
+ root.setAttribute('aria-modal','true');
+ root.setAttribute('aria-label','История проекта CAT PINK');
+ root.innerHTML=\`
+  <div class="project-history-top">
+   <div><span class="project-history-kicker">CAT PINK · ЗАПИСИ ИЗ АРХИВА</span><h1>ИСТОРИЯ ПРОЕКТА</h1><p>Как домашняя идея превратилась в большую секретную операцию</p></div>
+   <button type="button" class="project-history-close" onclick="closeProjectHistory()" aria-label="Закрыть историю проекта">× <span>НА ГЛАВНУЮ</span></button>
+  </div>
+  <div class="project-history-viewport" id="projectHistoryViewport">
+   <div class="project-history-roll" id="projectHistoryRoll">
+    <div class="project-history-opening"><span>СЕКРЕТНОЕ ДОСЬЕ · CAT PINK</span><h2>ОДНА ИДЕЯ.<br>ДВА ПУШИСТЫХ АГЕНТА.<br>ЦЕЛАЯ ИСТОРИЯ.</h2><p>Некоторые проекты начинаются с большого плана. Этот — с желания придумать что-то особенное для самого близкого человека.</p></div>
+    <article class="project-history-entry"><time>24 ДЕКАБРЯ 2026 · ПЕРВЫЕ НАБРОСКИ</time><h2>С чего всё началось</h2><p>Идея личной домашней игры-квеста: настоящие фотографии, общие воспоминания, семейные шутки и два пушистых ведущих. Вместо обычного приглашения — целое приключение, которое проходит дома, шаг за шагом.</p></article>
+    <article class="project-history-entry"><time>ПЕРВЫЙ ТВОРЧЕСКИЙ ПОВОРОТ</time><h2>Каспер и Жасмина выходят на сцену</h2><p>Коты перестают быть просто фотографиями в семейном архиве. У каждого появляется свой характер: самоуверенный Каспер, который готов присвоить себе любую заслугу, и Жасмина, которая умеет вовремя вернуть его с небес на землю.</p><p>Главное правило — зритель должен узнавать именно наших котов. Так появился визуальный ориентир: узнаваемая внешность, выразительная мультяшность и живые эмоции.</p></article>
+    <article class="project-history-entry"><time>КОГДА ИСТОРИЯ СТАЛА КОМИКСОМ</time><h2>От диалогов — к настоящим сценам</h2><p>Обычная переписка уступила место комиксной подаче: большие кадры, выразительные позы, последовательные реплики и реакция одного кота на другого. История стала не просто читаться — она начала разыгрываться перед зрителем.</p></article>
+    <article class="project-history-entry"><time>СЮЖЕТНЫЙ ПОВОРОТ</time><h2>Каспер не так прост, как кажется</h2><p>Сначала он появляется милым и почти невинным котёнком. Но в сцене «Проверка связи» Жасмина раскрывает его настоящую натуру — и за маской пушистого простака обнаруживается хитрый бандит. Этот контраст стал одной из главных комедийных находок истории.</p></article>
+    <article class="project-history-entry"><time>ИСТОРИЯ РАСТЁТ</time><h2>Семейный архив превращается в приключение</h2><p>К воспоминаниям добавляются главы, задания, маленькие семейные расследования и сцены из жизни. Важные моменты получают собственное место, а фотографии становятся частью повествования, а не просто галереей.</p></article>
+    <article class="project-history-entry"><time>КОШАЧЬЯ ИДЕЯ, КОТОРАЯ ОСТАЛАСЬ</time><h2>«Кошачья память — найди пару»</h2><p>Среди игровых задумок прижилась одна особенно подходящая котам: найти одинаковые карточки и проверить свою память. Так в истории появился отдельный игровой эпизод — маленькая передышка между сюжетными событиями.</p></article>
+    <article class="project-history-entry"><time>НОВАЯ ГЛАВА СЕКРЕТНОЙ ОПЕРАЦИИ</time><h2>Синдикат «Тихий Пшик»</h2><p>Мир CAT PINK становится шире: появляется Барон Шипун, его синдикат, загадочный чемоданчик Фуфелшмерца и целая цепочка шпионских приключений. Каспер и Жасмина примеряют новые образы, а погоня превращает семейный квест в пародию на большое кино.</p><p>И, конечно, у Барона обнаруживается слабое место: знакомый звук открывающейся газировки. Не всякий злодей готов к такому испытанию.</p></article>
+    <article class="project-history-entry"><time>ПОСЛЕДНИЕ ШТРИХИ</time><h2>Кадры, которые оживили CAT PINK</h2><p>Появляются дополнительные иллюстрации, отдельные бонусные сцены, модные выходы Жасмины, домашние эпизоды и новые приключения. Даже огромный чемоданчик получает собственное сюжетное объяснение: он умеет менять размер по необходимости.</p></article>
+    <article class="project-history-entry"><time>ФИНАЛЬНАЯ МИССИЯ</time><h2>История становится настоящим моментом</h2><p>Две коробочки, загадки, секретные сообщники и участие Каспера с Жасминой — всё это складывается в один личный сюрприз. Но самый важный момент происходит уже за пределами экрана.</p><p>Предложение сделано. Миссия завершена. А история CAT PINK теперь хранит не только выдуманные приключения, но и настоящее воспоминание.</p></article>
+    <div class="project-history-ending"><span>ДЕЛО ЗАКРЫТО · ПАМЯТЬ СОХРАНЕНА</span><h2>И ЭТО БЫЛО<br>ТОЛЬКО НАШЕ ПРИКЛЮЧЕНИЕ.</h2><p>Каспер, Жасмина и вся команда CAT PINK 🩷</p></div>
+   </div>
+  </div>
+  <div class="project-history-hint">УДЕРЖИВАЙ ПАЛЕЦ НА ТИТРАХ, ЧТОБЫ ОСТАНОВИТЬ ПРОКРУТКУ · ОТПУСТИ, ЧТОБЫ ПРОДОЛЖИТЬ</div>\`;
+ const viewport=root.querySelector('#projectHistoryViewport');
+ const pause=()=>viewport.classList.add('is-paused');
+ const resume=()=>viewport.classList.remove('is-paused');
+ viewport.addEventListener('pointerdown',pause);
+ viewport.addEventListener('pointerup',resume);
+ viewport.addEventListener('pointercancel',resume);
+ viewport.addEventListener('lostpointercapture',resume);
+ viewport.addEventListener('pointerleave',e=>{if(e.buttons===0)resume()});
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeProjectHistory()}});
+ document.body.appendChild(root);
+ if(personaArcAudio&&!musicUserPaused&&!musicMuted){personaArcAudio.volume=musicVolume;const p=personaArcAudio.play();if(p&&typeof p.catch==='function')p.catch(()=>{});}
+ root.querySelector('.project-history-close').focus();
+}
+function closeProjectHistory(){document.getElementById('projectHistoryOverlay')?.remove();}
+
 document.getElementById('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 // Hidden editor: open with ?admin=1, #admin, or tap the brand five times.
 let logoTaps=0;document.querySelector('.brand').addEventListener('click',()=>{logoTaps++;if(logoTaps>=5){openAdmin();logoTaps=0}setTimeout(()=>logoTaps=0,1800)});
