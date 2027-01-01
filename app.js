@@ -1260,18 +1260,16 @@ function render(){
 
 let partSelectorTapCount=0;
 let partSelectorTapTimer=null;
-let partSelectorSecretMode=false;
-function tapPartSelector(){
+function tapPartSelector(){partSelectorTapCount=0;openPartSelector(false);}
+function tapPartSelectorSecret(){
  partSelectorTapCount++;
  if(partSelectorTapTimer)clearTimeout(partSelectorTapTimer);
  if(partSelectorTapCount>=5){
   partSelectorTapCount=0;
-  partSelectorSecretMode=true;
   openPartSelector(true);
-  return;
+ }else{
+  partSelectorTapTimer=setTimeout(()=>{partSelectorTapCount=0;},2200);
  }
- openPartSelector(false);
- partSelectorTapTimer=setTimeout(()=>{partSelectorTapCount=0;},1800);
 }
 function openPartSelector(secret=false){
  const existing=document.getElementById('partSelectorOverlay');
@@ -1283,7 +1281,7 @@ function openPartSelector(secret=false){
  root.setAttribute('aria-modal','true');
  root.setAttribute('aria-label','Выбор части CAT PINK');
  const future=secret?'<div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Предыстория</h2><p>Падение Барона Шипуна · история Евы и Шерхана</p><button type="button" disabled>СКОРО</button></div><div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Искупление Барона</h2><p>Продолжение истории Евы</p><button type="button" disabled>СКОРО</button></div>':'';
- root.innerHTML=`<div class="part-selector-panel"><button type="button" class="part-selector-close" onclick="closePartSelector()" aria-label="Закрыть">×</button><span class="eyebrow">CAT PINK · ИСТОРИИ</span><h1>ВЫБОР ЧАСТИ</h1><div class="part-selector-card"><span class="part-selector-status available">ДОСТУПНО</span><h2>Часть I</h2><p>Основное приключение Каспера и Жасмины</p><button type="button" onclick="closePartSelector();goHome()">ОТКРЫТЬ ИСТОРИЮ</button></div>${future}<p class="part-selector-foot">${secret?'СЕКРЕТНЫЙ РЕЖИМ ДОСТУПА':'Нажми ещё несколько раз, если знаешь секрет 😉'}</p></div>`;
+ root.innerHTML=`<div class="part-selector-panel"><button type="button" class="part-selector-close" onclick="closePartSelector()" aria-label="Закрыть">×</button><span class="eyebrow">CAT PINK · ИСТОРИИ</span><button type="button" class="part-selector-secret-trigger" onclick="tapPartSelectorSecret()">ВЫБОР ЧАСТИ</button><div class="part-selector-card"><span class="part-selector-status available">ДОСТУПНО</span><h2>Часть I</h2><p>Основное приключение Каспера и Жасмины</p><button type="button" onclick="closePartSelector();goHome()">ОТКРЫТЬ ИСТОРИЮ</button></div>${future}<p class="part-selector-foot">${secret?'СЕКРЕТНЫЙ РЕЖИМ ДОСТУПА':'Нажми ещё несколько раз, если знаешь секрет 😉'}</p></div>`;
  document.body.appendChild(root);
  root.querySelector('.part-selector-close').focus();
 }
