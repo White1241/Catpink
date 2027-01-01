@@ -1267,7 +1267,7 @@ function openProjectHistory(){
  root.setAttribute('role','dialog');
  root.setAttribute('aria-modal','true');
  root.setAttribute('aria-label','История проекта CAT PINK');
- root.innerHTML=\`
+ root.innerHTML=`
   <div class="project-history-top">
    <div><span class="project-history-kicker">CAT PINK · ЗАПИСИ ИЗ АРХИВА</span><h1>ИСТОРИЯ ПРОЕКТА</h1><p>Как домашняя идея превратилась в большую секретную операцию</p></div>
    <button type="button" class="project-history-close" onclick="closeProjectHistory()" aria-label="Закрыть историю проекта">× <span>НА ГЛАВНУЮ</span></button>
@@ -1287,11 +1287,11 @@ function openProjectHistory(){
     <div class="project-history-ending"><span>ДЕЛО ЗАКРЫТО · ПАМЯТЬ СОХРАНЕНА</span><h2>И ЭТО БЫЛО<br>ТОЛЬКО НАШЕ ПРИКЛЮЧЕНИЕ.</h2><p>Каспер, Жасмина и вся команда CAT PINK 🩷</p></div>
    </div>
   </div>
-  <div class="project-history-hint">УДЕРЖИВАЙ ПАЛЕЦ НА ТИТРАХ, ЧТОБЫ ОСТАНОВИТЬ ПРОКРУТКУ · ОТПУСТИ, ЧТОБЫ ПРОДОЛЖИТЬ</div>\`;
+  <div class="project-history-hint">УДЕРЖИВАЙ ПАЛЕЦ НА ТИТРАХ, ЧТОБЫ ОСТАНОВИТЬ ПРОКРУТКУ · ОТПУСТИ, ЧТОБЫ ПРОДОЛЖИТЬ</div>`;
  const viewport=root.querySelector('#projectHistoryViewport');
  const pause=()=>viewport.classList.add('is-paused');
  const resume=()=>viewport.classList.remove('is-paused');
- viewport.addEventListener('pointerdown',pause);
+ viewport.addEventListener('pointerdown',e=>{pause();try{viewport.setPointerCapture(e.pointerId)}catch{}});
  viewport.addEventListener('pointerup',resume);
  viewport.addEventListener('pointercancel',resume);
  viewport.addEventListener('lostpointercapture',resume);
