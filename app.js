@@ -98,7 +98,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.13',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'1.10.14',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -1232,7 +1232,7 @@ function render(){
  label.textContent=s.chapter;progressText.textContent=`Этап ${step+1} / ${screens.length}`;
  
  let html=`<div class="screen tv-screen ${s.type==='hero'||s.type==='final'?'center':''} ${s.type==='final'?'final-screen':''}"><div class="tv-heading"><div class="eyebrow">${esc(s.chapter||'CAT PINK')}</div><div class="screen-index"><span>ДЕЛО № 0807</span><span>${String(step+1).padStart(2,'0')} / ${String(screens.length).padStart(2,'0')}${currentPageCount(s)>1&&!s.isDonEpilogue?' · '+(pageIndex+1)+'/'+currentPageCount(s):''}</span></div>${s.title&&s.type!=='hero'&&s.type!=='final'?'<h1 class="scene-title">'+esc(s.title)+'</h1>':''}</div>`;
- if(s.type==='hero')html+=`<div class="hero-content"><div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · НЕОБЫЧНЫЙ КВЕСТ</div><p class="fullscreen-home-reminder">Перед началом нажми ⛶ вверху справа — так все элементы точно поместятся на экране.</p><div class="home-actions"><button class="home-new-story-button" type="button" onclick="startNewStory()">↻ НАЧАТЬ НОВУЮ ИСТОРИЮ</button><button class="home-games-button" type="button" onclick="openGameHub()">🎮 ИГРОВОЙ УГОЛОК · МИНИ-ИГРЫ</button><button class="home-history-button" type="button" onclick="openProjectHistory()">📜 ИСТОРИЯ ПРОЕКТА</button><div class="quick-chapters"><span>БЫСТРЫЙ ПЕРЕХОД ПО ГЛАВАМ</span><div>${quickChapterTargets.map(x=>`<button type="button" onclick="jumpToChapter(${x.index})">${esc(x.label)}</button>`).join('')}</div></div></div></div>`;
+ if(s.type==='hero')html+=`<div class="hero-content"><div class="hero-paws">🐾 🩷 🐾</div><h1 class="hero-title">${esc(s.title)}</h1><div class="eyebrow">${esc(s.tag)}</div><p class="subtitle">${esc(s.subtitle)}</p><div class="mission-tag">ДВА АГЕНТА · ОДНА МИЛЕДИ · НЕОБЫЧНЫЙ КВЕСТ</div><p class="fullscreen-home-reminder">Перед началом нажми ⛶ вверху справа — так все элементы точно поместятся на экране.</p><div class="home-actions"><button class="home-new-story-button" type="button" onclick="startNewStory()">↻ НАЧАТЬ НОВУЮ ИСТОРИЮ</button><button class="home-games-button" type="button" onclick="openGameHub()">🎮 ИГРОВОЙ УГОЛОК · МИНИ-ИГРЫ</button><button class="home-history-button" type="button" onclick="openProjectHistory()">📜 ИСТОРИЯ ПРОЕКТА</button><button class="home-parts-button" type="button" onclick="tapPartSelector()">📚 ВЫБОР ЧАСТИ</button><div class="quick-chapters"><span>БЫСТРЫЙ ПЕРЕХОД ПО ГЛАВАМ</span><div>${quickChapterTargets.map(x=>`<button type="button" onclick="jumpToChapter(${x.index})">${esc(x.label)}</button>`).join('')}</div></div></div></div>`;
  else if(s.type==='sniff')html+=`<div class="identity-stage"><div class="identity-cats"><div><img src="${identityCasperSrc}" alt="Каспер"><b>АГЕНТ КАСПЕР</b></div><div><img src="${identityJasmineSrc}" alt="Жасмина"><b>АГЕНТ ЖАСМИНА</b></div></div><div class="identity-copy"><span class="eyebrow">БИОМЕТРИЧЕСКИЙ ПРОТОКОЛ · НОСОВОЙ СКАНЕР</span><h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p><p class="sniff-dialogue">${sniffPassed?'Каспер: Запах подтверждён! Это наша Миледи. Пропускаем в архив!':'Жасмина: Миледи, не двигайтесь… Каспер, работай носом! Каспер: Проверяю… знакомый запах, знакомая Миледи. Похоже, это она!'}</p>${sniffPassed?'<div class="identity-stamp">✓ ЛИЧНОСТЬ ПОДТВЕРЖДЕНА</div>':'<button class="identity-action" type="button" onclick="sniffIdentity()">🐾 ПРОЙТИ ОБНЮХИВАНИЕ</button>'}</div></div>`;
  else if(s.type==='access')html+=`<div class="access-stage"><div class="access-radar">🐾</div><div class="access-kicker">CAT PINK INTELLIGENCE · CLASSIFIED</div><h1>${esc(s.title)}</h1><div class="access-lines"><span>ЛИЧНОСТЬ: МИЛЕДИ — ПОДТВЕРЖДЕНА</span><span>БИОМЕТРИЯ: НОСОВОЙ СКАНЕР — OK</span><span>ТЕСТ ЗНАНИЙ: ПРОЙДЕН</span><span>УРОВЕНЬ ДОСТУПА: СЕКРЕТНЫЙ</span></div><p>${esc(s.subtitle)}</p><div class="access-final">МИССИЯ НАЧИНАЕТСЯ</div><div class="access-signature">РУКОВОДИТЕЛЬ ОПЕРАЦИИ: КАСПЕР-БАНДИТ · АНАЛИТИК: ЖАСМИНА</div></div>`;
  else if(s.type==='personaTransform')html+=`<div class="persona-transition-stage"><div class="eyebrow">МУЛЬТИВЕРСАЛЬНЫЙ ЧЕМОДАН-ИНАТОР 3000</div><h2>${esc(s.returning?'ВОЗВРАТ К ИСХОДНОМУ ОБЛИКУ':'ПЕРЕВОПЛОЩЕНИЕ АКТИВИРОВАНО')}</h2><p>${esc(s.returning?'Механизм разворачивает изменения. Каспер и Жасмина снова становятся собой.':'Два исходных образа меняются на новых персонажей. Кто же выйдет из дыма?')}</p><span>⏳ Кинематографическая смена образа</span></div>`;
@@ -1258,6 +1258,36 @@ function render(){
  if(s.type==='personaTransform')playPersonaTransition(s.personaId,!!s.returning,s.sceneId);
 }
 
+let partSelectorTapCount=0;
+let partSelectorTapTimer=null;
+let partSelectorSecretMode=false;
+function tapPartSelector(){
+ partSelectorTapCount++;
+ if(partSelectorTapTimer)clearTimeout(partSelectorTapTimer);
+ if(partSelectorTapCount>=5){
+  partSelectorTapCount=0;
+  partSelectorSecretMode=true;
+  openPartSelector(true);
+  return;
+ }
+ openPartSelector(false);
+ partSelectorTapTimer=setTimeout(()=>{partSelectorTapCount=0;},1800);
+}
+function openPartSelector(secret=false){
+ const existing=document.getElementById('partSelectorOverlay');
+ if(existing){existing.remove();return;}
+ const root=document.createElement('section');
+ root.id='partSelectorOverlay';
+ root.className='part-selector-overlay';
+ root.setAttribute('role','dialog');
+ root.setAttribute('aria-modal','true');
+ root.setAttribute('aria-label','Выбор части CAT PINK');
+ const future=secret?'<div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Предыстория</h2><p>Падение Барона Шипуна · история Евы и Шерхана</p><button type="button" disabled>СКОРО</button></div><div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Искупление Барона</h2><p>Продолжение истории Евы</p><button type="button" disabled>СКОРО</button></div>':'';
+ root.innerHTML=`<div class="part-selector-panel"><button type="button" class="part-selector-close" onclick="closePartSelector()" aria-label="Закрыть">×</button><span class="eyebrow">CAT PINK · ИСТОРИИ</span><h1>ВЫБОР ЧАСТИ</h1><div class="part-selector-card"><span class="part-selector-status available">ДОСТУПНО</span><h2>Часть I</h2><p>Основное приключение Каспера и Жасмины</p><button type="button" onclick="closePartSelector();goHome()">ОТКРЫТЬ ИСТОРИЮ</button></div>${future}<p class="part-selector-foot">${secret?'СЕКРЕТНЫЙ РЕЖИМ ДОСТУПА':'Нажми ещё несколько раз, если знаешь секрет 😉'}</p></div>`;
+ document.body.appendChild(root);
+ root.querySelector('.part-selector-close').focus();
+}
+function closePartSelector(){document.getElementById('partSelectorOverlay')?.remove();partSelectorSecretMode=false;}
 function openProjectHistory(){
  if(step!==0||screens[step]?.type!=='hero')return;
  if(document.getElementById('projectHistoryOverlay'))return;
