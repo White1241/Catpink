@@ -850,3 +850,6 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .part-selector-card.future button{background:#eee5e9;color:#9c8991;cursor:default}
 .part-selector-foot{margin:18px 0 0;color:#a58c97;font-size:9px;letter-spacing:.12em}
 @media(max-width:600px){.home-parts-button{padding:11px 16px;font-size:10px}.part-selector-overlay{padding:12px}.part-selector-panel{border-radius:20px}.part-selector-card{padding:16px}}
+
+.part-selector-secret-trigger{display:block;width:100%;margin:10px 0 24px;padding:0;border:0;background:transparent;color:var(--deep);font:700 clamp(28px,4vw,42px) 'Playfair Display',serif;cursor:pointer}
+.part-selector-secret-trigger:focus-visible{outline:2px solid var(--rose);outline-offset:5px;border-radius:6px}
