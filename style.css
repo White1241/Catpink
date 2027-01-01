@@ -832,3 +832,21 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 .project-history-hint{position:relative;z-index:2;flex-shrink:0;text-align:center;padding-top:12px;border-top:1px solid #e8b8ce44;color:#e5b3c7;font-size:clamp(8px,.72vw,11px);letter-spacing:.12em}
 @media(max-width:650px){.home-history-button{width:100%;font-size:11px;padding:11px}.project-history-overlay{padding:12px}.project-history-top{gap:8px}.project-history-top h1{font-size:22px}.project-history-top p{max-width:52vw;font-size:10px}.project-history-close{padding:9px 10px;font-size:9px}.project-history-close span{display:none}.project-history-roll{padding-left:8px;padding-right:8px}.project-history-opening{margin-bottom:11vh}.project-history-entry{margin-bottom:11vh}.project-history-entry p{font-size:14px}.project-history-hint{font-size:8px;line-height:1.4}}
 @media(prefers-reduced-motion:reduce){.project-history-roll{animation-duration:240s}}
+
+/* Part selector — discreet secret access to future CAT PINK chapters */
+.home-parts-button{border:1px solid var(--line);border-radius:14px;padding:12px 20px;background:#fff;color:var(--deep);font:800 11px Manrope;letter-spacing:.1em;cursor:pointer;box-shadow:none;transition:.2s}
+.home-parts-button:hover{border-color:#d58eaa;background:#fff7fa;transform:translateY(-2px)}
+.part-selector-overlay{position:fixed;z-index:30;inset:0;display:grid;place-items:center;padding:20px;background:#2d1722c9;backdrop-filter:blur(8px)}
+.part-selector-panel{position:relative;width:min(560px,100%);max-height:min(88vh,820px);overflow:auto;padding:clamp(24px,4vw,42px);border:1px solid #fff;border-radius:26px;background:linear-gradient(145deg,#fff,#fff5f9);box-shadow:0 28px 90px #16091266;text-align:center}
+.part-selector-panel>h1{font:700 clamp(28px,4vw,42px) 'Playfair Display',serif;color:var(--deep);margin:10px 0 24px}
+.part-selector-close{position:absolute;top:12px;right:14px;width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--deep);font-size:25px;cursor:pointer}
+.part-selector-card{position:relative;margin:12px 0;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:left}
+.part-selector-card h2{margin:8px 0;color:var(--deep);font:700 23px 'Playfair Display',serif}
+.part-selector-card p{margin:0 0 15px;color:var(--muted);font-size:13px;line-height:1.55}
+.part-selector-status{display:inline-block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.16em}
+.part-selector-status.available{color:#527d60}
+.part-selector-card button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(135deg,#d98eaa,#b96385);color:white;font:800 10px Manrope;letter-spacing:.1em;cursor:pointer}
+.part-selector-card.future{background:#fffafd;border-style:dashed}
+.part-selector-card.future button{background:#eee5e9;color:#9c8991;cursor:default}
+.part-selector-foot{margin:18px 0 0;color:#a58c97;font-size:9px;letter-spacing:.12em}
+@media(max-width:600px){.home-parts-button{padding:11px 16px;font-size:10px}.part-selector-overlay{padding:12px}.part-selector-panel{border-radius:20px}.part-selector-card{padding:16px}}
