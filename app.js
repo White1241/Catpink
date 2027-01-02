@@ -1598,18 +1598,20 @@ function render(){
 
 let partSelectorTapCount=0;
 let partSelectorTapTimer=null;
-function tapPartSelector(){partSelectorTapCount=0;openPartSelector(false);}
+let partTwoSecretUnlocked=false;
+function tapPartSelector(){partSelectorTapCount=0;openPartSelector();}
 function tapPartSelectorSecret(){
  partSelectorTapCount++;
  if(partSelectorTapTimer)clearTimeout(partSelectorTapTimer);
  if(partSelectorTapCount>=5){
   partSelectorTapCount=0;
-  openPartSelector(true);
+  partTwoSecretUnlocked=true;
+  openPartSelector();
  }else{
   partSelectorTapTimer=setTimeout(()=>{partSelectorTapCount=0;},2200);
  }
 }
-function openPartSelector(secret=false){
+function openPartSelector(){
  const existing=document.getElementById('partSelectorOverlay');
  if(existing)existing.remove();
  const root=document.createElement('section');
@@ -1618,12 +1620,14 @@ function openPartSelector(secret=false){
  root.setAttribute('role','dialog');
  root.setAttribute('aria-modal','true');
  root.setAttribute('aria-label','Выбор части CAT PINK');
- const future=secret?'<div class="part-selector-card future"><span class="part-selector-status">СКОРО</span><h2>Часть II</h2><p>Наследие тихого пшика · продолжение уже готовится</p><button type="button" disabled aria-disabled="true">СКОРО ПРОДОЛЖЕНИЕ</button></div><div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Предыстория</h2><p>Падение Барона Шипуна · история Евы и Шерхана</p><button type="button" disabled>СКОРО</button></div><div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Искупление Барона</h2><p>Продолжение истории Евы</p><button type="button" disabled>СКОРО</button></div>':'';
- root.innerHTML=`<div class="part-selector-panel"><button type="button" class="part-selector-close" onclick="closePartSelector()" aria-label="Закрыть">×</button><span class="eyebrow">CAT PINK · ИСТОРИИ</span><button type="button" class="part-selector-secret-trigger" onclick="tapPartSelectorSecret()">ВЫБОР ЧАСТИ</button><div class="part-selector-card"><span class="part-selector-status available">ДОСТУПНО</span><h2>Часть I</h2><p>Основное приключение Каспера и Жасмины</p><button type="button" onclick="closePartSelector();startPartOne()">ОТКРЫТЬ ЧАСТЬ I</button></div>${future}<p class="part-selector-foot">${secret?'СЕКРЕТНЫЙ РЕЖИМ ДОСТУПА':'Нажми ещё несколько раз, если знаешь секрет 😉'}</p></div>`;
+ const partTwoCard=partTwoSecretUnlocked
+  ? '<div class="part-selector-card future"><span class="part-selector-status available">ДОСТУП ОТКРЫТ</span><h2>Часть II</h2><p>Наследие тихого пшика · продолжение приключения</p><button type="button" onclick="closePartSelector();startPartTwo()">ОТКРЫТЬ ЧАСТЬ II</button></div>'
+  : '<div class="part-selector-card future"><span class="part-selector-status">СКОРО</span><h2>Часть II</h2><p>Наследие тихого пшика · продолжение уже готовится</p><button type="button" disabled aria-disabled="true">СКОРО ПРОДОЛЖЕНИЕ</button></div>';
+ root.innerHTML=`<div class="part-selector-panel"><button type="button" class="part-selector-close" onclick="closePartSelector()" aria-label="Закрыть">×</button><span class="eyebrow">CAT PINK · ИСТОРИИ</span><button type="button" class="part-selector-secret-trigger" onclick="tapPartSelectorSecret()" aria-label="Секретная кнопка">ВЫБОР ЧАСТИ</button><div class="part-selector-card"><span class="part-selector-status available">ДОСТУПНО</span><h2>Часть I</h2><p>Основное приключение Каспера и Жасмины</p><button type="button" onclick="closePartSelector();startPartOne()">ОТКРЫТЬ ЧАСТЬ I</button></div>${partTwoCard}<p class="part-selector-foot">${partTwoSecretUnlocked?'СЕКРЕТНЫЙ ДОСТУП ОТКРЫТ':' '}</p></div>`;
  document.body.appendChild(root);
  root.querySelector('.part-selector-close').focus();
 }
-function closePartSelector(){document.getElementById('partSelectorOverlay')?.remove();partSelectorSecretMode=false;}
+function closePartSelector(){document.getElementById('partSelectorOverlay')?.remove();partSelectorTapCount=0;if(partSelectorTapTimer)clearTimeout(partSelectorTapTimer);}
 function startPartOne(){
  activePart=1;screens.splice(0,screens.length,...partOneScreens);
  step=partProgress[1]||0;pageIndex=0;saveProgress();render();
