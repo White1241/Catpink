@@ -98,7 +98,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'2.0.0',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'2.1.0',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -606,7 +606,9 @@ const chapterMeta={
  '4.1':{label:'Глава 4.1 · Первая находка',short:'Глава 4.1 · Первая находка'},
  '4.2':{label:'Глава 4.2 · Вторая находка',short:'Глава 4.2 · Вторая находка'},
  '5':{label:'Глава 5 · Финал операции',short:'Глава 5 · Финал операции'},
- '6':{label:'Глава 6 · После титров',short:'Глава 6 · После титров'}
+ '6':{label:'Глава 6 · После титров',short:'Глава 6 · После титров'},
+ '7':{label:'Глава 7 · Новые Хранители',short:'Глава 7 · Новые Хранители'},
+ '8':{label:'Глава 8 · След неизвестного',short:'Глава 8 · След неизвестного'}
 };
 function setChapter(scene,id){
  if(!scene)return;
@@ -727,8 +729,74 @@ const postCreditsScene={chapter:chapterMeta['6'].label,chapterId:'6',type:'photo
  D('Робот-пылесос','Пиип!'),
  D('Барон Шипун','Ладно. План В: сначала распутаемся, потом вернёмся за реваншем.')
 ],button:'ЗАВЕРШИТЬ ИСТОРИЮ'};
+/* CAT PINK 2 — продолжение после титров первой части. */
+const sequelScreens=[
+ {chapter:chapterMeta['7'].label,chapterId:'7',type:'dialogue',title:'Новые Хранители',sceneId:'sequel-new-guardians',lines:[
+  D('Жасмина','Погоди, Каспер. Чемоданчик опять подаёт сигнал. Похоже, после завершения миссии открылся новый уровень доступа.','Jas udivlen'),
+  D('Каспер','Новый уровень? Надеюсь, там есть раздел с наградами. Желательно съедобными.','Kas hitriy'),
+  D('Жасмина','Здесь написано: «Статус Хранителей подтверждён». Значит, устройство официально признало нас преемниками.'),
+  D('Каспер','Звучит солидно. Хранитель Каспер. Можно даже выгравировать на миске.'),
+  D('Жасмина','Сначала изучим архив. Потом будешь гравировать всё, что захочешь.'),
+  D('Каспер','Ладно. Но запомни: семь раз понюхай — один раз нажми. Это моя новая инструкция по безопасности!','Kas smeh')
+ ],button:'ОТКРЫТЬ АРХИВ'},
+ {chapter:chapterMeta['7'].label,chapterId:'7',type:'dialogue',title:'Архив прежних владельцев',sceneId:'sequel-keepers-archive',lines:[
+  D('Жасмина','В архиве сохранены записи предыдущих пользователей. Здесь есть официальные журналы, история активаций и несколько закрытых разделов.'),
+  D('Каспер','Ого! Сколько секретов. Даже больше, чем у меня мест, где можно спрятать вкусняшку.','Kas zadumka'),
+  D('Жасмина','Странно. Некоторые функции запускались без разрешения Хранителя. И кто-то пытался стереть следы.'),
+  D('Каспер','Может, устройство само нажимало кнопки? У меня иногда лапа тоже живёт отдельной жизнью.'),
+  D('Жасмина','Нет. Здесь виден отдельный профиль пользователя. Имя повреждено, но отметки повторяются.'),
+  D('Каспер','Значит, у нас был тайный гость. А тайных гостей, как известно, лучше сначала обнюхать.','Kas hitriy')
+ ],button:'ИЗУЧИТЬ ЗАПИСИ'},
+ {chapter:chapterMeta['7'].label,chapterId:'7',type:'dialogue',title:'Неизвестный пользователь',sceneId:'sequel-unknown-user',lines:[
+  D('Жасмина','Посмотри на силуэт. Судя по росту, это совсем небольшой пользователь.'),
+  D('Каспер','Котёнок? Устройство доверили котёнку?'),
+  D('Жасмина','Или котёнок добрался до него без разрешения. Запись обрывается каждый раз в одном месте.'),
+  D('Каспер','Вот это уже интересно. Маленький, шустрый и умеет заметать следы. Почти как я, когда проверяю чужую миску.','Kas smeh'),
+  D('Жасмина','Каспер, сосредоточься. Кто-то заметил, что мы открыли архив.'),
+  D('Каспер','Откуда ты знаешь?'),
+  D('Жасмина','Потому что журнал доступа только что изменился. Кто-то подключился к системе извне.')
+ ],button:'ПРОВЕРИТЬ СИГНАЛ'},
+ {chapter:chapterMeta['8'].label,chapterId:'8',type:'dialogue',title:'Семейное наследие',sceneId:'sequel-family-heirlooms',lines:[
+  D('Жасмина','На устройство пришло новое поручение. Кто-то собирает сведения о семейных реликвиях и местах, где они хранятся.'),
+  D('Каспер','Коллекционер? Может, ему просто нравятся красивые вещи. Мне, например, нравятся красивые миски. Особенно полные.','Kas hitriy'),
+  D('Жасмина','Но он не пытается ничего продать. Он скрывает поиски и собирает сведения о разных предметах, связанных одной семьёй.'),
+  D('Каспер','Тогда это не обычная охота за сокровищами.'),
+  D('Жасмина','Верно. Нужно выяснить, почему кому-то понадобилось всё семейное наследие.'),
+  D('Каспер','Что ж, пора на расследование. Как говорится: не имей сто рублей, а имей сто коробок. В каждой может быть улика!','Kas smeh'),
+  D('Жасмина','Надеюсь, хоть одну из них ты не займёшь под личную лежанку.')
+ ],button:'ПРИНЯТЬ ЗАДАНИЕ'},
+ {chapter:chapterMeta['8'].label,chapterId:'8',type:'dialogue',title:'Вечерние воспоминания',sceneId:'sequel-eva-past-evening',lines:[
+  D('Шерхан','Иногда старые воспоминания приходят неожиданно. Кажется, будто совсем недавно мы были вместе.'),
+  D('Ева','Ты опять смотришь на старую фотографию? Кто это рядом с тобой?'),
+  D('Шерхан','Мой брат Вася. Мы многое пережили вместе.'),
+  D('Ева','А почему ты сегодня грустный?'),
+  D('Шерхан','Я скучаю по нему. Но это не значит, что я забыл всё хорошее.'),
+  D('Ева','Я могу тебя развеселить! Хочешь, покажу новый трюк?'),
+  D('Шерхан','Конечно, маленькая. Только осторожнее. Не каждый трюк стоит повторять.')
+ ],button:'ПРОДОЛЖИТЬ'},
+ {chapter:chapterMeta['8'].label,chapterId:'8',type:'dialogue',title:'Запретный чемоданчик',sceneId:'sequel-forbidden-device',lines:[
+  D('Ева','А что это за устройство, которое ты иногда проверяешь? Оно умеет делать настоящие чудеса?'),
+  D('Шерхан','Это очень сложное и опасное оборудование. Оно требует опыта и большой ответственности.'),
+  D('Ева','Но если научиться, с его помощью можно помогать другим?'),
+  D('Шерхан','Можно. Но в неопытных лапах оно способно навредить. Поэтому пока тебе нельзя им пользоваться.'),
+  D('Ева','Я поняла…'),
+  D('Шерхан','Когда придёт время, мы обязательно поговорим об этом. А сейчас обещай не подходить к нему без меня.'),
+  D('Ева','Обещаю.'),
+  D('Каспер','Хм. Кажется, я знаю, что бывает, когда котёнку говорят «не трогай». Обычно именно тогда очень хочется потрогать.','Kas zadumka')
+ ],button:'ДАЛЬШЕ'},
+ {chapter:chapterMeta['8'].label,chapterId:'8',type:'dialogue',title:'Первый тайный запуск',sceneId:'sequel-first-secret-activation',lines:[
+  D('Ева','Шерхан уснул… А устройство всё ещё там. Я только посмотрю. Ничего плохого не случится.'),
+  D('Ева','Вот эта кнопка… Нет, лучше не надо. Но если я научусь, то однажды смогу помочь ему.'),
+  D('Ева','Совсем чуть-чуть. Только один запуск.'),
+  D('Система устройства','Внимание. Обнаружен неавторизованный пользователь.'),
+  D('Ева','Ой! Тихо-тихо! Не надо никого будить!'),
+  D('Система устройства','Запись события сохранена.'),
+  D('Ева','Я всё исправлю. И никто даже не узнает.'),
+  D('Каспер','Когда говорят «никто не узнает», обычно именно тогда всё и попадает в архив. Кошачья мудрость, проверенная временем!','Kas hitriy')
+ ],button:'ЗАВЕРШИТЬ ГЛАВУ'}
+];
 toonClosureScene.button='ПОСМОТРЕТЬ БОНУСНЫЙ КАДР';
-const postStoryScreens=[...pursuitScenes,...screens.slice(firstSecretIndex).filter(scene=>scene!==archive),postCreditsScene];
+const postStoryScreens=[...pursuitScenes,...screens.slice(firstSecretIndex).filter(scene=>scene!==archive),postCreditsScene,...sequelScreens];
 const rebuiltStory=[];
 const memoryGameScene={chapter:chapterMeta['3.2'].label,chapterId:'3.2',type:'gameMemory',gameId:'memory',title:'Кошачья память — восстановить архив'};
 const gameInterludesAfter=new Map([
