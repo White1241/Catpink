@@ -853,3 +853,9 @@ button:focus-visible{outline:4px solid #b96385;outline-offset:5px}
 
 .part-selector-secret-trigger{display:block;width:100%;margin:10px 0 24px;padding:0;border:0;background:transparent;color:var(--deep);font:700 clamp(28px,4vw,42px) 'Playfair Display',serif;cursor:pointer}
 .part-selector-secret-trigger:focus-visible{outline:2px solid var(--rose);outline-offset:5px;border-radius:6px}
+
+/* Временные именные аватары Евы и Шерхана до появления отдельных портретов. */
+.named-avatar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(145deg,#f5d6e5,#d8d1ec);border:2px solid rgba(255,255,255,.85);border-radius:18px;padding:5px;min-width:64px;box-shadow:0 4px 12px rgba(45,28,48,.14)}
+.named-avatar-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-weight:900;font-size:25px;color:#fff;background:linear-gradient(145deg,#a84f79,#705b91);box-shadow:inset 0 2px 5px rgba(255,255,255,.3)}
+.sherkhan-avatar .named-avatar-mark{background:linear-gradient(145deg,#687b88,#384b5b)}
+.named-avatar .avatar-caption{font-weight:800}
