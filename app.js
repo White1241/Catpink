@@ -98,7 +98,7 @@ const completedPersonaTransitions=new Set();
 let gameProgress=(()=>{try{return JSON.parse(localStorage.getItem('catpink_games_v1')||'{}')}catch{return {}}})();
 function saveGameProgress(){try{localStorage.setItem('catpink_games_v1',JSON.stringify(gameProgress))}catch(e){console.warn('Game progress could not be saved',e)}}
 function gameState(id,defaults){if(!gameProgress[id])gameProgress[id]={...defaults};return gameProgress[id]}
-function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'2.1.0',gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
+function saveProgress(){try{const answerSceneIds=Object.fromEntries(Object.entries(answers).flatMap(([index,value])=>{const scene=screens[Number(index)];return scene?.type==='quiz'&&scene.sceneId?[[scene.sceneId,value]]:[]}));partProgress[activePart]=step;localStorage.setItem(STATE_KEY,JSON.stringify({step,pageIndex,answers,foundBoxes,eggFinds,sniffPassed,sceneId:screens[step]?.sceneId||null,answerSceneIds,progressVersion:'2.2.0',activePart,partProgress,gameProgress,activePersona,returnUnlocked}))}catch(e){console.warn('Progress could not be saved',e)}}
 function resetProgress(){step=0;pageIndex=0;answers={};foundBoxes=[false,false];eggFinds=[];sniffPassed=false;activePersona=null;returnUnlocked=false;gameProgress={};saveGameProgress();saveProgress();render()}
 function startNewStory(){
  if(!window.confirm('Начать историю заново? Все ответы, найденные тайники, прохождение игр и просмотренные анимации будут сброшены. Загруженные семейные фотографии останутся на месте.'))return;
@@ -796,7 +796,7 @@ const sequelScreens=[
  ],button:'ЗАВЕРШИТЬ ГЛАВУ'}
 ];
 toonClosureScene.button='ПОСМОТРЕТЬ БОНУСНЫЙ КАДР';
-const postStoryScreens=[...pursuitScenes,...screens.slice(firstSecretIndex).filter(scene=>scene!==archive),postCreditsScene,...sequelScreens];
+const postStoryScreens=[...pursuitScenes,...screens.slice(firstSecretIndex).filter(scene=>scene!==archive),postCreditsScene];
 const rebuiltStory=[];
 const memoryGameScene={chapter:chapterMeta['3.2'].label,chapterId:'3.2',type:'gameMemory',gameId:'memory',title:'Кошачья память — восстановить архив'};
 const gameInterludesAfter=new Map([
@@ -907,6 +907,18 @@ for(const scene of screens){
  const previous=screens[screens.indexOf(scene)-1];
  if(previous?.chapterId)setChapter(scene,previous.chapterId);
 }
+
+/* Части CAT PINK независимы: первая заканчивается бонусным кадром «План Б Барона Шипуна». */
+const partOneScreens=screens.slice();
+const partTwoScreens=[
+ {chapter:'CAT PINK · Часть II',type:'hero',title:'Наследие тихого пшика',subtitle:'Новые Хранители. Старые тайны. И неизвестный пользователь, который оставил следы в архиве.',tag:'НОВОЕ ПРИКЛЮЧЕНИЕ · ЧАСТЬ II',button:'НАЧАТЬ ЧАСТЬ II'},
+ ...sequelScreens
+];
+let activePart=Number(savedProgress.activePart)===2?2:1;
+let partProgress={1:Number.isInteger(savedProgress.partProgress?.[1])?savedProgress.partProgress[1]:previousStep,2:Number.isInteger(savedProgress.partProgress?.[2])?savedProgress.partProgress[2]:0};
+if(activePart===2){screens.splice(0,screens.length,...partTwoScreens);step=partProgress[2];}
+else{screens.splice(0,screens.length,...partOneScreens);step=partProgress[1];}
+
 /* Переходы запускаются только в явно заданных точках маршрута. */
 for(const scene of screens)delete scene.animationId;
 wakeScene.animationId='wake';
@@ -1080,15 +1092,15 @@ function linesHTML(lines=[]){
  const activePage=scenePages(screens[step])[pageIndex]||{};
  const persona=activePage.persona||screens[step]?.persona||activePersona||null;
  return `<div class="comic-dialogue">${lines.map((x,i)=>{
-  const isCasper=x.speaker==='Каспер',isDon=x.speaker==='Дон Вася',isAndrey=x.speaker==='Андрей',isMilady=x.speaker==='Миледи',isBaron=x.speaker==='Барон Шипун',isVacuum=x.speaker==='Робот-пылесос';
+  const isCasper=x.speaker==='Каспер',isDon=x.speaker==='Дон Вася',isAndrey=x.speaker==='Андрей',isMilady=x.speaker==='Миледи',isBaron=x.speaker==='Барон Шипун',isVacuum=x.speaker==='Робот-пылесос';const isEva=x.speaker==='Ева',isSherkhan=x.speaker==='Шерхан';
   const revealed=isCasper&&(step>revealIndex||(step===revealIndex&&/^Эх, разоблачила!/.test(x.text)));
   const mode=revealed?'bandit':'cute';
   const themed=persona?PERSONA_PORTRAITS[persona]:null;
   const expression=persona?PERSONA_EMOTION_PORTRAITS[persona]?.[isCasper?'casper':'jasmine']?.[x.emotion]:null;
-  const portrait=isDon?'Don_vasy.jpg':(isAndrey?'Ya.jpg':(isMilady?'Miledi.jpg':(isBaron?'1.jpg':(isCasper?(expression||themed?.casper||(!revealed?'alice_image_2f0d8ba55a70a1b2.jpg':(CASPER_EMOTION_PORTRAITS[x.emotion]||STANDARD_PORTRAITS.casper))):(expression||themed?.jasmine||JASMINE_EMOTION_PORTRAITS[x.emotion]||STANDARD_PORTRAITS.jasmine)))));
+  const portrait=isDon?'Don_vasy.jpg':(isAndrey?'Ya.jpg':(isMilady?'Miledi.jpg':(isBaron?'1.jpg':(isCasper?(expression||themed?.casper||(!revealed?'alice_image_2f0d8ba55a70a1b2.jpg':(CASPER_EMOTION_PORTRAITS[x.emotion]||STANDARD_PORTRAITS.casper))):(expression||themed?.jasmine||JASMINE_EMOTION_PORTRAITS[x.emotion]||STANDARD_PORTRAITS.jasmine)))));const namedAvatar=isEva?'Е':'Ш';const namedCaption=isEva?'Ева':'Шерхан';
   const caption=isAndrey?'Андрей':(isMilady?'Миледи':(isBaron?'Барон Шипун':emotionCaption(isCasper&&!revealed?null:x.emotion,x.speaker,mode))),src=portrait?PHOTO_BASE+encodeURIComponent(portrait):'',fallback=PHOTO_BASE+encodeURIComponent(isAndrey?'Ya.jpg':(isMilady?'Miledi.jpg':(isBaron?'1.jpg':(isCasper?STANDARD_PORTRAITS.casper:STANDARD_PORTRAITS.jasmine)))),laughClass=(!isCasper||revealed)&&/smeh/.test(x.emotion||'')?' is-laughing':'';
-  const avatar=isAndrey?`<button class="cat-avatar secret-trigger agent-avatar" type="button" onclick="openPortrait('${src}','${esc(x.speaker)}','${esc(caption)}')" title="Открыть портрет в полном размере" aria-label="Увеличить портрет Андрея"><img src="${src}" alt="" onerror="this.onerror=null;this.src='${fallback}'"><span class="avatar-caption">${esc(caption)}</span></button>`:(isVacuum?'<div class="cat-avatar robot-vacuum-avatar" role="img" aria-label="Робот-пылесос"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="35" rx="25" ry="21" fill="#52616d" stroke="#263640" stroke-width="3"/><ellipse cx="32" cy="32" rx="21" ry="17" fill="#aebbc2" stroke="#e9f0f2" stroke-width="2"/><rect x="25" y="10" width="14" height="8" rx="3" fill="#354651"/><circle cx="32" cy="14" r="2" fill="#f5c46b"/><circle cx="23" cy="31" r="3" fill="#263640"/><circle cx="41" cy="31" r="3" fill="#263640"/><path d="M26 40 Q32 44 38 40" fill="none" stroke="#52616d" stroke-width="2.5" stroke-linecap="round"/><path d="M9 49l-5 5m51-5 5 5" stroke="#d5a4ba" stroke-width="3" stroke-linecap="round"/></svg><span class="avatar-caption">Робот-пылесос</span></div>':`<button class="cat-avatar secret-trigger" type="button" onclick="openPortrait('${src}','${esc(x.speaker)}','${esc(caption)}')" title="Открыть портрет в полном размере" aria-label="Увеличить портрет: ${esc(x.speaker)}"><img src="${src}" alt="" onerror="this.onerror=null;this.src='${fallback}'"><span class="avatar-caption${laughClass}">${esc(caption)}</span></button>`);
-  return `<div class="comic-line ${isDon?'don':(isAndrey?'andrey':(isCasper?'casper':'jasmine'))}${isBaron?' baron':''}${isVacuum?' robot-vacuum-line':''}" style="--line-i:${i}">
+  const avatar=(isEva||isSherkhan)?`<div class="cat-avatar named-avatar ${isEva?'eva-avatar':'sherkhan-avatar'}" role="img" aria-label="${namedCaption}"><span class="named-avatar-mark">${namedAvatar}</span><span class="avatar-caption">${namedCaption}</span></div>`:(isAndrey?`<button class="cat-avatar secret-trigger agent-avatar" type="button" onclick="openPortrait('${src}','${esc(x.speaker)}','${esc(caption)}')" title="Открыть портрет в полном размере" aria-label="Увеличить портрет Андрея"><img src="${src}" alt="" onerror="this.onerror=null;this.src='${fallback}'"><span class="avatar-caption">${esc(caption)}</span></button>`:(isVacuum?'<div class="cat-avatar robot-vacuum-avatar" role="img" aria-label="Робот-пылесос"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="35" rx="25" ry="21" fill="#52616d" stroke="#263640" stroke-width="3"/><ellipse cx="32" cy="32" rx="21" ry="17" fill="#aebbc2" stroke="#e9f0f2" stroke-width="2"/><rect x="25" y="10" width="14" height="8" rx="3" fill="#354651"/><circle cx="32" cy="14" r="2" fill="#f5c46b"/><circle cx="23" cy="31" r="3" fill="#263640"/><circle cx="41" cy="31" r="3" fill="#263640"/><path d="M26 40 Q32 44 38 40" fill="none" stroke="#52616d" stroke-width="2.5" stroke-linecap="round"/><path d="M9 49l-5 5m51-5 5 5" stroke="#d5a4ba" stroke-width="3" stroke-linecap="round"/></svg><span class="avatar-caption">Робот-пылесос</span></div>':`<button class="cat-avatar secret-trigger" type="button" onclick="openPortrait('${src}','${esc(x.speaker)}','${esc(caption)}')" title="Открыть портрет в полном размере" aria-label="Увеличить портрет: ${esc(x.speaker)}"><img src="${src}" alt="" onerror="this.onerror=null;this.src='${fallback}'"><span class="avatar-caption${laughClass}">${esc(caption)}</span></button>`));
+  return `<div class="comic-line ${isDon?'don':(isAndrey?'andrey':(isCasper?'casper':(isEva?'eva':(isSherkhan?'sherkhan':'jasmine'))))}${isBaron?' baron':''}${isVacuum?' robot-vacuum-line':''}" style="--line-i:${i}">
    ${avatar}
    <div class="bubble"><span class="speaker">${esc(x.speaker)}${EASTER_EGGS[`${screens[step]?.title||''}|${x.speaker}`] ? `<button class="egg-tap" type="button" onclick="findEasterEgg('${esc(x.speaker)}')" aria-label="Тыкнуть и открыть скрытую шутку от ${esc(x.speaker)}">🐾 ТЫК!</button>` : ''}</span>${esc(x.text)}</div>
   </div>`;
@@ -1348,12 +1360,20 @@ function openPartSelector(secret=false){
  root.setAttribute('role','dialog');
  root.setAttribute('aria-modal','true');
  root.setAttribute('aria-label','Выбор части CAT PINK');
- const future=secret?'<div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Предыстория</h2><p>Падение Барона Шипуна · история Евы и Шерхана</p><button type="button" disabled>СКОРО</button></div><div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Искупление Барона</h2><p>Продолжение истории Евы</p><button type="button" disabled>СКОРО</button></div>':'';
- root.innerHTML=`<div class="part-selector-panel"><button type="button" class="part-selector-close" onclick="closePartSelector()" aria-label="Закрыть">×</button><span class="eyebrow">CAT PINK · ИСТОРИИ</span><button type="button" class="part-selector-secret-trigger" onclick="tapPartSelectorSecret()">ВЫБОР ЧАСТИ</button><div class="part-selector-card"><span class="part-selector-status available">ДОСТУПНО</span><h2>Часть I</h2><p>Основное приключение Каспера и Жасмины</p><button type="button" onclick="closePartSelector();goHome()">ОТКРЫТЬ ИСТОРИЮ</button></div>${future}<p class="part-selector-foot">${secret?'СЕКРЕТНЫЙ РЕЖИМ ДОСТУПА':'Нажми ещё несколько раз, если знаешь секрет 😉'}</p></div>`;
+ const future=secret?'<div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Предыстория</h2><p>Падение Барона Шипуна · история Евы и Шерхана</p><button type="button" disabled>СКОРО</button></div><div class="part-selector-card future"><span class="part-selector-status">В РАЗРАБОТКЕ</span><h2>Искупление Барона</h2><p>Продолжение истории Евы</p><button type="button" disabled>СКОРО</button></div>':'<div class="part-selector-card"><span class="part-selector-status available">ДОСТУПНО</span><h2>Часть II</h2><p>Наследие тихого пшика · новые Хранители, тайны архива и прошлое неизвестного пользователя</p><button type="button" onclick="closePartSelector();startPartTwo()">ОТКРЫТЬ ЧАСТЬ II</button></div>';
+ root.innerHTML=`<div class="part-selector-panel"><button type="button" class="part-selector-close" onclick="closePartSelector()" aria-label="Закрыть">×</button><span class="eyebrow">CAT PINK · ИСТОРИИ</span><button type="button" class="part-selector-secret-trigger" onclick="tapPartSelectorSecret()">ВЫБОР ЧАСТИ</button><div class="part-selector-card"><span class="part-selector-status available">ДОСТУПНО</span><h2>Часть I</h2><p>Основное приключение Каспера и Жасмины</p><button type="button" onclick="closePartSelector();startPartOne()">ОТКРЫТЬ ЧАСТЬ I</button></div>${future}<p class="part-selector-foot">${secret?'СЕКРЕТНЫЙ РЕЖИМ ДОСТУПА':'Нажми ещё несколько раз, если знаешь секрет 😉'}</p></div>`;
  document.body.appendChild(root);
  root.querySelector('.part-selector-close').focus();
 }
 function closePartSelector(){document.getElementById('partSelectorOverlay')?.remove();partSelectorSecretMode=false;}
+function startPartOne(){
+ activePart=1;screens.splice(0,screens.length,...partOneScreens);
+ step=partProgress[1]||0;pageIndex=0;saveProgress();render();
+}
+function startPartTwo(){
+ activePart=2;screens.splice(0,screens.length,...partTwoScreens);
+ step=partProgress[2]||0;pageIndex=0;activePersona=null;saveProgress();render();
+}
 function openProjectHistory(){
  if(step!==0||screens[step]?.type!=='hero')return;
  if(document.getElementById('projectHistoryOverlay'))return;
