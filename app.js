@@ -914,7 +914,7 @@ const partTwoScreens=[
  {chapter:'CAT PINK · Часть II',type:'hero',title:'Наследие тихого пшика',subtitle:'Новые Хранители. Старые тайны. И неизвестный пользователь, который оставил следы в архиве.',tag:'НОВОЕ ПРИКЛЮЧЕНИЕ · ЧАСТЬ II',button:'НАЧАТЬ ЧАСТЬ II'},
  ...sequelScreens
 ];
-let activePart=Number(savedProgress.activePart)===2?2:1;
+let activePart=1; // До официального открытия всегда запускать только первую часть.
 let partProgress={1:Number.isInteger(savedProgress.partProgress?.[1])?savedProgress.partProgress[1]:previousStep,2:Number.isInteger(savedProgress.partProgress?.[2])?savedProgress.partProgress[2]:0};
 if(activePart===2){screens.splice(0,screens.length,...partTwoScreens);step=partProgress[2];}
 else{screens.splice(0,screens.length,...partOneScreens);step=partProgress[1];}
